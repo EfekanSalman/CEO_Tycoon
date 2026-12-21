@@ -73,6 +73,7 @@ function vDesk(){
   const prods=mine.slice().sort((a,b)=>b.share-a.share).slice(0,5).map(p=>{const v=p.score/S(p.cat);return (LANG_EN?`<div class="dprod"><div><b>${esc(p.name)}</b><span class="small muted"> · ${CATS[p.cat].n}</span></div><div class="bar" title="Freshness ${pct(v,0)}"><i style="width:${Math.min(100,v*100).toFixed(0)}%;background:${v<0.7?'var(--bad)':v<0.85?'var(--warn)':'var(--ok)'}"></i></div><span class="num small r">${pct(p.share,1)}</span></div>`:`<div class="dprod"><div><b>${esc(p.name)}</b><span class="small muted"> · ${CATS[p.cat].n}</span></div><div class="bar" title="Güncellik ${pct(v,0)}"><i style="width:${Math.min(100,v*100).toFixed(0)}%;background:${v<0.7?'var(--bad)':v<0.85?'var(--warn)':'var(--ok)'}"></i></div><span class="num small r">${pct(p.share,1)}</span></div>`);}).join('');
   const nw=G.news.slice(0,6);
   const intro=G.day<60&&!G.products.some(p=>p.owner==='P')?(LANG_EN?`<p class="small muted" style="margin:6px 0 0;max-width:62ch">Grow from a garage into a tech giant making apps, web services, operating systems, processors, phones, and computers. Source parts, build factories, manage crises.</p>`:`<p class="small muted" style="margin:6px 0 0;max-width:62ch">Garajdan başlayıp uygulama, web servisi, işletim sistemi, işlemci, telefon ve bilgisayar yapan bir teknoloji devine dönüş. Parçaları tedarik et, fabrikalar kur, krizleri yönet.</p>`):'';
+  if(visOn())return visDesk({kp,intro,mine,revBy,revT,nw});
   return (LANG_EN?`${deskHero(kp,intro)}
     ${vNextMove()}
     ${G.quest&&(G.quest.offer||G.quest.act.length)?`<section class="panel"><div class="ph"><h2>Quests</h2><button class="btn sm ghost" data-act="tab" data-tab="quest">All</button></div><div class="pb col" style="gap:10px">${G.quest.offer?qCard(G.quest.offer,'offer'):''}${G.quest.act.map(A=>{const p=qProg(A);return `<div class="q-mini"><span aria-hidden="true">${QG[QTD[A.t].g][0]}</span><span class="small"><b>${esc(QTD[A.t].t(A))}</b> <span class="muted">· ${A.s+A.days-G.day} days</span></span><div class="bar"><i style="width:${(p*100).toFixed(0)}%"></i></div><span class="small num">${Math.round(p*100)}%</span></div>`;}).join('')}</div></section>`:''}
@@ -709,7 +710,7 @@ function vMfg(){
       <td class="r num">${num(p.fg)}<div class="small muted">${dd!=null?Math.floor(dd)+' günlük':''}</div></td>
       <td class="r num">${money(uc)}<div class="small muted">hata ${pct(defectRate(p.plan.site,p.cat),1)}</div></td>
       <td>${st.join(' ')}</td></tr>`);}).join('');
-  const facs=G.factories.map(f=>{
+  const facL=G.factories.map(f=>{
     const ft=FTYPES[f.type],u=G.siteUse[f.id]||{cap:siteCap(f.id),used:0,load:0},util=u.cap?u.used/u.cap:0;
     const building=G.day<f.ready,busy=G.day<(f.busy||0),down=regionDown(f.region);
     const lines=Array.from({length:ft.maxLines},(_,i)=>`<span class="ln ${i>=f.lines?'empty':(building||busy||down)?'':util>i/f.lines+0.001?'on':'idle'}"></span>`).join('');
@@ -738,9 +739,10 @@ function vMfg(){
         ${(()=>{const L=f.lines<ft.maxLines?fgLineCost(f):null;return `<button class="btn sm" data-act="line" data-id="${f.id}" ${!L||G.cash<L.cost?'disabled':''} title="${L&&L.p.add.length?esc('Yanına '+L.p.add.map(x=>FU[x.t].n.toLocaleLowerCase(LOC)).join(', ')+' birimi de eklenir'):''}">Hat ekle ${L?money(L.cost):''}</button>`;})()}
         <button class="btn sm" data-act="auto" data-id="${f.id}" ${f.auto>=3?'disabled':''}>${f.auto>=3?'Tam otomasyon':`Otomasyon ${f.auto+1} · ${money(autoCost)}`}</button>
         ${f.type==='fab'&&ni>f.node?`<button class="btn sm" data-act="retool" data-id="${f.id}">${NODES[ni].id}nm'ye geç ${money(FTYPES.fab.cost*0.35*infl())}</button>`:''}
-        <button class="btn sm ghost" data-act="sellfac" data-id="${f.id}">Sat</button></div></div>`);}).join('');
+        <button class="btn sm ghost" data-act="sellfac" data-id="${f.id}">Sat</button></div></div>`);}),facs=facL.join('');
   const fd=UI.fdraft,ft=FTYPES[fd.type],cost=facBuildCost(fd.type,fd.region),locked=ft.req&&!has(ft.req);
   const inc=G.incentive&&G.incentive.until>G.day?(LANG_EN?`<div class="small pos">Incentive: ${G.incentive.pct*100}% off in ${REGIONS[G.incentive.region]}, ${G.incentive.until-G.day} days left.</div>`:`<div class="small pos">Teşvik: ${REGIONS[G.incentive.region]}'de %${G.incentive.pct*100} indirim, ${G.incentive.until-G.day} gün kaldı.</div>`):'';
+  if(visOn())return visMfg({ps,facL,fd,ft,cost,locked,inc,qcHist:qcHistHtml(),note:`"Talebe göre" modu, talebi karşılayıp hedef stok gününü koruyacak kadar üretir. Fason montaj: telefon $30, PC $45 adet başı. Dökümhane, levha dahil işlem ücretinin 1,6 katını alır. Kendi fabrikan bu farkı cebine koyar ama sabit gideri vardır.`});
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Supply chain</h2><span class="sub">Live flow</span></div>${vChain()}</section>${vQc()}
   <section class="panel"><div class="ph"><h2>Production plan</h2>
     <label class="row small" for="fgdays">Target product inventory: <b class="num">${G.fgDays} days</b><input type="range" id="fgdays" min="5" max="60" step="5" value="${G.fgDays}" data-bind="fgDays" data-num="1" style="width:140px"></label></div>
@@ -789,6 +791,7 @@ function vSupply(){
   const ords=G.orders.slice().sort((a,b)=>a.eta-b.eta).map(o=>{const s=o.sup==='x'?supOf(o.k):SUPD[o.sup];
     return (LANG_EN?`<tr><td>${esc(keyInfo(o.k).n)}</td><td class="r num">${num(o.q)}</td><td>${esc(s?s.n:'?')}</td><td class="r num">${money(o.cost)}</td><td class="r num">${Math.max(0,o.eta-G.day)} days</td><td>${o.held?"<span class=\"chip st-bad\">On hold</span>":o.late?"<span class=\"chip st-warn\">Delayed</span>":"<span class=\"chip st-ok\">In transit</span>"}</td></tr>`:`<tr><td>${esc(keyInfo(o.k).n)}</td><td class="r num">${num(o.q)}</td><td>${esc(s?s.n:'?')}</td><td class="r num">${money(o.cost)}</td><td class="r num">${Math.max(0,o.eta-G.day)} gün</td><td>${o.held?'<span class="chip st-bad">Bekletiliyor</span>':o.late?'<span class="chip st-warn">Gecikmeli</span>':'<span class="chip st-ok">Yolda</span>'}</td></tr>`);}).join('');
   const tf=Object.entries(G.tariffs).filter(([r,t])=>t.until>G.day);
+  if(visOn())return visSupply({keys,tf});
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Purchasing</h2></div><div class="pb col">
     <div class="row between"><label class="row" for="ao"><input type="checkbox" id="ao" data-act="autoorder" ${G.autoOrder?'checked':''}> <b>Auto-order</b> <span class="small muted">Orders parts automatically based on the production plan</span></label>
     <label class="row small" for="cdays">Target parts inventory: <b class="num">${G.compDays} days</b><input type="range" id="cdays" min="10" max="90" step="5" value="${G.compDays}" data-bind="compDays" data-num="1" style="width:160px"></label></div>
