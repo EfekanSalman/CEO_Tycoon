@@ -3,7 +3,7 @@ function uiEnhance(root){
   const base=UI.tab+':'+(SUBTABS[UI.tab]?curSub(UI.tab):''),pc=PREF.pcol||{};
   const mob=isMob()&&!['fin:rapor','fin:kayit'].includes(base.replace(/:$/,''));let pi=0;
   for(const sec of root.querySelectorAll('section.panel')){const ph=sec.firstElementChild;if(!ph||!ph.classList.contains('ph'))continue;const h=ph.querySelector('h2');if(!h)continue;
-    const t=(h.textContent||'').replace(/\?\s*$/,'').trim();if(!t)continue;const k=base+':'+t,v=pc[k],col=v===1||v===true||(v==null&&mob&&pi>=2&&!sec.classList.contains('nm-panel'));pi++;
+    const t=(h.textContent||'').replace(/\?\s*$/,'').trim();if(!t)continue;const k=base+':'+t,v=pc[k],col=v===1||v===true||(v==null&&(mob&&pi>=2&&!sec.classList.contains('nm-panel')||visOn()&&VIS_COL.includes(t)));pi++;
     const b=document.createElement('button');b.className='pcol-b';b.setAttribute('data-act','pcol');b.setAttribute('data-k',k);b.setAttribute('aria-expanded',String(!col));b.setAttribute('data-c',col?'1':'0');b.setAttribute('aria-label',(col?(LANG_EN?"Expand: ":'Aç: '):(LANG_EN?"Collapse: ":'Daralt: '))+t);b.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
     ph.insertBefore(b,ph.firstChild);h.setAttribute('data-act','pcol');h.setAttribute('data-k',k);h.setAttribute('data-c',col?'1':'0');h.classList.add('pch');if(col)sec.classList.add('collapsed');}
   visEnhance(root,base);

@@ -373,7 +373,8 @@ function act0(a,ds){
     case 'scnmore':UI.scnMore=!UI.scnMore;renderModal();return;
     case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
     case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
-    case 'prodview':PREF.prodView=ds.v==='table'?'table':'cards';prefSave();break;
+    case 'prodview':PREF.prodView=['table','cards','shelf'].includes(ds.v)?ds.v:'shelf';prefSave();break;
+    case 'pssel':case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}
     case 'casedrop':{const k=G.cases.find(x=>x.id===id);if(!k)break;G.cases=G.cases.filter(x=>x!==k);const c=comp(k.cid);if(c)c.rel=clamp(relOf(c)+5,-100,100);news((LANG_EN?"Patent lawsuit withdrawn.":'Patent davası geri çekildi.'));break;}

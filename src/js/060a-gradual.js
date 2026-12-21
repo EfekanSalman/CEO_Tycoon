@@ -72,7 +72,7 @@ const leafIc=k=>`<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d
 /* ---------- görsel mod: açıklama yazıları panel başlığındaki ⓘ düğmesinin arkasında ----------
    Yalnızca durum bilgisi taşımayan (içinde düğme, renkli uyarı, kalın sayı olmayan) açıklamalar gizlenir. */
 const visOn=()=>PREF.read!=='full';
-const VIS_SKIP='td,th,.kpi,.dkpi,.dcard,label,.tip,button,.bi-mk,.enc,.ar-letter,.empty,.coach,.grc,.tip-card,.opt';
+const VIS_SKIP='td,th,.kpi,.dkpi,.dcard,label,.tip,button,.bi-mk,.enc,.ar-letter,.empty,.coach,.grc,.tip-card,.opt,.tmw-l';
 function visEnhance(root,base){if(!visOn())return;
   for(const sec of root.querySelectorAll('section.panel')){const ph=sec.querySelector(':scope>.ph');if(!ph)continue;const h=ph.querySelector('h2');if(!h)continue;let n=0;
     for(const el of sec.querySelectorAll('div.small.muted,p.small.muted,p.muted,span.small.muted,.ph>.sub')){if(el.closest(VIS_SKIP)||el.parentElement.closest('.vis-x'))continue;

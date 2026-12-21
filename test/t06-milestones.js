@@ -12,10 +12,10 @@ const {open,startScn}=require('../tools/page');
     return {silent,queuedWhilePaused,shown,once,txt:el&&el.textContent};});
   // ürün sayfası (v175): kart görünümü varsayılan; Tablo düğmesi eski tabloya döner, tercih saklanır
   const pv=await pg.evaluate(()=>{G.products.push({id:nid(),owner:'P',cat:'app',name:'T',score:S('app'),price:5,unitCost:0,launch:G.day,active:true,units:100,share:0.1,total:0,camp:0,h:[]});
-    UI.tab='prod';(UI.sub=UI.sub||{}).prod='urunler';delete PREF.prodView;render();const q=()=>document.querySelector('table.ptab');const c0=q()&&q().classList.contains('pcards');
+    UI.tab='prod';(UI.sub=UI.sub||{}).prod='urunler';delete PREF.prodView;render();const shelf=document.querySelectorAll('.pst').length;act('prodview',{v:'cards'});render();const q=()=>document.querySelector('table.ptab');const c0=q()&&q().classList.contains('pcards');
     act('prodview',{v:'table'});render();const t1=q()&&!q().classList.contains('pcards')&&PREF.prodView==='table';act('prodview',{v:'cards'});render();const c2=q()&&q().classList.contains('pcards');
-    const card=document.querySelector('table.ptab.pcards tr');const cs=card&&getComputedStyle(card).display;return {c0,t1,c2,cs};});
-  console.log('ürün görünümü:',JSON.stringify(pv));ok(pv.c0&&pv.t1&&pv.c2&&pv.cs==='grid','product view toggle');
+    const card=document.querySelector('table.ptab.pcards tr');const cs=card&&getComputedStyle(card).display;return {c0,t1,c2,cs,shelf};});
+  console.log('ürün görünümü:',JSON.stringify(pv));ok(pv.shelf>=1&&pv.c0&&pv.t1&&pv.c2&&pv.cs==='grid','product view toggle');
   // ekip sayfası (v176): kart görünümünde her çalışanın avatarı var; Tablo düğmesi eski tabloya döner
   const tv=await pg.evaluate(()=>{UI.tab='team';delete PREF.teamView;render();const wall=document.querySelectorAll('.tmw .tmp').length;act('teamview',{v:'cards'});render();const q=()=>document.querySelector('table.ttab');const c0=q()&&q().classList.contains('tcards');
     const av=document.querySelectorAll('table.ttab.tcards .tc-av svg.eav').length,n=G.emps.length;act('teamview',{v:'table'});render();const t1=q()&&!q().classList.contains('tcards');act('teamview',{v:'cards'});render();
