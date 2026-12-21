@@ -14,9 +14,9 @@ function tutTick(){const T=G.tut;if(!T||!T.on)return;T.seen[UI.tab]=true;
   if(T.step>=TUT.length){T.on=false;news((LANG_EN?"Tutorial complete! The company is yours now. Achievements are in Company → Achievements.":'Öğretici tamamlandı! Artık şirketin senin. Başarımlar Şirket → Başarımlar bölümünde.'),'good',true);}}
 function vCoach(){const T=G.tut;if(!T||!T.on||G.over||UI.modal)return '';const st=TUT[T.step];if(!st)return '';
   return (LANG_EN?`<div class="coach" role="status"><div class="row between small"><span class="eyebrow" style="color:var(--accent);font-weight:700">Tutorial · ${T.step+1}/${TUT.length}</span><button class="btn sm ghost" data-act="tutoff" aria-label="Close tutorial">Close</button></div>
-    <h3>${st.t}</h3><div class="small">${st.d}</div>
+    <h3>${st.t}</h3><div class="small">${visOn()?firstS(st.d):st.d}</div>
     <div class="row">${st.tab&&UI.tab!==st.tab?`<button class="btn sm primary" data-act="tab" data-tab="${st.tab}">Go to ${leafName(st.tab)}</button>`:''}${!st.tab&&!G.speed?"<button class=\"btn sm primary\" data-act=\"start\">Start the game</button>":''}<button class="btn sm ghost" data-act="tutskip">Skip</button></div></div>`:`<div class="coach" role="status"><div class="row between small"><span class="eyebrow" style="color:var(--accent);font-weight:700">Öğretici · ${T.step+1}/${TUT.length}</span><button class="btn sm ghost" data-act="tutoff" aria-label="Öğreticiyi kapat">Kapat</button></div>
-    <h3>${st.t}</h3><div class="small">${st.d}</div>
+    <h3>${st.t}</h3><div class="small">${visOn()?firstS(st.d):st.d}</div>
     <div class="row">${st.tab&&UI.tab!==st.tab?`<button class="btn sm primary" data-act="tab" data-tab="${st.tab}">${leafName(st.tab)} bölümüne git</button>`:''}${!st.tab&&!G.speed?'<button class="btn sm primary" data-act="start">Oyunu başlat</button>':''}<button class="btn sm ghost" data-act="tutskip">Atla</button></div></div>`);}
 const tutTab=()=>{const T=G.tut;return T&&T.on&&TUT[T.step]?TUT[T.step].tab:null;};
 

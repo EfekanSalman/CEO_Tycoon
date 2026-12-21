@@ -33,7 +33,7 @@ function gdDone(s){try{return s.done();}catch(e){return false;}}
 // sıradaki adım: açılmış, tamamlanmamış, ertelenmemiş ilk adım
 function gdNext(){const D=gdOf();return GD.find(s=>D.done[s.id]==null&&gdOn(s)&&!((D.snooze[s.id]||0)>G.day))||null;}
 function gdTick(){if(!G||gdBusy())return;const D=gdOf();if(!D.on)return;const c=curLeaf();if(c.leaf)D.seen[c.leaf]=G.day;if(UI.tab)D.seen[UI.tab]=G.day;
-  for(const s of GD){if(D.done[s.id]!=null)continue;if(gdDone(s)){D.done[s.id]=G.day;showToast((LANG_EN?`Guide: ${s.t} done.`:`Rehber: ${s.t} tamamlandı.`),'good');}
+  for(const s of GD){if(D.done[s.id]!=null)continue;if(gdDone(s)){D.done[s.id]=G.day;if(!gradOn())showToast((LANG_EN?`Guide: ${s.t} done.`:`Rehber: ${s.t} tamamlandı.`),'good');}
     else if(D.ann[s.id]==null&&gdOn(s)){D.ann[s.id]=G.day;}}
   if(GD.every(s=>D.done[s.id]!=null)){D.on=false;news((LANG_EN?"Discovery guide complete: you've tried all of the game's new systems.":'Keşif rehberi tamamlandı: oyunun bütün yeni sistemlerini denedin.'),'good',true);}}
 function gdAct(a,k){const D=gdOf(),s=GDD[k];
@@ -44,7 +44,7 @@ function gdAct(a,k){const D=gdOf(),s=GDD[k];
   else if(a==='gdlist'){UI.gdList=!UI.gdList;}
   else if(a==='gdclose'){UI.gdStep=null;}}
 // CEO masasındaki kart
-function vGuideCard(){if(!G||gdBusy())return '';const D=gdOf();if(!D.on)return '';const s=gdNext(),n=GD.filter(x=>D.done[x.id]!=null).length;
+function vGuideCard(){if(!G||gdBusy()||gradOn())return '';/* kademeli açılışta tanıtımı köşe kartı yapar */const D=gdOf();if(!D.on)return '';const s=gdNext(),n=GD.filter(x=>D.done[x.id]!=null).length;
   if(!s&&!UI.gdList)return '';
   const list=UI.gdList?`<ul class="gd-l">${GD.map(x=>{const dn=D.done[x.id]!=null,on=gdOn(x);return `<li class="${dn?'ok':on?'':'off'}"><span class="chip ${dn?'st-ok':on?'st-warn':'st-mute'}">${dn?(LANG_EN?"Done":'Tamam'):on?(LANG_EN?"Ready":'Hazır'):(LANG_EN?"Not yet":'Henüz değil')}</span> ${esc(x.t)}</li>`;}).join('')}</ul>`:'';
   return (LANG_EN?`<section class="panel gd"><div class="ph"><h2>Discovery guide</h2><span class="sub">${n}/${GD.length}</span></div><div class="pb col" style="gap:8px">

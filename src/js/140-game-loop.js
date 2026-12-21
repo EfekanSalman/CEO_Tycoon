@@ -12,7 +12,7 @@ function newGame(sid='free'){
     debt:0,pending:null,prevSpeed:1,use:{},siteUse:{},cashBlocked:-99};
   Object.assign(G,{ipl:newIpl(),lab:newLab(),tnd:newTnd(),wpol:'office',cult:80,wpolAt:-999,wShockMsg:false,ideas:[],tools:{},sideT:0,hack:null,hackLast:-999,ideaLog:[],cof:null,ceoP:[],tw:newTw(),fx:newFx(),mac:newMac(0),prc:newPrc(),aw:newAw(),esg:newEsg(),dev:newDev(),vc:newVC(),execs:{},xc:null,xlog:[],union:newUnion(),surv:null,mood:[],rlog:[],plants:{},dcs:[],dcPm:1,dcRented:0,mkt:newMkt(),stats:[],tl:[],ms:{},tut:{on:false,step:0,seen:{}},ach:{},flags:{},diff:{...DIFFS.normal},life:newLife(),acqs:[],unis:{},internCands:[],cyber:newCyber(),gov:newGov(),pats:[],patPend:[],patFiled:{},cases:[],cross:{},branches:{},deals:[],offers:[],floors:1,furn:[],furnInv:{},furnVer:0,meeting:null,allAt:-999,pace:'normal',perks:{},momentum:0,layoff:0,teamEventUntil:-1,teamEventAt:-999});
   G.emps.push({id:nid(),name:(LANG_EN?"You (Founder)":'Sen (Kurucu)'),role:'soft',skill:6,salary:0,proj:null,founder:true,morale:85,energy:100,leave:null,level:0,xp:0,tr:['leader'],rev:true,hiredAt:0});
-  G.autoRes=false;G.careerVer=0;
+  G.autoRes=false;G.careerVer=0;G.grad=newGrad();
   for(let i=0;i<6;i++)G.cands.push(genCand());
   G.regions=newRegions();G.latFx=1;G.rm={};G.rl={};
   COMP_SEED.forEach((s,i)=>{const c=makeComp(s,'c'+i);G.comps.push(c);

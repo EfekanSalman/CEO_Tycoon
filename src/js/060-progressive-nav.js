@@ -21,9 +21,9 @@ const NAV_UNL={
   'fin:dusmanca':[()=>!!G.pub,(LANG_EN?"With the IPO":'Halka arzla')],'fin:surdur':[()=>years()>=2,(LANG_EN?"In the second year":'İkinci yılda')]};
 const navNow=k=>{const u=NAV_UNL[k];if(!u)return true;try{return !!u[0]();}catch(e){return false;}};
 function navState(){if(!G.nav)G.nav={un:{},seen:{},init:false};return G.nav;}
-const navOk=k=>{const N=navState();if(!NAV_UNL[k])return true;if(!N.init)return navNow(k);return N.un[k]!=null;};
+const navOk=k=>{if(gradOn())return gradOpen(k);const N=navState();if(!NAV_UNL[k])return true;if(!N.init)return navNow(k);return N.un[k]!=null;};
 const navNew=k=>{const N=navState();return N.un[k]>0&&!N.seen[k];};
-function navDaily(){const N=navState();
+function navDaily(){if(gradOn()){gradDaily();return;}const N=navState();
   if(!N.init){for(const k in NAV_UNL)if(navNow(k))N.un[k]=-1;N.init=true;return;}
   for(const k in NAV_UNL){if(N.un[k]!=null||!navNow(k))continue;N.un[k]=G.day;const h=HUBS.find(x=>x.sec.some(s=>s[0]===k));
     news((LANG_EN?`New section unlocked: ${h?h.n+' → ':''}${leafName(k)}.`:`Yeni bölüm açıldı: ${h?h.n+' → ':''}${leafName(k)}.`),'good',true);}}
@@ -32,7 +32,7 @@ function navSplit(H,B){const core=NAV_CORE[H.id]||[],cur=curLeaf().leaf,vis=[],m
   for(const s of H.sec){const k=s[0];if(!leafOk(k))continue;if(!navOk(k)){lock.push(s);continue;}
     if(k!==cur&&focusHid(k,B))hid.push(s);else if(core.includes(k)||navPin(k)||navNew(k)||k===cur)vis.push(s);else more.push(s);}
   return {vis,more,lock,hid};}
-function navMoreHTML(H,more,lock,B,hid){if(UI.navMore!==H.id)return '';hid=hid||[];const fo=focusOn();
+function navMoreHTML(H,more,lock,B,hid){if(UI.navMore!==H.id)return '';if(gradOn())return `<div class="nav-more" role="region" aria-label="${H.n}">${more.length?`<div class="nav-grp">${more.map(([k,n])=>`<button class="sec" data-act="tab" data-tab="${k}">${leafIc(k)}${n}${B[k]?`<span class="badge${B[k].bad?' bad':''}">${B[k].v}</span>`:''}</button>`).join('')}</div>`:''}${vGradSoon(H)}</div>`;hid=hid||[];const fo=focusOn();
   const chip=([k,n,g])=>{const bd=B[k],p=navPin(k);return `<span class="nav-ch"><button class="sec" data-act="tab" data-tab="${k}">${n}${bd?`<span class="badge${bd.bad?' bad':''}">${bd.v}</span>`:''}</button><button class="nav-pin${p?' on':''}" data-act="navpin" data-k="${k}" aria-pressed="${p}" aria-label="${p?(LANG_EN?"Unpin from bar":'Çubuktan kaldır'):(LANG_EN?"Pin to bar":'Çubuğa sabitle')}: ${n}" title="${p?(LANG_EN?"Unpin from bar":'Çubuktan kaldır'):(LANG_EN?"Pin to bar":'Çubuğa sabitle')}">${p?'★':'☆'}</button></span>`;};
   return (LANG_EN?`<div class="nav-more" role="region" aria-label="${H.n}: other sections">${more.length?`<div class="nav-grp">${more.map(chip).join('')}</div>`:"<div class=\"small muted\">No other sections.</div>"}
     ${G.simple&&simpleN()?`<div class="small muted" style="margin-top:8px">Simple mode: ${simpleN()} advanced sections hidden. <button class="btn sm ghost" data-act="simpletoggle">Switch to full mode</button></div>`:''}

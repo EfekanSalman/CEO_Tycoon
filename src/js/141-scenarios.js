@@ -130,6 +130,7 @@ function vScnPicker(first){
       <ul class="small">${goals}</ul>
       ${b?`<div class="small">En iyi: ${starHtml(b.stars)} ${fmtLeft(b.days)}${b.diff&&b.diff!=='Normal'?` · ${esc(b.diff)}`:''}</div>`:''}
       <button class="btn sm ${id==='free'?'':'primary'}" data-act="scnstart" data-s="${id}">Başla</button></div>`);}).join('');
+  if(visOn())return visMenu(first,`${vDiffPick()}${vCloudStart()}<div class="scn-grid">${vStoryCardPick()}${vSerialCard()}${vChalCard()}${vDuelCard()}${vSedCard()}${cards}</div>${vMyScn()}${vGallery()}`);
   return (LANG_EN?`<div class="row between" style="gap:8px;flex-wrap:wrap"><div class="eyebrow">New game</div>${vLangPick()}</div><h2>Choose a scenario</h2>
     ${vDiffPick()}
     ${first?"<p class=\"small muted\">Free play has no goals. In scenarios, you start from a set position and try to reach goals within a time limit. Finish faster to earn more stars.</p>":"<p class=\"small neg\">Starting a new scenario will delete your current company.</p>"}

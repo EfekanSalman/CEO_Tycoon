@@ -37,7 +37,7 @@ function socRival(cat){if(SOCRV.d!==G.day||SOCRV.g!==G){const by={};for(const x 
 function socFill(t,p){const rv=p?socRival(p.cat):null;
   return t.replace(/\{P\}/g,p?p.name:G.name).replace(/\{V\}/g,p?verStr(p):'').replace(/\{C\}/g,G.name).replace(/\{H\}/g,socHandle()).replace(/\{T\}/g,socTag(p?p.name:G.name)).replace(/\{R\}/g,rv?rv.name:(LANG_EN?"the rival":'rakibi'));}
 function socGen(){const S=G.soc,mine=myActive(),r=Math.random();
-  const news2=G.news.find(n=>n.imp&&(n.k==='good'||n.k==='bad')&&n.d>=G.day-2&&n.d>S.seen&&!/^Sosyal medya/.test(n.t));
+  const news2=G.news.find(n=>n.imp&&(n.k==='good'||n.k==='bad')&&n.d>=G.day-2&&n.d>S.seen&&!/^(Sosyal medya|Social media|Yeni bölüm|New section|Öğretici|Tutorial|Keşif rehberi|Discovery guide|Otomatik karar|Auto decision|Basit mod|Simple mode)/.test(n.t));/* menü ve rehber bildirimleri şirket haberi değildir (v180) */
   if(news2&&r<0.35){S.seen=n2d(news2);const sh=news2.t.split(/(?<=[.!])\s/)[0].slice(0,140);const a=socAuthor('press');
     socPost(a,`${news2.k==='bad'?(LANG_EN?"TRENDING":'GÜNDEM'):(LANG_EN?"BREAKING":'SON DAKİKA')}: ${sh} ${socTag(G.name)}`,news2.k==='good'?1:-1,{why:'news'});
     if(Math.random()<0.6)socPost(socAuthor('user'),news2.k==='good'?pick([(LANG_EN?"This is great news! 👏":'Bu harika bir haber! 👏'),(LANG_EN?"Proud of our homegrown company 🇹🇷":'Yerli şirketimizle gurur duyuyorum 🇹🇷'),(LANG_EN?"Right on time 🔥":'Tam zamanında 🔥')]):pick([(LANG_EN?"This news isn't good at all... 😕":'Bu haber hiç iyi değil... 😕'),(LANG_EN?"Saw this coming.":'Bunu bekliyordum zaten.'),(LANG_EN?"Let's hope for the best 🤷":'Hayırlısı diyelim 🤷')]),news2.k==='good'?1:-1);return;}

@@ -368,6 +368,9 @@ function act0(a,ds){
       spend(cost,'other');filePatent(r.id,r.n,PAT_CAT[r.id],patResW(r));news((LANG_EN?`Patent application filed: ${r.n}. Decision in 4-8 months.`:`Patent başvurusu yapıldı: ${r.n}. Karar 4-8 ay içinde.`));break;}
     case 'suenew':{const c=comp(ds.id)||liveComps().slice().sort((a,b)=>b.emp-a.emp)[0];if(!c)break;UI.sue={cid:c.id,cat:null,firm:'std'};if(ds.id){UI.tab='res';(UI.sub=UI.sub||{}).res='patent';UI.rival=null;window.scrollTo({top:0});}break;}
     case 'sueclose':UI.sue=null;break;
+    case 'gradlater':case 'gradall':case 'gradtoggle':case 'vistoggle':gradAct(a);break;
+    case 'visi':{const V=UI.visK||(UI.visK={});V[ds.k]=!V[ds.k];break;}
+    case 'scnmore':UI.scnMore=!UI.scnMore;renderModal();return;
     case 'teamview':PREF.teamView=ds.v==='table'?'table':'cards';prefSave();break;
     case 'prodview':PREF.prodView=ds.v==='table'?'table':'cards';prefSave();break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
@@ -479,7 +482,7 @@ function act0(a,ds){
       for(const p of G.products)if(isHW(p)&&p.plan.site===f.id)p.plan.site=p.cat==='cpu'?'foundry':'fason';
       news((LANG_EN?`${f.name} sold for ${money(v)}.`:`${f.name} ${money(v)} karşılığında satıldı.`));closeModal();break;}
     case 'newgame':openModal('scenario');return;
-    case 'scnstart':{if(String(ds.s).startsWith('u_')&&!SCN[ds.s]){const d=myScns().find(x=>'u_'+x.id===ds.s);if(!d)break;scnFromDef(d);}UI.sed=null;UI.sedCode=null;newGame(ds.s);if((['free','garage','crisis'].includes(ds.s)||String(ds.s).startsWith('u_'))&&G.equity>=0.999)UI.cofAsk=true;applyDiff(curDiff());G.tut={on:UI.tutPref!==false&&(ds.s==='free'||ds.s==='garage'),step:0,seen:{}};market();closeModal();save();if(UI.cofAsk){UI.cofAsk=false;UI.cofC=cofCands();openModal('cofpick');return;}break;}
+    case 'scnstart':{if(String(ds.s).startsWith('u_')&&!SCN[ds.s]){const d=myScns().find(x=>'u_'+x.id===ds.s);if(!d)break;scnFromDef(d);}UI.sed=null;UI.sedCode=null;newGame(ds.s);if((['free','garage','crisis'].includes(ds.s)||String(ds.s).startsWith('u_'))&&G.equity>=0.999)UI.cofAsk=true;applyDiff(curDiff());G.tut={on:UI.tutPref!==false&&(ds.s==='free'||ds.s==='garage'),step:0,seen:{}};market();closeModal();save();if(UI.cofAsk){UI.cofAsk=false;const C=cofCands();if(gradOn())G.cofW=C;else{UI.cofC=C;openModal('cofpick');return;}}if(gradOn()){UI.tab='dash';UI.hubLast={};}break;}
     case 'diffset':UI.diffK=ds.k;if(ds.k==='custom'&&!UI.diffC)UI.diffC={...DIFFS.normal};renderModal();return;
     case 'diffopt':{UI.diffC=UI.diffC||{...DIFFS.normal};UI.diffC[ds.p]=DIFF_OPTS[ds.p].o[+ds.i][0];renderModal();return;}
     case 'tutpref':UI.tutPref=UI.tutPref===false;renderModal();return;

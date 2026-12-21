@@ -1173,6 +1173,52 @@ body{margin:0}
 .tabs{box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 1px 0 color-mix(in srgb,var(--accent) 45%,transparent),0 10px 24px rgba(5,12,25,.18)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hud1:#050D1C;--hud2:#091830}}
 :root[data-theme="dark"]{--hud1:#050D1C;--hud2:#091830}
+/* ======================= v180: kademeli açılış ve görsel mod ======================= */
+.lic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sec .lic{opacity:.75}.sec.on .lic{opacity:1}
+.sec-soon{border-style:dashed}.soon-n{font:700 11px var(--f-mono);opacity:.6}
+/* köşe kartı */
+.grc{position:fixed;left:18px;bottom:18px;z-index:26;width:min(330px,calc(100vw - 32px));display:flex;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(5,12,25,.28);animation:grcIn .35s ease-out}
+.grc-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent))}
+.grc-ic .lic{width:28px;height:28px}
+.grc-b{display:flex;flex-direction:column;gap:4px;min-width:0}.grc-b>b{font:800 17px/1.2 var(--f-display)}.grc-b .row{gap:6px;margin-top:4px}
+@keyframes grcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* sırada ne var */
+.grs{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.grs-n{display:flex;flex-wrap:wrap;gap:8px}
+.grs-c{display:flex;flex-direction:column;align-items:center;gap:5px;width:96px;padding:10px 6px;border-radius:12px;background:var(--panel2);color:var(--muted);font-size:11.5px;line-height:1.2;text-align:center}
+.grs-c .lic{width:22px;height:22px}.grs-c.on{color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}.grs-c.on .lic{color:var(--accent)}
+/* görsel mod: açıklama ⓘ arkasında */
+.vis-x{display:none!important}.vis-on .vis-x{display:revert!important}
+.vis-i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:italic 700 12px/1 Georgia,serif;cursor:pointer;margin-right:auto}
+.vis-i[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.vis .ph{justify-content:flex-start}.vis .ph>:last-child:not(h2):not(.vis-i){margin-left:auto}
+.vis .nm-tx .muted,.vis .cat small{display:none}
+/* sihirbaz */
+.vz-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vz-fc{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 8px;border-radius:14px;background:color-mix(in srgb,var(--ch1) calc(var(--lv,2)*7%),var(--panel2))}
+.vz-fc.l0{--lv:0}.vz-fc.l1{--lv:1}.vz-fc.l3{--lv:3}.vz-fc.l4{--lv:4}
+.vz-fi{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0;font-size:13px;line-height:1.2}.vz-fi .lic{width:30px;height:30px;color:var(--ch1)}
+.vz-m{flex:none;width:32px;height:44px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font:700 18px/1 var(--f-body);cursor:pointer}.vz-m:disabled{opacity:.3;cursor:default}
+.pips{display:inline-flex;gap:3px}.pips i{width:8px;height:8px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--ch1)}.pips.q i.on{background:var(--ok)}.pips.w i.on{background:var(--warn)}
+.vz-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;margin-top:10px}
+.vz-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 8px 12px;border:2px solid transparent;border-radius:14px;background:var(--panel2);color:var(--ink);font:600 13px/1.2 var(--f-body);text-align:center;cursor:pointer;transition:transform .12s,border-color .12s}
+.vz-t:hover:not(:disabled){transform:translateY(-2px);border-color:var(--line)}
+.vz-t .lic{width:28px;height:28px;color:var(--muted)}.vz-t.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}.vz-t.on .lic{color:var(--accent)}
+.vz-t em{position:absolute;top:6px;left:8px;font:700 10px/1 var(--f-body);color:var(--warn)}.vz-t em.nw{color:var(--ok)}
+.vz-p{display:flex;gap:10px;margin-top:auto}
+.vz-lg{display:flex;align-items:center;gap:5px;color:var(--muted)}.vz-lg i{width:8px;height:8px;border-radius:50%}.vz-lg i.q{background:var(--ok)}.vz-lg i.w{background:var(--warn);margin-left:6px}
+.vz-lk{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;color:var(--muted);opacity:.8}
+/* menü */
+.mn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.mn-top{position:relative;align-self:stretch;margin:-20px -20px 4px;overflow:hidden;border-radius:14px 14px 0 0}.mn-art{display:block;width:100%;height:210px}.mn-lang{position:absolute;top:12px;right:12px}
+.mn h2{font-size:32px;margin:0}.mn-s{margin:0;font-size:15.5px;color:var(--muted)}
+.mn-go{font-size:20px;padding:14px 54px;border-radius:14px}.mn-alt{gap:8px;justify-content:center}.mn-rest{align-self:stretch;text-align:left;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:760px){.grc{left:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}.vz-f{grid-template-columns:repeat(2,minmax(0,1fr))}.vz-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mn h2{font-size:26px}.mn-art{height:150px}}
+@media (prefers-reduced-motion:reduce){.grc{animation:none}}
+.vis .ph h2{flex:0 1 auto;margin-right:0}.vis .ph>.row:first-of-type:has(h2) .vis-i{margin-left:6px}
+.mn-art{height:auto;max-height:46vh}.vis .dh-side>p.small.muted{display:none}
+@media (max-width:760px){.mn-art{height:auto}}
 </style>
 
 <header class="top" id="top">
@@ -3498,9 +3544,9 @@ function tutTick(){const T=G.tut;if(!T||!T.on)return;T.seen[UI.tab]=true;
   if(T.step>=TUT.length){T.on=false;news((LANG_EN?"Tutorial complete! The company is yours now. Achievements are in Company → Achievements.":'Öğretici tamamlandı! Artık şirketin senin. Başarımlar Şirket → Başarımlar bölümünde.'),'good',true);}}
 function vCoach(){const T=G.tut;if(!T||!T.on||G.over||UI.modal)return '';const st=TUT[T.step];if(!st)return '';
   return (LANG_EN?`<div class="coach" role="status"><div class="row between small"><span class="eyebrow" style="color:var(--accent);font-weight:700">Tutorial · ${T.step+1}/${TUT.length}</span><button class="btn sm ghost" data-act="tutoff" aria-label="Close tutorial">Close</button></div>
-    <h3>${st.t}</h3><div class="small">${st.d}</div>
+    <h3>${st.t}</h3><div class="small">${visOn()?firstS(st.d):st.d}</div>
     <div class="row">${st.tab&&UI.tab!==st.tab?`<button class="btn sm primary" data-act="tab" data-tab="${st.tab}">Go to ${leafName(st.tab)}</button>`:''}${!st.tab&&!G.speed?"<button class=\"btn sm primary\" data-act=\"start\">Start the game</button>":''}<button class="btn sm ghost" data-act="tutskip">Skip</button></div></div>`:`<div class="coach" role="status"><div class="row between small"><span class="eyebrow" style="color:var(--accent);font-weight:700">Öğretici · ${T.step+1}/${TUT.length}</span><button class="btn sm ghost" data-act="tutoff" aria-label="Öğreticiyi kapat">Kapat</button></div>
-    <h3>${st.t}</h3><div class="small">${st.d}</div>
+    <h3>${st.t}</h3><div class="small">${visOn()?firstS(st.d):st.d}</div>
     <div class="row">${st.tab&&UI.tab!==st.tab?`<button class="btn sm primary" data-act="tab" data-tab="${st.tab}">${leafName(st.tab)} bölümüne git</button>`:''}${!st.tab&&!G.speed?'<button class="btn sm primary" data-act="start">Oyunu başlat</button>':''}<button class="btn sm ghost" data-act="tutskip">Atla</button></div></div>`);}
 const tutTab=()=>{const T=G.tut;return T&&T.on&&TUT[T.step]?TUT[T.step].tab:null;};
 
@@ -5467,8 +5513,8 @@ const TIPS={
   'fin:devlet':[(LANG_EN?"Government & regulation":'Devlet ve regülasyon'),(LANG_EN?"Apply for incentives and watch regulations. You can lobby on bills reaching parliament and run public campaigns; rivals lobby for their interests too.":'Teşviklere başvur, düzenlemeleri izle. Meclise gelen yasa tekliflerine lobi yapabilir, kamuoyu kampanyası düzenleyebilirsin; rakipler de çıkarlarına göre lobi yapar.')],
   'supply:ham':[(LANG_EN?"Raw materials":'Ham maddeler'),(LANG_EN?"40% of part prices depends on raw material prices. Build a mine to feed your own production or lock prices with a 12-month futures deal to hedge against price shocks.":'Parça fiyatlarının %40\'ı ham madde fiyatlarına bağlıdır. Maden kurarak kendi üretimini besle ya da 12 aylık vadeli anlaşmayla fiyatı kilitle; fiyat şoklarına karşı korunursun.')],
   'fin:kayit':[(LANG_EN?"Save & settings":'Kayıt ve ayarlar'),(LANG_EN?"Save slots, language, Simple/Full mode, focus mode and auto-pause rules live here. The game saves automatically every month.":'Kayıt yuvaları, dil, Basit/Tam mod, odak modu ve otomatik duraklatma kuralları burada. Oyun her ay kendiliğinden kaydedilir.')]};
-function tipCard(){if(PREF.tipsOff||!G||G.over||(G.tut&&G.tut.on)||(G.scn&&G.scn.id==='sced'))return '';const L=curLeaf().leaf||(SUBTABS[UI.tab]?UI.tab+':'+curSub(UI.tab):null),T=L&&TIPS[L];if(!T)return '';const S=PREF.tipSeen||[];if(S.includes(L))return '';
-  return (LANG_EN?`<div class="tip-card" role="note"><span class="tip-ic" aria-hidden="true">💡</span><div class="col" style="gap:2px;min-width:0"><b>First time: ${esc(T[0])}</b><span class="small">${esc(T[1])}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-act="tipok" data-k="${L}">Got it</button><button class="btn sm ghost" data-act="tipsoff" title="You can turn these tips back on in Finance → Save & settings">Don't show again</button></span></div>`:`<div class="tip-card" role="note"><span class="tip-ic" aria-hidden="true">💡</span><div class="col" style="gap:2px;min-width:0"><b>İlk kez: ${esc(T[0])}</b><span class="small">${esc(T[1])}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-act="tipok" data-k="${L}">Anladım</button><button class="btn sm ghost" data-act="tipsoff" title="Bu ipuçlarını Finans → Kayıt ve ayarlar bölümünden yeniden açabilirsin">Hiç gösterme</button></span></div>`);}
+function tipCard(){if(PREF.tipsOff||(gradOn()&&visOn())||!G||G.over||(G.tut&&G.tut.on)||(G.scn&&G.scn.id==='sced'))return '';const L=curLeaf().leaf||(SUBTABS[UI.tab]?UI.tab+':'+curSub(UI.tab):null),T=L&&TIPS[L];if(!T)return '';const S=PREF.tipSeen||[];if(S.includes(L))return '';
+  return (LANG_EN?`<div class="tip-card" role="note"><span class="tip-ic" aria-hidden="true">💡</span><div class="col" style="gap:2px;min-width:0"><b>First time: ${esc(T[0])}</b><span class="small">${esc(visOn()?firstS(T[1]):T[1])}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-act="tipok" data-k="${L}">Got it</button><button class="btn sm ghost" data-act="tipsoff" title="You can turn these tips back on in Finance → Save & settings">Don't show again</button></span></div>`:`<div class="tip-card" role="note"><span class="tip-ic" aria-hidden="true">💡</span><div class="col" style="gap:2px;min-width:0"><b>İlk kez: ${esc(T[0])}</b><span class="small">${esc(visOn()?firstS(T[1]):T[1])}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-act="tipok" data-k="${L}">Anladım</button><button class="btn sm ghost" data-act="tipsoff" title="Bu ipuçlarını Finans → Kayıt ve ayarlar bölümünden yeniden açabilirsin">Hiç gösterme</button></span></div>`);}
 /* ============================== INVESTOR PITCH ============================== */
 const newPitch=()=>({hist:[],lock:{},tr:null});
 const PF_ST={growth:{n:(LANG_EN?"Growth fund":'Büyüme fonu'),d:(LANG_EN?"Focuses on fast growth and market size. Offers a high valuation but wants a board seat.":'Hızlı büyümeye ve pazar büyüklüğüne bakar. Yüksek değerleme verir ama kurulda koltuk ister.'),w:{growth:1.5,market:1.3,comp:1.1,profit:0.6},tough:0.9,names:[(LANG_EN?"Breakthrough Ventures":'Atılım Ventures'),(LANG_EN?"Rocket Capital":'Roket Capital'),(LANG_EN?"Swift Arrow Fund":'Hızlı Ok Fon')]},
@@ -5757,9 +5803,9 @@ const NAV_UNL={
   'fin:dusmanca':[()=>!!G.pub,(LANG_EN?"With the IPO":'Halka arzla')],'fin:surdur':[()=>years()>=2,(LANG_EN?"In the second year":'İkinci yılda')]};
 const navNow=k=>{const u=NAV_UNL[k];if(!u)return true;try{return !!u[0]();}catch(e){return false;}};
 function navState(){if(!G.nav)G.nav={un:{},seen:{},init:false};return G.nav;}
-const navOk=k=>{const N=navState();if(!NAV_UNL[k])return true;if(!N.init)return navNow(k);return N.un[k]!=null;};
+const navOk=k=>{if(gradOn())return gradOpen(k);const N=navState();if(!NAV_UNL[k])return true;if(!N.init)return navNow(k);return N.un[k]!=null;};
 const navNew=k=>{const N=navState();return N.un[k]>0&&!N.seen[k];};
-function navDaily(){const N=navState();
+function navDaily(){if(gradOn()){gradDaily();return;}const N=navState();
   if(!N.init){for(const k in NAV_UNL)if(navNow(k))N.un[k]=-1;N.init=true;return;}
   for(const k in NAV_UNL){if(N.un[k]!=null||!navNow(k))continue;N.un[k]=G.day;const h=HUBS.find(x=>x.sec.some(s=>s[0]===k));
     news((LANG_EN?`New section unlocked: ${h?h.n+' → ':''}${leafName(k)}.`:`Yeni bölüm açıldı: ${h?h.n+' → ':''}${leafName(k)}.`),'good',true);}}
@@ -5768,7 +5814,7 @@ function navSplit(H,B){const core=NAV_CORE[H.id]||[],cur=curLeaf().leaf,vis=[],m
   for(const s of H.sec){const k=s[0];if(!leafOk(k))continue;if(!navOk(k)){lock.push(s);continue;}
     if(k!==cur&&focusHid(k,B))hid.push(s);else if(core.includes(k)||navPin(k)||navNew(k)||k===cur)vis.push(s);else more.push(s);}
   return {vis,more,lock,hid};}
-function navMoreHTML(H,more,lock,B,hid){if(UI.navMore!==H.id)return '';hid=hid||[];const fo=focusOn();
+function navMoreHTML(H,more,lock,B,hid){if(UI.navMore!==H.id)return '';if(gradOn())return `<div class="nav-more" role="region" aria-label="${H.n}">${more.length?`<div class="nav-grp">${more.map(([k,n])=>`<button class="sec" data-act="tab" data-tab="${k}">${leafIc(k)}${n}${B[k]?`<span class="badge${B[k].bad?' bad':''}">${B[k].v}</span>`:''}</button>`).join('')}</div>`:''}${vGradSoon(H)}</div>`;hid=hid||[];const fo=focusOn();
   const chip=([k,n,g])=>{const bd=B[k],p=navPin(k);return `<span class="nav-ch"><button class="sec" data-act="tab" data-tab="${k}">${n}${bd?`<span class="badge${bd.bad?' bad':''}">${bd.v}</span>`:''}</button><button class="nav-pin${p?' on':''}" data-act="navpin" data-k="${k}" aria-pressed="${p}" aria-label="${p?(LANG_EN?"Unpin from bar":'Çubuktan kaldır'):(LANG_EN?"Pin to bar":'Çubuğa sabitle')}: ${n}" title="${p?(LANG_EN?"Unpin from bar":'Çubuktan kaldır'):(LANG_EN?"Pin to bar":'Çubuğa sabitle')}">${p?'★':'☆'}</button></span>`;};
   return (LANG_EN?`<div class="nav-more" role="region" aria-label="${H.n}: other sections">${more.length?`<div class="nav-grp">${more.map(chip).join('')}</div>`:"<div class=\"small muted\">No other sections.</div>"}
     ${G.simple&&simpleN()?`<div class="small muted" style="margin-top:8px">Simple mode: ${simpleN()} advanced sections hidden. <button class="btn sm ghost" data-act="simpletoggle">Switch to full mode</button></div>`:''}
@@ -5777,6 +5823,92 @@ function navMoreHTML(H,more,lock,B,hid){if(UI.navMore!==H.id)return '';hid=hid||
     ${G.simple&&simpleN()?`<div class="small muted" style="margin-top:8px">Basit mod: ${simpleN()} ileri seviye bölüm gizli. <button class="btn sm ghost" data-act="simpletoggle">Tam moda geç</button></div>`:''}
     ${hid.length?`<div class="small muted" style="margin-top:8px">Odak modu: kullanmadığın ${hid.length} bölüm gizli. <button class="btn sm ghost" data-act="focuspeek" aria-expanded="${!!UI.focusPeek}">${UI.focusPeek?'Gizle':'Göster'}</button></div>${UI.focusPeek?`<div class="nav-grp nav-hid">${hid.map(chip).join('')}</div>`:''}`:''}
     ${fo&&lock.length?`<div class="small muted" style="margin-top:6px">${lock.length} bölüm henüz açılmadı.</div>`:''}${!fo&&lock.length?`<div class="small muted" style="margin-top:6px">Henüz açılmadı</div><div class="nav-grp">${lock.map(([k,n])=>`<span class="nav-lock" title="${esc(NAV_UNL[k][1])}"><b>${n}</b><span>${esc(NAV_UNL[k][1])}</span></span>`).join('')}</div>`:''}</div>`);}
+/* ============================== KADEMELİ AÇILIŞ (v180) ==============================
+   Hiçbir özellik silinmez: yeni oyun 9 sayfayla başlar, diğer bölümler sırayla ve tek tek açılır.
+   Açılma koşulu: bölüm işe yarar hale gelmiş olmalı (NAV_UNL ya da GRAD'daki gün/koşul), son açılıştan en az GRAD_GAP gün geçmeli ve
+   oyuncu son açılan bölüme bakmış olmalı (bakmazsa GRAD_WAIT gün beklenir). Kullanımda olan, kırmızı uyarısı çıkan ya da
+   bir düğmeyle gidilen bölüm sırayı beklemeden açılır. Eski kayıtlarda G.grad yoktur: her şey eskisi gibi kalır.
+   Yalnızca menü görünürlüğünü etkiler; benzetimi ve dengeyi değiştirmez. */
+const GRAD_START=['dash','office','dev','prod','team:ekip','res:arastirma','market:pay','fin:genel','fin:kayit'];
+const GRAD_GAP=60,GRAD_WAIT=150;
+const gEmp=n=>()=>G.emps.length>=n,gProd=n=>()=>G.products.filter(p=>p.owner==='P').length>=n;
+/* [bölümler, en erken gün, ek koşul]; sıra = öncelik */
+const GRAD=[
+  [['market:pazarlama'],30,gProd(1)],[['infra:ofis'],45,gEmp(3)],[['quest'],60],[['skill'],60],[['map'],90],[['team:ortam'],90,gEmp(4)],
+  [['mfg','supply:satin'],0],[['fin:hissedar','fin:kurul'],0],[['res:sokum'],150],[['fin:tablo'],180],[['team:egitim'],180],
+  [['stats:grafik','stats:rakip','stats:zaman','stats:haber','stats:odul','stats:basarim','stats:lider','stats:karne'],240],
+  [['market:marka'],240,gProd(2)],[['market:bolge'],300,gProd(2)],[['team:yonetim','team:ust'],300,gEmp(8)],[['market:sosyal'],330],[['infra:guvenlik'],330,gEmp(8)],
+  [['market:fuar'],360],[['team:kultur'],400,gEmp(10)],[['dpol'],420],[['res:patent'],450],[['market:hi'],480],[['fin:ekonomi'],480],[['res:acik'],540],[['team:yetenek'],540],
+  [['market:magaza','market:sehir'],540],[['supply:dikey','supply:ham'],600],[['market:sezon'],600],[['fin:rapor'],365],[['market:ihale'],650],[['market:ortak'],700,gProd(3)],
+  [['res:yz','team:yz'],0],[['infra:veri'],0],[['bundle'],700],[['refurb'],700],[['market:altmarka'],760],[['team:sendika'],760],[['team:fikir'],800],[['fin:kur'],0],
+  [['fin:kurucu'],850],[['market:ceo'],900],[['fin:devlet'],900],[['fin:girisim','fin:portfoy'],950],[['market:toptan'],1000],[['res:lisans'],1000],[['fin:surdur'],1050],
+  [['mega'],1100],[['space'],0],[['market:medya'],1200,gProd(4)],[['fin:dusmanca'],0],[['team:mezun'],900],[['team:devralma'],0,()=>(G.acqs||[]).length>0]];
+const gradOn=()=>!!(G&&G.grad&&G.grad.on);
+const gradLeaves=()=>HUBS.flatMap(h=>h.sec.map(s=>s[0]));
+function gradOpen(k){if(GRAD_START.includes(k))return true;const N=navState();if(N.un[k]!=null)return true;return !!(G.story&&G.story.on&&storyShown(k));}
+const newGrad=()=>({on:PREF.gradOff!==true,at:0,last:null,n:0});
+const gradUse=k=>{const u=FOCUS_USE[k];if(!u)return false;try{return !!u();}catch(e){return false;}};
+/* bir grubun koşulu sağlanıyor mu */
+function gradReady(g){if(G.day<g[1])return false;try{if(g[2]&&!g[2]())return false;}catch(e){return false;}return g[0].some(k=>!gradOpen(k)&&navNow(k));}
+function gradUnlock(ks,quiet){const N=navState(),D=G.grad,nw=ks.filter(k=>!gradOpen(k)&&navNow(k));if(!nw.length)return false;
+  for(const k of nw)N.un[k]=Math.max(1,G.day);D.at=G.day;D.n++;if(!quiet)D.last={k:nw[0],ks:nw,d:G.day};
+  if(!quiet){const h=HUBS.find(x=>x.sec.some(s=>s[0]===nw[0]));news((LANG_EN?`New section unlocked: ${h?h.n+' → ':''}${leafName(nw[0])}.`:`Yeni bölüm açıldı: ${h?h.n+' → ':''}${leafName(nw[0])}.`),'good');}return true;}
+const gradNext=()=>GRAD.filter(g=>g[0].some(k=>!gradOpen(k)));
+function gradDaily(){const N=navState(),D=G.grad;
+  /* başlangıç: senaryonun hazır verdiği (kullanımda olan) sistemler baştan açık */
+  if(!N.init){N.init=true;for(const k of gradLeaves())if(!GRAD_START.includes(k)&&navNow(k)&&gradUse(k)&&k!=='map')N.un[k]=-1;return;}
+  /* kullanımda olan bölüm hemen açılır; bir günde en çok bir grup */
+  for(const g of GRAD)if(g[0].some(k=>!gradOpen(k)&&navNow(k)&&gradUse(k))){gradUnlock(g[0]);return;}
+  if(G.tut&&G.tut.on&&G.day<200)return;
+  const wait=D.last&&!N.seen[D.last.k]?GRAD_WAIT:GRAD_GAP;if(G.day-D.at<wait)return;
+  const g=gradNext().find(gradReady);if(g)gradUnlock(g[0]);}
+/* çizimde: gidilen ya da kırmızı uyarılı kapalı bölüm açılır */
+function gradTouch(leaf){if(!gradOn()||!leaf)return;const N=navState();if(!gradOpen(leaf)){N.un[leaf]=Math.max(1,G.day);N.seen[leaf]=1;}if(G.grad.last&&G.grad.last.ks.includes(leaf))G.grad.last=null;}
+function gradBadges(B){if(!gradOn()||UI.quiet)return;for(const k in B)if(B[k].bad&&!gradOpen(k)&&leafOk(k)){const N=navState();N.un[k]=Math.max(1,G.day);}}
+function gradAll(){const N=navState();G.grad.on=false;for(const k of gradLeaves())if(navNow(k)&&N.un[k]==null){N.un[k]=-1;N.seen[k]=1;}}
+const firstS=t=>{const m=String(t).match(/^.*?[.!?;:](\s|$)/);return (m?m[0]:String(t)).trim().replace(/[;:]$/,'.');};
+const gradLine=k=>TIPS[k]?firstS(TIPS[k][1]):'';
+/* köşe kartı: yeni açılan bölüm; bakılana ya da kapatılana kadar durur */
+function vGradCard(){if(!gradOn()||UI.modal||G.over||!G.grad.last||document.getElementById('lmom')||(G.tut&&G.tut.on))return '';const L=G.grad.last,k=L.k,more=L.ks.length-1;
+  return `<div class="grc" role="status"><span class="grc-ic">${leafIc(k)}</span><div class="grc-b"><span class="eyebrow">${LANG_EN?'New feature':'Yeni özellik'}</span><b>${esc(leafName(k))}${more>0?` <small class="muted">+${more}</small>`:''}</b><span class="small">${esc(gradLine(k))}</span>
+    <span class="row"><button class="btn sm primary" data-act="tab" data-tab="${k}">${LANG_EN?'Take a look':'Göster'}</button><button class="btn sm ghost" data-act="gradlater">${LANG_EN?'Later':'Sonra'}</button></span></div></div>`;}
+/* "yakında" listesi: kapalı bölümler simge olarak, sıradaki üçü belirgin */
+function vGradSoon(H){const nx=gradNext(),first=nx.slice(0,3).map(g=>g[0].find(k=>!gradOpen(k))),here=H.sec.filter(s=>!gradOpen(s[0])&&leafOk(s[0]));
+  return `<div class="grs"><b>${LANG_EN?'Coming next':'Sırada'}</b><div class="grs-n">${first.map(k=>`<span class="grs-c on">${leafIc(k)}<b>${esc(leafName(k))}</b></span>`).join('')}</div>
+    ${here.length?`<b>${LANG_EN?`Later in ${H.n}`:`${H.n} bölümünde ileride`}</b><div class="grs-n">${here.map(s=>`<span class="grs-c" title="${esc(NAV_UNL[s[0]]?NAV_UNL[s[0]][1]:(LANG_EN?'Unlocks as you play':'Oynadıkça açılır'))}">${leafIc(s[0])}<span>${esc(s[1])}</span></span>`).join('')}</div>`:''}
+    <button class="btn sm ghost" data-act="gradall">${LANG_EN?'Unlock everything now':'Hepsini şimdi aç'}</button></div>`;}
+function vGradToggle(){const on=gradOn();return `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ${on?'primary':''}" data-act="gradtoggle" aria-pressed="${on}">${LANG_EN?`Features: ${on?'one by one':'all open'}`:`Özellikler: ${on?'yavaş yavaş açılır':'hepsi açık'}`}</button><button class="btn sm ${visOn()?'primary':''}" data-act="vistoggle" aria-pressed="${visOn()}">${LANG_EN?`Text: ${visOn()?'short, visual':'full explanations'}`:`Yazılar: ${visOn()?'kısa, görsel':'tüm açıklamalar'}`}</button></div>`;}
+function gradAct(a){if(a==='gradlater'){if(G.grad&&G.grad.last){navState().seen[G.grad.last.k]=1;G.grad.last=null;}}
+  else if(a==='gradall'){gradAll();UI.navMore=null;PREF.gradOff=true;prefSave();}
+  else if(a==='gradtoggle'){if(gradOn()){gradAll();PREF.gradOff=true;}else{const N=navState();PREF.gradOff=false;G.grad=newGrad();G.grad.on=true;G.grad.at=G.day;for(const k of gradLeaves())if(!GRAD_START.includes(k)&&!gradUse(k)&&!navPin(k)&&!(N.vis&&N.vis[k]!=null&&G.day-N.vis[k]<180))delete N.un[k];else if(!GRAD_START.includes(k))N.un[k]=-1;N.init=true;}prefSave();}
+  else if(a==='vistoggle'){PREF.read=visOn()?'full':'visual';prefSave();}}
+
+/* ---------- bölüm simgeleri ---------- */
+const LEAF_IC={dash:'M4 13a8 8 0 1 1 16 0M12 13l4-4M4 17h16',quest:'M5 21V4h11l-2 4 2 4H5',office:'M4 21V6l8-3 8 3v15M2 21h20M9 21v-5h6v5M8 9h2M14 9h2',map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+  skill:'M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7z','infra:ofis':'M3 8l9-5 9 5v12H3zM9 20v-6h6v6',mega:'M12 2l3 6v9l3 4H6l3-4V8zM12 8v3',
+  'stats:grafik':'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7','stats:rakip':'M7 20V10M12 20V4M17 20v-7','stats:zaman':'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','stats:haber':'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7','stats:odul':'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-2 9 5-3 5 3-2-9','stats:basarim':'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 21h8','stats:lider':'M3 20v-6h6v6M9 20V8h6v12M15 20v-8h6v8','stats:karne':'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',
+  dev:'M12 5v14M5 12h14',prod:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',bundle:'M4 9h16v11H4zM4 9l2-4h12l2 4M12 5v15',refurb:'M5 12a7 7 0 0 1 12-5l2 2M19 5v4h-4M19 12a7 7 0 0 1-12 5l-2-2M5 19v-4h4',mfg:'M3 21V10l6 4v-4l6 4V5h6v16z','supply:satin':'M3 5h3l2 11h10l2-8H7M10 20h.01M17 20h.01','supply:dikey':'M12 3v5M6 13V8h12v5M3 13h6v6H3zM15 13h6v6h-6z','supply:ham':'M3 19l6-11 4 7 2-3 6 7z',space:'M12 3c3 3 4 7 3 11H9C8 10 9 6 12 3zM9 14l-3 4M15 14l3 4M12 17v4',dpol:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3','infra:veri':'M4 4h16v6H4zM4 14h16v6H4zM7 7h.01M7 17h.01',
+  'team:ekip':'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 20c.7-4 3-6 6-6s5.300 2 6 6M17 7a2.500 2.500 0 1 1 0 5M17 14c2.500.3 3.700 2 4 5','team:ortam':'M4 18v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6M4 15h16M7 9V6h10v3','team:kultur':'M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z','team:yonetim':'M12 3v4M12 7H6v4M12 7h6v4M4 11h4v4H4zM16 11h4v4h-4zM10 3h4','team:egitim':'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5','team:sendika':'M4 10v4h3l8 4V6L7 10zM18 9a4 4 0 0 1 0 6','team:yetenek':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8','team:fikir':'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z','team:ust':'M4 18h16M4 18L3 8l5 4 4-7 4 7 5-4-1 10','team:devralma':'M8 7a4 4 0 1 0 0 8M16 7a4 4 0 1 1 0 8M8 11h8','team:mezun':'M4 12h12M12 7l5 5-5 5M20 4v16','team:yz':'M6 8h12v10H6zM12 8V4M9 12h.01M15 12h.01M10 15h4',
+  'res:arastirma':'M9 3h6M10 3v6L5 19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2L14 9V3M7.500 15h9','res:sokum':'M14 4l6 6-3 1-7 7-4-4 7-7zM4 20l3-3','res:yz':'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 6 3 3 0 0 0 4 5h1V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 6 3 3 0 0 1-4 5h-1V4z','res:lisans':'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4','res:patent':'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4','res:acik':'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','infra:guvenlik':'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  'market:pay':'M12 3v9h9A9 9 0 1 1 12 3M15 3a7 7 0 0 1 6 6h-6z','market:pazarlama':'M4 10v4h3l9 5V5l-9 5zM19 9v6','market:marka':'M4 12L12 4h7v7l-8 8zM15.500 8h.01','market:altmarka':'M12 4v6M12 10H6v4M12 10h6v4M4 14h4v5H4zM16 14h4v5h-4z','market:sosyal':'M4 5h16v11H10l-5 4v-4H4z','market:bolge':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18','market:sehir':'M3 21V9h6v12M9 21V4h7v17M16 21V11h5v10M12 8h1M12 12h1','market:medya':'M3 6h18v12H3zM10 9l5 3-5 3z','market:toptan':'M2 7h11v9H2zM13 10h5l3 3v3h-8M6 18.500h.01M17 18.500h.01','market:magaza':'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6','market:fuar':'M12 3L3 20h18zM12 3v17','market:ortak':'M3 12l4-4 5 3 5-3 4 4-6 6-3-2-3 2z','market:ceo':'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 21c0-5 3-7 7-7s7 2 7 7M12 14v5','market:ihale':'M13 4l7 7M10 7l7 7M12 6l6 6M11 11l-8 8M3 21h9','market:hi':'M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3a7 7 0 0 1-14 0zM12 19v3','market:sezon':'M12 3v18M4 7l16 10M20 7L4 17',
+  'fin:genel':'M3 7h18v12H3zM3 11h18M16 15h2','fin:tablo':'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16','fin:ekonomi':'M3 17l5-5 4 3 8-9M15 6h5v5','fin:kur':'M4 8h13l-3-3M20 16H7l3 3','fin:hissedar':'M12 3v9l6 6M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','fin:portfoy':'M3 8h18v12H3zM9 8V5h6v3M3 13h18','fin:rapor':'M6 3h9l4 4v14H6zM9 12h7M9 16h7','fin:girisim':'M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7M12 10c0-4 3-6 8-6 0 4-3 6-8 6','fin:kurucu':'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 21c0-5 3-7 7-7s7 2 7 7','fin:kurul':'M4 13h16M6 13v6M18 13v6M7 9h.01M12 9h.01M17 9h.01','fin:dusmanca':'M4 4l16 16M20 4L4 20','fin:surdur':'M5 19C5 9 11 5 20 4c0 10-5 15-13 15M5 21c2-6 6-9 10-11','fin:devlet':'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18','fin:kayit':'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2'};
+const leafIc=k=>`<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="${LEAF_IC[k]||'M5 12h.01M12 12h.01M19 12h.01'}"/></svg>`;
+
+/* ---------- görsel mod: açıklama yazıları panel başlığındaki ⓘ düğmesinin arkasında ----------
+   Yalnızca durum bilgisi taşımayan (içinde düğme, renkli uyarı, kalın sayı olmayan) açıklamalar gizlenir. */
+const visOn=()=>PREF.read!=='full';
+const VIS_SKIP='td,th,.kpi,.dkpi,.dcard,label,.tip,button,.bi-mk,.enc,.ar-letter,.empty,.coach,.grc,.tip-card,.opt';
+function visEnhance(root,base){if(!visOn())return;
+  for(const sec of root.querySelectorAll('section.panel')){const ph=sec.querySelector(':scope>.ph');if(!ph)continue;const h=ph.querySelector('h2');if(!h)continue;let n=0;
+    for(const el of sec.querySelectorAll('div.small.muted,p.small.muted,p.muted,span.small.muted,.ph>.sub')){if(el.closest(VIS_SKIP)||el.parentElement.closest('.vis-x'))continue;
+      if(el.closest('section.panel')!==sec||el.querySelector('button,input,select,a,details,table,b,.pos,.neg,.warn,.chip'))continue;
+      const tx=(el.textContent||'').trim();if(tx.length<(/\d/.test(tx)?90:34))continue;el.classList.add('vis-x');n++;}
+    if(!n)continue;const k=base+':'+(h.textContent||'').trim().slice(0,40),on=!!(UI.visK&&UI.visK[k]);if(on)sec.classList.add('vis-on');
+    const b=document.createElement('button');b.className='vis-i';b.setAttribute('data-act','visi');b.setAttribute('data-k',k);b.setAttribute('aria-expanded',String(on));b.setAttribute('aria-label',(LANG_EN?'Explain: ':'Açıklama: ')+(h.textContent||'').trim());b.textContent='i';h.after(b);}}
+
+/* kurucu ortak seçimi: şirketi görmeden değil, ilk ürün çıktıktan sonra sorulur (adaylar ve koşullar oyunun başındakiyle aynı) */
+function cofLater(){if(!G||!G.cofW||UI.quiet||UI.modal||G.pending||G.over)return;if(G.cof||G.day>=365){G.cofW=null;return;}
+  const p=G.products.find(x=>x.owner==='P'&&x.active);if(!p||G.day-(p.launch||0)<10||document.getElementById('lmom'))return;UI.cofC=G.cofW;G.cofW=null;G.speed=0;openModal('cofpick');}
 /* ============================== MOBILE LAYOUT ============================== */
 const isMob=()=>window.matchMedia&&window.matchMedia('(max-width:700px)').matches;
 function mctaSync(){const bar=document.getElementById('mcta');if(!bar)return;const el=isMob()&&!UI.modal?document.querySelector('#main [data-cta]'):null;
@@ -5901,7 +6033,7 @@ function msReached(){const out=[],h=G.hist[G.hist.length-1]||{},I=infl(),v=valua
   const np=myActive().length;for(const t of MS_PROD)if(np>=t)out.push({id:'prod'+t,k:'prods',big:false,t:LANG_EN?`${t} products on the market`:`Piyasada ${t} ürün`,s:LANG_EN?'Your portfolio keeps growing.':'Portföyün büyüyor.'});
   const sc=G.scn;if(sc&&sc.got){const gs=scnGoals();for(const i in sc.got)if(sc.got[i]!=null&&gs[i])out.push({id:`goal${sc.id}_${i}`,k:'goal',big:true,t:LANG_EN?'Scenario goal reached':'Senaryo hedefi tamam',s:gs[i].n});}
   return out;}
-function msCheck(){if(!G)return;const first=!G.ms;G.ms=G.ms||{};const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;if(!first)nw.push(m);}
+function msCheck(){if(!G)return;const first=!G.ms||(!G.ms._&&!Object.keys(G.ms).length&&G.hist.length<=1);G.ms=G.ms||{};G.ms._=1;const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;if(!first)nw.push(m);}
   if(!nw.length)return;UI.msQ=(UI.msQ||[]).concat(nw).slice(-4);msShow();}
 function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))return;
   if(!feelOn()||UI.modal){if(!UI.msWait){UI.msWait=setTimeout(()=>{UI.msWait=null;msShow();},1500);}return;}
@@ -6504,8 +6636,8 @@ function faEditor(cat,f,mode,base){const S=faSet(cat),used=faSum(f),left=FA_PTS-
   const chips=[[(LANG_EN?"Budget":'Fiyat odaklı'),fx0.seg.eco],[(LANG_EN?"Mainstream":'Ana akım'),fx0.seg.main],[(LANG_EN?"Discerning":'Seçici'),fx0.seg.pro]].map(([n,x])=>`<span class="chip ${x>1.005?'st-ok':x<0.995?'st-bad':'st-mute'}">${n} ${pc(x)}</span>`).join('');
   const eff=[fx0.sc!==1?(LANG_EN?`score ${pc(fx0.sc)}`:`puan ${pc(fx0.sc)}`):'',fx0.uc!==1?(LANG_EN?`unit cost ${pc(fx0.uc)}`:`birim maliyet ${pc(fx0.uc)}`):'',fx0.req!==1?(LANG_EN?`development effort ${pc(fx0.req)}`:`geliştirme yükü ${pc(fx0.req)}`):'',fx0.risk!==1?(LANG_EN?`${HW.includes(cat)?"defect":'hata'} risk ${pc(fx0.risk)}`:`${HW.includes(cat)?'arıza':'hata'} riski ${pc(fx0.risk)}`):'',fx0.rv?(LANG_EN?`press ${fx0.rv>0?'+':'−'}${fx(Math.abs(fx0.rv),1)}`:`basın ${fx0.rv>0?'+':'−'}${fx(Math.abs(fx0.rv),1)}`):''].filter(Boolean).join(' · ');
   return (LANG_EN?`<div class="fa"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>Design focus</b><span class="small ${left>0?'warn':'muted'}">${left>0?`${left} points unspent (score drops)`:`All ${FA_PTS} points allocated`}${base?` · moved ${moved}`:''}</span></div>
-    ${S.map(row).join('')}<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small muted">Segment effect:</span>${chips}</div>${eff?`<div class="small muted">${eff}</div>`:''}</div>`:`<div class="fa"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>Tasarım odağı</b><span class="small ${left>0?'warn':'muted'}">${left>0?`${left} puan harcanmadı (puan düşer)`:`${FA_PTS} puanın hepsi dağıtıldı`}${base?` · kaydırılan ${moved}`:''}</span></div>
-    ${S.map(row).join('')}<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small muted">Kesim etkisi:</span>${chips}</div>${eff?`<div class="small muted">${eff}</div>`:''}</div>`);}
+    ${visOn()?visFocus(cat,f,mode):S.map(row).join('')}<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small muted">Segment effect:</span>${chips}</div>${eff?`<div class="small muted">${eff}</div>`:''}</div>`:`<div class="fa"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>Tasarım odağı</b><span class="small ${left>0?'warn':'muted'}">${left>0?`${left} puan harcanmadı (puan düşer)`:`${FA_PTS} puanın hepsi dağıtıldı`}${base?` · kaydırılan ${moved}`:''}</span></div>
+    ${visOn()?visFocus(cat,f,mode):S.map(row).join('')}<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small muted">Kesim etkisi:</span>${chips}</div>${eff?`<div class="small muted">${eff}</div>`:''}</div>`);}
 function faStep(f,a,d,base,limit){const n=(f[a]||0)+d;if(n<0||n>FA_MAX)return f;const g={...f,[a]:n};
   if(d>0&&faSum(f)>=FA_PTS){const o=Object.keys(f).filter(x=>x!==a&&f[x]>0).sort((x,y)=>(f[y]-f[x])||((base?(base[x]||0)-f[x]:0)-(base?(base[y]||0)-f[y]:0)))[0];if(!o)return f;g[o]--;}
   if(base&&limit!=null){const mv=Object.keys(g).reduce((s,x)=>s+Math.max(0,g[x]-(base[x]||0)),0);if(mv>limit)return f;}return g;}
@@ -6839,7 +6971,7 @@ function ftMonthly(){if(dateOf(G.day).getMonth()!==0)return;const y=ftYear(),cat
   const L=Object.keys(FT).filter(k=>FT[k].std===y&&FT[k].cats.some(c=>cats.has(c)));if(L.length)news((LANG_EN?`The market now considers these standard: ${L.map(k=>FT[k].n).join(', ')}. New products without them lose score.`:`Pazar artık şunları standart sayıyor: ${L.map(k=>FT[k].n).join(', ')}. Bu özellikleri olmayan yeni ürünler puan kaybeder.`),'mkt',true);}
 // UI
 const ftPc=x=>`${x>=0?'+':'−'}${pctN(Math.abs(Math.round(x*100)))}`;
-function ftPicker(cat,sel,mode,base,lim){const L=ftList(cat);if(!L.length)return '';const y=ftYear(),E=ftEff(cat,mode==='u'?[...(base||[]),...sel]:sel),add=mode==='u'?sel.length:0;
+function ftPicker(cat,sel,mode,base,lim){const L=ftList(cat);if(!L.length)return '';if(visOn())return visFeats(cat,sel,mode,base,lim);const y=ftYear(),E=ftEff(cat,mode==='u'?[...(base||[]),...sel]:sel),add=mode==='u'?sel.length:0;
   const rows=L.map(k=>{const f=FT[k],open=ftOpen(f),std=ftStd(f,y),had=mode==='u'&&(base||[]).includes(k),on=had||sel.includes(k);
     const st=!open?`<span class="chip st-mute">${f.res&&!has(f.res)?(LANG_EN?`Research: ${esc(RESD[f.res]?RESD[f.res].n:f.res)}`:`Araştırma: ${esc(RESD[f.res]?RESD[f.res].n:f.res)}`):(LANG_EN?`in ${f.yr}`:`${f.yr} yılında`)}</span>`:std?(LANG_EN?`<span class="chip ${on?'st-ok':'st-warn'}">Standard${on?'':" · missing"}</span>`:`<span class="chip ${on?'st-ok':'st-warn'}">Standart${on?'':' · eksik'}</span>`):(LANG_EN?`<span class="chip st-ok">Innovation</span>`:`<span class="chip st-ok">Yenilik</span>`);
     const segs=Object.entries(f.seg||{}).filter(([,v])=>v>0).map(([s])=>({eco:(LANG_EN?"price-focused":'fiyat odaklı'),main:(LANG_EN?"mainstream":'ana akım'),pro:(LANG_EN?"discerning":'seçici')})[s]).join(', ');
@@ -6920,6 +7052,37 @@ function vFreelance(){if(!G.emps.some(e=>DEV_ROLES.includes(e.role)))return '';c
     ${act?`<div class="grid">${act}</div>`:''}
     <b>Teklifler</b>${off?`<div class="grid">${off}</div>`:'<div class="small muted">Şu an teklif yok; birkaç gün içinde yenileri gelir.</div>'}
   </div></section>`);}
+/* ============================== GÖRSEL SİHİRBAZ VE MENÜ (v180) ============================== */
+const FA_IC={perf:'M13 2L5 14h6l-1 8 8-12h-6z',ux:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.500 14c2 2.500 5 2.500 7 0M9 9.500h.01M15 9.500h.01',feat:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.500 13v7M13 16.500h7',sec:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',design:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',eff:'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2',dur:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',cost:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M14.500 9c-1-1.500-5-1.500-5 .8 0 2.400 5 1.500 5 4 0 2.200-4 2.200-5 .7M12 6v12',heat:'M10 4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v7',rel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6'};
+const COMP_IC={ui:'M3 5h18v14H3zM3 9h18M6 13h6',be:'M4 5h16v5H4zM4 14h16v5H4zM7 7.500h.01M7 16.500h.01',db:'M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0',net:'M4 10a12 12 0 0 1 16 0M7 13.500a7 7 0 0 1 10 0M12 18h.01',krn:'M8 7l-5 5 5 5M16 7l5 5-5 5',ml:'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',fw:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4',gfx:'M12 3a9 9 0 1 0 0 18c2 0 1-3 3-4s6 0 6-5-4-9-9-9M8 9h.01M14 7.500h.01M7 14h.01',flow:'M4 5h6v5H4zM14 14h6v5h-6zM10 7.500h7V14',ind:'M4 20l4-1L19 8l-3-3L5 16z',pcb:'M4 4h16v16H4zM8 8h3v3H8zM14 14h3v3h-3zM11 9.500h4V14',mech:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2',sens:'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10',die:'M6 6h12v12H6zM9 9h6v6H9z'};
+const icP=d=>`<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d||'M12 5v14M5 12h14'}"/></svg>`;
+const pips=(n,m,c)=>`<span class="pips ${c}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,m-n))}</span>`;
+/* tasarım odağı: dört büyük kutu, puanlar nokta olarak */
+function visFocus(cat,f,mode){return `<div class="vz-f">${faSet(cat).map(a=>{const v=f[a]||0,n=esc(faName(cat,a));
+  return `<div class="vz-fc l${v}" title="${esc(FA[a].d)}"><button class="vz-m" data-act="${mode}focus" data-a="${a}" data-d="-1" ${v<=0?'disabled':''} aria-label="${LANG_EN?'Decrease':'Azalt'}: ${n}">−</button><div class="vz-fi">${icP(FA_IC[a])}<b>${n}</b>${pips(v,FA_MAX,'')}</div><button class="vz-m" data-act="${mode}focus" data-a="${a}" data-d="1" ${v>=FA_MAX?'disabled':''} aria-label="${LANG_EN?'Increase':'Artır'}: ${n}">+</button></div>`;}).join('')}</div>`;}
+/* özellikler: dokununca seçilen kutular; yeşil nokta = kalite katkısı, turuncu = iş yükü */
+function visFeats(cat,sel,mode,base,lim){const y=ftYear(),add=mode==='u'?sel.length:0,L=ftList(cat),op=L.filter(k=>ftOpen(FT[k])),lk=L.filter(k=>!ftOpen(FT[k]));
+  const tile=k=>{const f=FT[k],std=ftStd(f,y),had=mode==='u'&&(base||[]).includes(k),on=had||sel.includes(k),main=Object.entries(f.c).sort((a,b)=>b[1]-a[1])[0][0],q=clamp(Math.ceil(f.sc/0.03),1,3),w=clamp(Math.ceil(f.w/0.035),1,3),dis=had||(mode==='u'&&!on&&lim!=null&&add>=lim);
+    return `<button class="vz-t${on?' on':''}" data-act="${mode}feat" data-k="${k}" ${dis?'disabled':''} aria-pressed="${on}" title="${esc(f.d)}">${std&&!on?`<em>${LANG_EN?'expected':'bekleniyor'}</em>`:!std?`<em class="nw">${LANG_EN?'new':'yenilik'}</em>`:''}${icP(COMP_IC[main])}<b>${esc(f.n)}</b><span class="vz-p">${pips(std?1:q,3,'q')}${pips(std?Math.max(1,w-1):w,3,'w')}</span></button>`;};
+  return `<div class="ft"><div class="row between"><b>${LANG_EN?'Features':'Özellikler'}</b><span class="vz-lg small"><i class="q"></i>${LANG_EN?'quality':'kalite'} <i class="w"></i>${LANG_EN?'work':'iş'}${mode==='u'?` · ${add}/${lim}`:''}</span></div><div class="vz-g">${op.map(tile).join('')}</div>
+    ${lk.length?`<div class="vz-lk" title="${LANG_EN?'Unlock with research':'Araştırmayla açılır'}">${lk.map(k=>`<span title="${esc(FT[k].n)}${FT[k].res&&RESD[FT[k].res]?' · '+esc(RESD[FT[k].res].n):''}">${icP(COMP_IC[Object.keys(FT[k].c)[0]])}</span>`).join('')}<small class="muted">${LANG_EN?`${lk.length} more with research`:`araştırmayla ${lk.length} özellik daha`}</small></div>`:''}</div>`;}
+
+/* ---------- yeni oyun menüsü: tek büyük "Oyna", diğer türler altta ---------- */
+const MENU_ART=`<svg class="mn-art" viewBox="0 0 640 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="mnS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1A33"/><stop offset="1" stop-color="#2A4A86"/></linearGradient></defs><rect width="640" height="190" fill="url(#mnS)"/><circle cx="560" cy="42" r="17" fill="#F5C04A"/>
+  <g fill="#9DB2D3" opacity=".6"><circle cx="70" cy="30" r="1.500"/><circle cx="170" cy="52" r="1.500"/><circle cx="262" cy="22" r="1.500"/><circle cx="392" cy="34" r="1.500"/><circle cx="470" cy="18" r="1.500"/></g>
+  <path d="M0 170h640v20H0z" fill="#13284D"/>
+  <g><path d="M40 170v-42l38-20 38 20v42z" fill="#C9D5E8"/><path d="M34 130l44-24 44 24-4 6-40-22-40 22z" fill="#D9480F"/><path d="M54 170v-30h48v30z" fill="#46597C"/><path d="M54 147h48M54 154h48M54 161h48" stroke="#8EA3C3" stroke-width="2"/><circle cx="78" cy="126" r="5" fill="#FFD98A"/></g>
+  <g><path d="M170 170V96h72v74z" fill="#AFC0DB"/><path d="M164 90h84v8h-84z" fill="#D9480F"/><g fill="#FFD98A"><path d="M180 108h14v14h-14zM218 108h14v14h-14zM180 134h14v14h-14z"/></g><path d="M200 170v-28h14v28z" fill="#46597C"/></g>
+  <g><path d="M296 170V58h84v112z" fill="#8FA6CB"/><path d="M290 52h96v8h-96z" fill="#D9480F"/><g fill="#FFD98A"><path d="M308 72h14v14h-14zM331 72h14v14h-14zM308 98h14v14h-14zM354 98h14v14h-14zM331 124h14v14h-14zM354 72h14v14h-14z"/></g><g fill="#5E77A3"><path d="M331 98h14v14h-14zM308 124h14v14h-14zM354 124h14v14h-14z"/></g><path d="M329 170v-22h18v22z" fill="#46597C"/></g>
+  <g><path d="M436 170V84h52v86zM496 170V34h56v136zM560 170v-64h50v64z" fill="#7690BD"/><path d="M490 28h68v8h-68z" fill="#D9480F"/><path d="M523 28V8" stroke="#EAF1FF" stroke-width="3"/><path d="M524 9h20l-5 6 5 6h-20z" fill="#D9480F"/><g fill="#FFD98A"><path d="M506 48h12v12h-12zM530 48h12v12h-12zM506 72h12v12h-12zM530 96h12v12h-12zM446 98h12v12h-12zM466 122h12v12h-12zM572 120h12v12h-12zM590 140h12v12h-12zM506 120h12v12h-12z"/></g></g>
+  <path d="M124 150h36M250 150h36M388 150h38" stroke="#FF8A3D" stroke-width="3" stroke-dasharray="5 5"/></svg>`;
+function visMenu(first,rest){const S0=SCN.garage,b=scnBest()[scnKey('garage')];
+  return `<div class="mn"><div class="mn-top">${MENU_ART}<div class="mn-lang">${vLangPick()}</div></div>
+    <h2>${LANG_EN?'From a garage to the top':'Garajdan zirveye'}</h2><p class="mn-s">${LANG_EN?'Build your first product, grow your team, take on the giants.':'İlk ürününü yap, ekibini büyüt, devlere meydan oku.'}</p>
+    ${first?'':`<p class="small neg">${LANG_EN?'Your current company will be deleted.':'Mevcut şirketin silinir.'}</p>`}
+    <button class="btn primary mn-go" data-act="scnstart" data-s="garage">▶ ${LANG_EN?'Play':'Oyna'}</button>${b?`<div class="small">${LANG_EN?'Best':'En iyi'}: ${starHtml(b.stars)}</div>`:''}
+    <div class="row mn-alt"><button class="btn" data-act="scnmore" aria-expanded="${!!UI.scnMore}">${UI.scnMore?(LANG_EN?'Hide other games':'Diğerlerini gizle'):(LANG_EN?'Story, scenarios, difficulty':'Hikâye, senaryolar, zorluk')}</button>${first?'':`<button class="btn ghost" data-act="scncancel">${LANG_EN?'Cancel':'Vazgeç'}</button>`}</div>
+    ${UI.scnMore?`<div class="mn-rest">${rest}</div>`:''}</div>`;}
 /* ============================== OFFICE LIFE: ITEM REQUESTS ============================== */
 /* Çalışanlar kişiliklerine göre kendi katlarına somut bir eşya ister. Eşya o kata konunca istek karşılanır (moral artar);
    süre dolarsa bir süre moral cezası kalır. "Satın al ve yerleştir" eşyayı çalışanın yakınındaki boş bir yere koyar. */
@@ -7293,7 +7456,7 @@ function gdDone(s){try{return s.done();}catch(e){return false;}}
 // sıradaki adım: açılmış, tamamlanmamış, ertelenmemiş ilk adım
 function gdNext(){const D=gdOf();return GD.find(s=>D.done[s.id]==null&&gdOn(s)&&!((D.snooze[s.id]||0)>G.day))||null;}
 function gdTick(){if(!G||gdBusy())return;const D=gdOf();if(!D.on)return;const c=curLeaf();if(c.leaf)D.seen[c.leaf]=G.day;if(UI.tab)D.seen[UI.tab]=G.day;
-  for(const s of GD){if(D.done[s.id]!=null)continue;if(gdDone(s)){D.done[s.id]=G.day;showToast((LANG_EN?`Guide: ${s.t} done.`:`Rehber: ${s.t} tamamlandı.`),'good');}
+  for(const s of GD){if(D.done[s.id]!=null)continue;if(gdDone(s)){D.done[s.id]=G.day;if(!gradOn())showToast((LANG_EN?`Guide: ${s.t} done.`:`Rehber: ${s.t} tamamlandı.`),'good');}
     else if(D.ann[s.id]==null&&gdOn(s)){D.ann[s.id]=G.day;}}
   if(GD.every(s=>D.done[s.id]!=null)){D.on=false;news((LANG_EN?"Discovery guide complete: you've tried all of the game's new systems.":'Keşif rehberi tamamlandı: oyunun bütün yeni sistemlerini denedin.'),'good',true);}}
 function gdAct(a,k){const D=gdOf(),s=GDD[k];
@@ -7304,7 +7467,7 @@ function gdAct(a,k){const D=gdOf(),s=GDD[k];
   else if(a==='gdlist'){UI.gdList=!UI.gdList;}
   else if(a==='gdclose'){UI.gdStep=null;}}
 // CEO masasındaki kart
-function vGuideCard(){if(!G||gdBusy())return '';const D=gdOf();if(!D.on)return '';const s=gdNext(),n=GD.filter(x=>D.done[x.id]!=null).length;
+function vGuideCard(){if(!G||gdBusy()||gradOn())return '';/* kademeli açılışta tanıtımı köşe kartı yapar */const D=gdOf();if(!D.on)return '';const s=gdNext(),n=GD.filter(x=>D.done[x.id]!=null).length;
   if(!s&&!UI.gdList)return '';
   const list=UI.gdList?`<ul class="gd-l">${GD.map(x=>{const dn=D.done[x.id]!=null,on=gdOn(x);return `<li class="${dn?'ok':on?'':'off'}"><span class="chip ${dn?'st-ok':on?'st-warn':'st-mute'}">${dn?(LANG_EN?"Done":'Tamam'):on?(LANG_EN?"Ready":'Hazır'):(LANG_EN?"Not yet":'Henüz değil')}</span> ${esc(x.t)}</li>`;}).join('')}</ul>`:'';
   return (LANG_EN?`<section class="panel gd"><div class="ph"><h2>Discovery guide</h2><span class="sub">${n}/${GD.length}</span></div><div class="pb col" style="gap:8px">
@@ -9234,7 +9397,7 @@ function socRival(cat){if(SOCRV.d!==G.day||SOCRV.g!==G){const by={};for(const x 
 function socFill(t,p){const rv=p?socRival(p.cat):null;
   return t.replace(/\{P\}/g,p?p.name:G.name).replace(/\{V\}/g,p?verStr(p):'').replace(/\{C\}/g,G.name).replace(/\{H\}/g,socHandle()).replace(/\{T\}/g,socTag(p?p.name:G.name)).replace(/\{R\}/g,rv?rv.name:(LANG_EN?"the rival":'rakibi'));}
 function socGen(){const S=G.soc,mine=myActive(),r=Math.random();
-  const news2=G.news.find(n=>n.imp&&(n.k==='good'||n.k==='bad')&&n.d>=G.day-2&&n.d>S.seen&&!/^Sosyal medya/.test(n.t));
+  const news2=G.news.find(n=>n.imp&&(n.k==='good'||n.k==='bad')&&n.d>=G.day-2&&n.d>S.seen&&!/^(Sosyal medya|Social media|Yeni bölüm|New section|Öğretici|Tutorial|Keşif rehberi|Discovery guide|Otomatik karar|Auto decision|Basit mod|Simple mode)/.test(n.t));/* menü ve rehber bildirimleri şirket haberi değildir (v180) */
   if(news2&&r<0.35){S.seen=n2d(news2);const sh=news2.t.split(/(?<=[.!])\s/)[0].slice(0,140);const a=socAuthor('press');
     socPost(a,`${news2.k==='bad'?(LANG_EN?"TRENDING":'GÜNDEM'):(LANG_EN?"BREAKING":'SON DAKİKA')}: ${sh} ${socTag(G.name)}`,news2.k==='good'?1:-1,{why:'news'});
     if(Math.random()<0.6)socPost(socAuthor('user'),news2.k==='good'?pick([(LANG_EN?"This is great news! 👏":'Bu harika bir haber! 👏'),(LANG_EN?"Proud of our homegrown company 🇹🇷":'Yerli şirketimizle gurur duyuyorum 🇹🇷'),(LANG_EN?"Right on time 🔥":'Tam zamanında 🔥')]):pick([(LANG_EN?"This news isn't good at all... 😕":'Bu haber hiç iyi değil... 😕'),(LANG_EN?"Saw this coming.":'Bunu bekliyordum zaten.'),(LANG_EN?"Let's hope for the best 🤷":'Hayırlısı diyelim 🤷')]),news2.k==='good'?1:-1);return;}
@@ -11207,6 +11370,7 @@ function vSlots(){
     ${rows}
     <div class="row"><button class="btn sm" data-act="exportsave">Export</button><button class="btn sm" data-act="importsave">Import</button><span class="small muted">Move your save to another browser or device.</span></div>
     ${vLangPick()}
+    ${vGradToggle()}
     ${vSimpleToggle()}
     ${vFocusToggle()}
     ${vApPrefs()}
@@ -11217,6 +11381,7 @@ function vSlots(){
     ${rows}
     <div class="row"><button class="btn sm" data-act="exportsave">Dışa aktar</button><button class="btn sm" data-act="importsave">İçe aktar</button><span class="small muted">Kaydını başka bir tarayıcıya ya da cihaza taşı.</span></div>
     ${vLangPick()}
+    ${vGradToggle()}
     ${vSimpleToggle()}
     ${vFocusToggle()}
     ${vApPrefs()}
@@ -11923,7 +12088,7 @@ function newGame(sid='free'){
     debt:0,pending:null,prevSpeed:1,use:{},siteUse:{},cashBlocked:-99};
   Object.assign(G,{ipl:newIpl(),lab:newLab(),tnd:newTnd(),wpol:'office',cult:80,wpolAt:-999,wShockMsg:false,ideas:[],tools:{},sideT:0,hack:null,hackLast:-999,ideaLog:[],cof:null,ceoP:[],tw:newTw(),fx:newFx(),mac:newMac(0),prc:newPrc(),aw:newAw(),esg:newEsg(),dev:newDev(),vc:newVC(),execs:{},xc:null,xlog:[],union:newUnion(),surv:null,mood:[],rlog:[],plants:{},dcs:[],dcPm:1,dcRented:0,mkt:newMkt(),stats:[],tl:[],ms:{},tut:{on:false,step:0,seen:{}},ach:{},flags:{},diff:{...DIFFS.normal},life:newLife(),acqs:[],unis:{},internCands:[],cyber:newCyber(),gov:newGov(),pats:[],patPend:[],patFiled:{},cases:[],cross:{},branches:{},deals:[],offers:[],floors:1,furn:[],furnInv:{},furnVer:0,meeting:null,allAt:-999,pace:'normal',perks:{},momentum:0,layoff:0,teamEventUntil:-1,teamEventAt:-999});
   G.emps.push({id:nid(),name:(LANG_EN?"You (Founder)":'Sen (Kurucu)'),role:'soft',skill:6,salary:0,proj:null,founder:true,morale:85,energy:100,leave:null,level:0,xp:0,tr:['leader'],rev:true,hiredAt:0});
-  G.autoRes=false;G.careerVer=0;
+  G.autoRes=false;G.careerVer=0;G.grad=newGrad();
   for(let i=0;i<6;i++)G.cands.push(genCand());
   G.regions=newRegions();G.latFx=1;G.rm={};G.rl={};
   COMP_SEED.forEach((s,i)=>{const c=makeComp(s,'c'+i);G.comps.push(c);
@@ -12157,6 +12322,7 @@ function vScnPicker(first){
       <ul class="small">${goals}</ul>
       ${b?`<div class="small">En iyi: ${starHtml(b.stars)} ${fmtLeft(b.days)}${b.diff&&b.diff!=='Normal'?` · ${esc(b.diff)}`:''}</div>`:''}
       <button class="btn sm ${id==='free'?'':'primary'}" data-act="scnstart" data-s="${id}">Başla</button></div>`);}).join('');
+  if(visOn())return visMenu(first,`${vDiffPick()}${vCloudStart()}<div class="scn-grid">${vStoryCardPick()}${vSerialCard()}${vChalCard()}${vDuelCard()}${vSedCard()}${cards}</div>${vMyScn()}${vGallery()}`);
   return (LANG_EN?`<div class="row between" style="gap:8px;flex-wrap:wrap"><div class="eyebrow">New game</div>${vLangPick()}</div><h2>Choose a scenario</h2>
     ${vDiffPick()}
     ${first?"<p class=\"small muted\">Free play has no goals. In scenarios, you start from a set position and try to reach goals within a time limit. Finish faster to earn more stars.</p>":"<p class=\"small neg\">Starting a new scenario will delete your current company.</p>"}
@@ -12758,6 +12924,9 @@ function act0(a,ds){
       spend(cost,'other');filePatent(r.id,r.n,PAT_CAT[r.id],patResW(r));news((LANG_EN?`Patent application filed: ${r.n}. Decision in 4-8 months.`:`Patent başvurusu yapıldı: ${r.n}. Karar 4-8 ay içinde.`));break;}
     case 'suenew':{const c=comp(ds.id)||liveComps().slice().sort((a,b)=>b.emp-a.emp)[0];if(!c)break;UI.sue={cid:c.id,cat:null,firm:'std'};if(ds.id){UI.tab='res';(UI.sub=UI.sub||{}).res='patent';UI.rival=null;window.scrollTo({top:0});}break;}
     case 'sueclose':UI.sue=null;break;
+    case 'gradlater':case 'gradall':case 'gradtoggle':case 'vistoggle':gradAct(a);break;
+    case 'visi':{const V=UI.visK||(UI.visK={});V[ds.k]=!V[ds.k];break;}
+    case 'scnmore':UI.scnMore=!UI.scnMore;renderModal();return;
     case 'teamview':PREF.teamView=ds.v==='table'?'table':'cards';prefSave();break;
     case 'prodview':PREF.prodView=ds.v==='table'?'table':'cards';prefSave();break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
@@ -12869,7 +13038,7 @@ function act0(a,ds){
       for(const p of G.products)if(isHW(p)&&p.plan.site===f.id)p.plan.site=p.cat==='cpu'?'foundry':'fason';
       news((LANG_EN?`${f.name} sold for ${money(v)}.`:`${f.name} ${money(v)} karşılığında satıldı.`));closeModal();break;}
     case 'newgame':openModal('scenario');return;
-    case 'scnstart':{if(String(ds.s).startsWith('u_')&&!SCN[ds.s]){const d=myScns().find(x=>'u_'+x.id===ds.s);if(!d)break;scnFromDef(d);}UI.sed=null;UI.sedCode=null;newGame(ds.s);if((['free','garage','crisis'].includes(ds.s)||String(ds.s).startsWith('u_'))&&G.equity>=0.999)UI.cofAsk=true;applyDiff(curDiff());G.tut={on:UI.tutPref!==false&&(ds.s==='free'||ds.s==='garage'),step:0,seen:{}};market();closeModal();save();if(UI.cofAsk){UI.cofAsk=false;UI.cofC=cofCands();openModal('cofpick');return;}break;}
+    case 'scnstart':{if(String(ds.s).startsWith('u_')&&!SCN[ds.s]){const d=myScns().find(x=>'u_'+x.id===ds.s);if(!d)break;scnFromDef(d);}UI.sed=null;UI.sedCode=null;newGame(ds.s);if((['free','garage','crisis'].includes(ds.s)||String(ds.s).startsWith('u_'))&&G.equity>=0.999)UI.cofAsk=true;applyDiff(curDiff());G.tut={on:UI.tutPref!==false&&(ds.s==='free'||ds.s==='garage'),step:0,seen:{}};market();closeModal();save();if(UI.cofAsk){UI.cofAsk=false;const C=cofCands();if(gradOn())G.cofW=C;else{UI.cofC=C;openModal('cofpick');return;}}if(gradOn()){UI.tab='dash';UI.hubLast={};}break;}
     case 'diffset':UI.diffK=ds.k;if(ds.k==='custom'&&!UI.diffC)UI.diffC={...DIFFS.normal};renderModal();return;
     case 'diffopt':{UI.diffC=UI.diffC||{...DIFFS.normal};UI.diffC[ds.p]=DIFF_OPTS[ds.p].o[+ds.i][0];renderModal();return;}
     case 'tutpref':UI.tutPref=UI.tutPref===false;renderModal();return;
@@ -13045,7 +13214,8 @@ function uiEnhance(root){
     const t=(h.textContent||'').replace(/\?\s*$/,'').trim();if(!t)continue;const k=base+':'+t,v=pc[k],col=v===1||v===true||(v==null&&mob&&pi>=2&&!sec.classList.contains('nm-panel'));pi++;
     const b=document.createElement('button');b.className='pcol-b';b.setAttribute('data-act','pcol');b.setAttribute('data-k',k);b.setAttribute('aria-expanded',String(!col));b.setAttribute('data-c',col?'1':'0');b.setAttribute('aria-label',(col?(LANG_EN?"Expand: ":'Aç: '):(LANG_EN?"Collapse: ":'Daralt: '))+t);b.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
     ph.insertBefore(b,ph.firstChild);h.setAttribute('data-act','pcol');h.setAttribute('data-k',k);h.setAttribute('data-c',col?'1':'0');h.classList.add('pch');if(col)sec.classList.add('collapsed');}
-  for(const el of [...root.querySelectorAll('.panel div.small.muted, .panel p.small.muted, .panel p.muted')]){
+  visEnhance(root,base);
+  for(const el of [...root.querySelectorAll('.panel div.small.muted, .panel p.small.muted, .panel p.muted')]){if(el.classList.contains('vis-x'))continue;
     if(el.closest('td,th,.kpi,.dkpi,.dcard,label,.tip,.opt,button,.ph,.proj,.bi-mk,.enc,.ar-letter'))continue;
     if(el.querySelector('button,input,select,a,details,table'))continue;
     const tx=(el.textContent||'').replace(/\s+/g,' ').trim();if(tx.length<170)continue;
@@ -13064,7 +13234,7 @@ function uiEnhance(root){
 const subL=t=>SUBTABS[t].map(([k,n])=>[t+':'+k,n]);
 const HUBS=[
   {id:'sirket',n:(LANG_EN?"Company":'Şirket'),ic:'<path d="M4 21V5l8-3 8 3v16M2 21h20M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',sec:[['dash',(LANG_EN?"CEO desk":'CEO masası')],['quest',(LANG_EN?"Quests":'Görevler')],['office',(LANG_EN?"Office":'Ofis')],['map',(LANG_EN?"World map":'Dünya haritası')],['skill',(LANG_EN?"CEO skills":'CEO yetenekleri')],['infra:ofis',(LANG_EN?"Offices & servers":'Taşınma ve sunucular')],['mega',(LANG_EN?"Megaprojects":'Büyük projeler')],['stats:grafik',(LANG_EN?"Charts":'Grafikler'),(LANG_EN?"History":'Tarihçe')],['stats:rakip',(LANG_EN?"Rivals":'Rakipler'),(LANG_EN?"History":'Tarihçe')],['stats:zaman',(LANG_EN?"Timeline":'Zaman çizelgesi'),(LANG_EN?"History":'Tarihçe')],['stats:haber',(LANG_EN?"News archive":'Haber arşivi'),(LANG_EN?"History":'Tarihçe')],['stats:odul',(LANG_EN?"Awards":'Ödüller'),(LANG_EN?"History":'Tarihçe')],['stats:basarim',(LANG_EN?"Achievements":'Başarımlar'),(LANG_EN?"History":'Tarihçe')],['stats:lider',(LANG_EN?"Leaderboard":'Liderlik tablosu'),(LANG_EN?"History":'Tarihçe')],['stats:karne',(LANG_EN?"Report card":'Şirket karnesi'),(LANG_EN?"History":'Tarihçe')]]},
-  {id:'urun',n:(LANG_EN?"Product":'Ürün'),ic:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/>',sec:[['dev',(LANG_EN?"Development":'Geliştirme')],['prod',(LANG_EN?"Products":'Ürünler')],['bundle',(LANG_EN?"Subscription bundle":'Abonelik paketi')],['refurb',(LANG_EN?"Refurbished products":'Yenilenmiş ürünler')],['mfg',(LANG_EN?"Manufacturing":'Üretim')],['supply:satin',(LANG_EN?"Purchasing":'Satın alma'),(LANG_EN?"Supply":'Tedarik')],['supply:dikey',(LANG_EN?"Vertical integration":'Dikey entegrasyon'),(LANG_EN?"Supply":'Tedarik')],['space',(LANG_EN?"Space program":'Uzay programı'),(LANG_EN?"Space":'Uzay')],['dpol',(LANG_EN?"Data policy":'Veri politikası'),(LANG_EN?"Infrastructure":'Altyapı')],['infra:veri',(LANG_EN?"Data centers":'Veri merkezleri'),(LANG_EN?"Infrastructure":'Altyapı')]]},
+  {id:'urun',n:(LANG_EN?"Product":'Ürün'),ic:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/>',sec:[['dev',(LANG_EN?"Development":'Geliştirme')],['prod',(LANG_EN?"Products":'Ürünler')],['bundle',(LANG_EN?"Subscription bundle":'Abonelik paketi')],['refurb',(LANG_EN?"Refurbished products":'Yenilenmiş ürünler')],['mfg',(LANG_EN?"Manufacturing":'Üretim')],['supply:satin',(LANG_EN?"Purchasing":'Satın alma'),(LANG_EN?"Supply":'Tedarik')],['supply:dikey',(LANG_EN?"Vertical integration":'Dikey entegrasyon'),(LANG_EN?"Supply":'Tedarik')],['supply:ham',(LANG_EN?"Raw materials":'Ham maddeler'),(LANG_EN?"Supply":'Tedarik')],['space',(LANG_EN?"Space program":'Uzay programı'),(LANG_EN?"Space":'Uzay')],['dpol',(LANG_EN?"Data policy":'Veri politikası'),(LANG_EN?"Infrastructure":'Altyapı')],['infra:veri',(LANG_EN?"Data centers":'Veri merkezleri'),(LANG_EN?"Infrastructure":'Altyapı')]]},
   {id:'ekip',n:(LANG_EN?"Team":'Ekip'),ic:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.8 14.6c2.6.2 4.2 1.9 4.8 5"/>',sec:subL('team')},
   {id:'arge',n:(LANG_EN?"R&D":'Ar-Ge'),ic:'<path d="M9 2.5h6M10 2.5v6L4.6 18.8A2 2 0 0 0 6.4 22h11.2a2 2 0 0 0 1.8-3.2L14 8.5v-6"/><path d="M7.2 15h9.6"/>',sec:[...subL('res'),['infra:guvenlik',(LANG_EN?"Cybersecurity":'Siber güvenlik')]]},
   {id:'pazar',n:(LANG_EN?"Market":'Pazar'),ic:'<path d="M3 20.5h18M4.5 16.5l5-5 4 3 6.5-7.5"/><path d="M15 7h5v5"/>',sec:subL('market')},
@@ -13084,15 +13254,16 @@ function leafBadges(){const b={},put=(k,v,bad)=>{if(!b[k])b[k]={v,bad:!!bad};};
   if(G.cs&&G.cs.pts>0&&CS_BR.some(B=>B.nodes.some(n=>csCan(n.id))))put('skill',G.cs.pts);
   for(const t in SUBTABS){const sb=subBadges(t);for(const k in sb)put(t+':'+k,sb[k]);}
   return b;}
-function vTabs(){const B=leafBadges(),cur=curLeaf(),tt=tutTab(),th=tt?hubOfTab(tt):null;
+function vTabs(){const B=leafBadges(),cur=curLeaf(),tt=tutTab(),th=tt?hubOfTab(tt):null;gradBadges(B);
   return HUBS.map((h,i)=>{const bs=h.sec.filter(s=>leafOk(s[0])&&navOk(s[0])&&!focusHid(s[0],B)).map(s=>B[s[0]]).filter(Boolean),bad=bs.some(x=>x.bad);
     return `<button class="tab hub${th===h.id&&cur.h!==h.id?' tut-hl':''}" role="tab" aria-selected="${cur.h===h.id}" data-act="hub" data-h="${h.id}" title="${h.n} (${i+1})"><svg class="hub-ic" viewBox="0 0 24 24" aria-hidden="true">${h.ic}</svg><span class="hub-n">${h.n}</span>${bs.length?(LANG_EN?`<span class="badge${bad?' bad':''}" aria-label="Alerts in ${bs.length} sections">${bs.length}</span>`:`<span class="badge${bad?' bad':''}" aria-label="${bs.length} bölümde uyarı">${bs.length}</span>`):''}</button>`;}).join('');}
 function hubBar(){const cur=curLeaf();if(!cur.h)return '';const H=HUBS.find(h=>h.id===cur.h),B=leafBadges(),tt=tutTab();let g=null,out='';focusVisit(cur.leaf);const NS=navSplit(H,B);
   for(const [k,n,grp] of NS.vis){
     if((grp||null)!==g){g=grp||null;if(g)out+=`<span class="sec-g" aria-hidden="true">${g}</span>`;}
     const on=k===cur.leaf,bd=B[k],hl=tt&&!on&&(k===tt||k.startsWith(tt+':'))&&!leafIs(tt);
-    out+=`<button class="sec${on?' on':''}${hl?' tut-hl':''}${navNew(k)?' sec-new':''}" role="tab" aria-selected="${on}" data-act="tab" data-tab="${k}">${n}${navNew(k)?(LANG_EN?"<span class=\"new-tag\">New</span>":'<span class="new-tag">Yeni</span>'):''}${bd?`<span class="badge${bd.bad?' bad':''}">${bd.v}</span>`:''}</button>`;}
-  if(NS.more.length||NS.lock.length||NS.hid.length){const mb=NS.more.map(s=>B[s[0]]).filter(Boolean),bad=mb.some(x=>x.bad),op=UI.navMore===H.id;out+=(LANG_EN?`<button class="sec sec-more${op?' on':''}" data-act="navmore" data-h="${H.id}" aria-expanded="${op}">More${NS.more.length?` · ${NS.more.length}`:''}${mb.length?`<span class="badge${bad?' bad':''}">${mb.length}</span>`:''}</button>`:`<button class="sec sec-more${op?' on':''}" data-act="navmore" data-h="${H.id}" aria-expanded="${op}">Daha fazla${NS.more.length?` · ${NS.more.length}`:''}${mb.length?`<span class="badge${bad?' bad':''}">${mb.length}</span>`:''}</button>`);}
+    out+=`<button class="sec${on?' on':''}${hl?' tut-hl':''}${navNew(k)?' sec-new':''}" role="tab" aria-selected="${on}" data-act="tab" data-tab="${k}">${leafIc(k)}${n}${navNew(k)?(LANG_EN?"<span class=\"new-tag\">New</span>":'<span class="new-tag">Yeni</span>'):''}${bd?`<span class="badge${bd.bad?' bad':''}">${bd.v}</span>`:''}</button>`;}
+  if(gradOn()){if(NS.more.length||NS.lock.length)out+=`<button class="sec sec-more sec-soon${UI.navMore===H.id?' on':''}" data-act="navmore" data-h="${H.id}" aria-expanded="${UI.navMore===H.id}" title="${LANG_EN?'More and upcoming sections':'Diğer ve sıradaki bölümler'}">${NS.more.length?(LANG_EN?`More · ${NS.more.length}`:`Daha fazla · ${NS.more.length}`):(LANG_EN?'Coming up':'Sırada ne var')} <span class="soon-n">${NS.lock.length||''}</span></button>`;}
+  else if(NS.more.length||NS.lock.length||NS.hid.length){const mb=NS.more.map(s=>B[s[0]]).filter(Boolean),bad=mb.some(x=>x.bad),op=UI.navMore===H.id;out+=(LANG_EN?`<button class="sec sec-more${op?' on':''}" data-act="navmore" data-h="${H.id}" aria-expanded="${op}">More${NS.more.length?` · ${NS.more.length}`:''}${mb.length?`<span class="badge${bad?' bad':''}">${mb.length}</span>`:''}</button>`:`<button class="sec sec-more${op?' on':''}" data-act="navmore" data-h="${H.id}" aria-expanded="${op}">Daha fazla${NS.more.length?` · ${NS.more.length}`:''}${mb.length?`<span class="badge${bad?' bad':''}">${mb.length}</span>`:''}</button>`);}
   const sc=G.scn&&G.scn.end&&!chalOn()&&UI.tab!=='dash'?(()=>{const gs=scnGoals(),ok=gs.filter((x,i)=>goalState(x,i).ok).length;const pr=gs.reduce((a,x,i)=>a+goalState(x,i).p,0)/Math.max(1,gs.length);return (LANG_EN?`<button class="sec scn-pill${ok===gs.length?' done':''}" data-act="tab" data-tab="dash" title="${esc(SCN[G.scn.id].n)}: goals ${Math.round(pr*100)}% complete on average" aria-label="Goals: ${ok}/${gs.length}, average progress ${Math.round(pr*100)}%"><span class="gp" aria-hidden="true"><i style="width:${Math.round(pr*100)}%"></i></span>${ok}/${gs.length} goals</button>`:`<button class="sec scn-pill${ok===gs.length?' done':''}" data-act="tab" data-tab="dash" title="${esc(SCN[G.scn.id].n)}: hedeflerin ortalama %${Math.round(pr*100)} tamam" aria-label="Hedefler: ${ok}/${gs.length}, ortalama ilerleme %${Math.round(pr*100)}"><span class="gp" aria-hidden="true"><i style="width:${Math.round(pr*100)}%"></i></span>${ok}/${gs.length} hedef</button>`);})():'';
   return (LANG_EN?`<div class="secbar"><div class="secbar-in" role="tablist" aria-label="${H.n} sections">${out}</div>${sc}</div>${navMoreHTML(H,NS.more,NS.lock,B,NS.hid)}`:`<div class="secbar"><div class="secbar-in" role="tablist" aria-label="${H.n} bölümleri">${out}</div>${sc}</div>${navMoreHTML(H,NS.more,NS.lock,B,NS.hid)}`);}
 /* command palette */
@@ -13611,11 +13782,11 @@ function vDev(){
     const nav=(LANG_EN?`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Back</button>`:''}${step<3?`<button class="btn primary" data-act="devstep" data-k="${step+1}" data-cta="1">Next ›</button>`:`<button class="btn primary" data-act="startproj" data-cta="1">Start development</button>`}</span>
       <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?"<button class=\"btn ghost sm\" data-act=\"startproj\" title=\"Start now with recommended settings\">Quick start</button>":''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Assign suitable idle staff</label></span></div>`:`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Geri</button>`:''}${step<3?`<button class="btn primary" data-act="devstep" data-k="${step+1}" data-cta="1">İleri ›</button>`:`<button class="btn primary" data-act="startproj" data-cta="1">Geliştirmeye başla</button>`}</span>
       <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?'<button class="btn ghost sm" data-act="startproj" title="Önerilen ayarlarla hemen başlat">Hemen başlat</button>':''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Boştaki uygun çalışanları ata</label></span></div>`);
-    const body=step===1?`<div class="cats">${tiles}</div>${locked}`:step===2?`${faEditor(d.cat,d.focus||faDef(d.cat),'d')}${ftPicker(d.cat,d.feats||[],'d')}${compPreview(d)}<div class="form">${fields||(LANG_EN?"<div class=\"small muted\">No parts to choose in this category; just set the development approach.</div>":'<div class="small muted">Bu kategoride seçilecek parça yok; yalnızca geliştirme yaklaşımını belirle.</div>')}</div>`:`<div class="form">${nameF}${devPrice(d)}</div>`;
+    const body=step===1?`<div class="cats">${tiles}</div>${locked}`:step===2?`${faEditor(d.cat,d.focus||faDef(d.cat),'d')}${ftPicker(d.cat,d.feats||[],'d')}${visOn()?'':compPreview(d)}<div class="form">${fields||(LANG_EN?"<div class=\"small muted\">No parts to choose in this category; just set the development approach.</div>":'<div class="small muted">Bu kategoride seçilecek parça yok; yalnızca geliştirme yaklaşımını belirle.</div>')}</div>`:`<div class="form">${nameF}${devPrice(d)}</div>`;
     form=`<div class="pb col" style="gap:14px">${steps}
       <div class="row between" style="gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${step===1?(LANG_EN?"What will you build?":'Hangi ürünü yapacaksın?'):step===2?(LANG_EN?`New ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: how will you build it?`:`Yeni ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: nasıl yapılacak?`):(LANG_EN?`${esc(d.name)}: price and team`:`${esc(d.name)}: fiyat ve ekip`)}</h3><span class="small muted">${HW.includes(d.cat)?(LANG_EN?"Parts are pre-ordered automatically when the project reaches 70%":'Proje %70\'e gelince parçalar otomatik ön siparişe girer'):(LANG_EN?"Quality depends on your team's skill":'Kalite ekibin yeteneğine göre belirlenir')}</span></div>
       ${body}${step>1?devGauge(d):''}
-      ${step>1?(LANG_EN?`<details class="tip"><summary><span class="tip-s">All estimates</span> <b class="tip-m">Show</b></summary><div class="est">${estHTML()}</div></details>`:`<details class="tip"><summary><span class="tip-s">Tüm tahminler</span> <b class="tip-m">Aç</b></summary><div class="est">${estHTML()}</div></details>`):''}
+      ${step>1?(LANG_EN?`<details class="tip"><summary><span class="tip-s">All estimates</span> <b class="tip-m">Show</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`:`<details class="tip"><summary><span class="tip-s">Tüm tahminler</span> <b class="tip-m">Aç</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`):''}
       ${nav}</div>`;
   }
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>New product</h2><span class="sub">${d?`step ${step}/3 · ${CATS[d.cat].n}`:"pick a category"}</span></div>${d?'':`<div class="pb"><div class="cats">${tiles}</div>${locked}</div>`}${form}</section>
@@ -14080,7 +14251,7 @@ function vMarket(){
       <div class="share" role="img" aria-label="${CATS[cat].n} pazar payları">${list.map(([o,s])=>`<i style="width:${s*100}%;background:${ownerColor(o)}" title="${esc(ownerName(o))} ${pct(s)}"></i>`).join('')}</div>
       <div class="legend">${list.slice(0,4).map(([o,s])=>`<span><i class="dot" style="background:${ownerColor(o)}"></i>${o==='P'?'<b>Sen</b>':esc(ownerName(o))} ${pct(s,0)}</span>`).join('')}<span class="muted">Alıcı bulamayan ${pct(1-total,0)}</span></div>
       ${best?`<div class="small muted">Lider ürün: <button class="linkb" data-act="pdet" data-id="${best.id}">${esc(best.name)}</button> (${Math.round(best.score)} puan${CATS[cat].ref?', '+money(best.price):''})</div>`:''}</div>`);};
-  const mineC=CAT_ORDER.filter(c=>myActive(c).length||G.projects.some(p=>p.cat===c)),otherC=mineC.length?CAT_ORDER.filter(c=>!mineC.includes(c)):[],cats=(mineC.length?mineC:CAT_ORDER).map(catHTML).join('');
+  const mineC=CAT_ORDER.filter(c=>myActive(c).length||G.projects.some(p=>p.cat===c)),showC=mineC.length?mineC:CAT_ORDER.filter(catUnlocked),otherC=CAT_ORDER.filter(c=>!showC.includes(c)),cats=showC.map(catHTML).join('');
   const rows=live.sort((a,b)=>compVal(b)-compVal(a)).map(c=>{const[st,cl]=compStatus(c),val=compVal(c),price=val*1.2;
     return (LANG_EN?`<tr><td><span class="row" style="flex-wrap:nowrap"><i class="dot" style="background:${ownerColor(c.id)}"></i><b>${esc(c.name)}</b></span><div class="small muted">${c.focus.map(f=>CATS[f].n).join(', ')} · ${(c.reg||['tr']).length===5?"Global":(c.reg||['tr']).map(r=>REGS[r].n).join(', ')}</div></td>
       <td><span class="chip ${cl}">${st}</span></td><td>${stratChip(c)} ${aggrChip(c)} ${relChip(c)}</td><td class="r num">${num(c.emp)}</td><td class="r num ${c.cash<0?'neg':''}">${money(c.cash)}</td><td class="r num ${c.profit>=0?'pos':'neg'}">${money(c.profit)}</td><td class="r num">${fx(c.brand,0)}</td><td class="r num">${money(val)}</td>
@@ -15468,6 +15639,7 @@ function renderTop(){sndBtnUpdate();
 function render(){
   if(!G)return;
   if(UI.dragging)return;
+  document.body.classList.toggle('vis',visOn());
   renderTop();
   const main=$((LANG_EN?"#main":'#main')),ae=document.activeElement;
   if(!hasMorph()){
@@ -15477,11 +15649,11 @@ function render(){
   UI.force=false;
   if(UI.tab==='dev'&&!UI.draft)UI.draft=defaultDraft('app');
   tutTick();gdTick();
-  {const c=curLeaf();if(c.leaf&&G.nav&&G.nav.init&&!G.nav.seen[c.leaf])G.nav.seen[c.leaf]=1;if(c.h)(UI.hubLast=UI.hubLast||{})[c.h]=c.leaf;const lk=UI.tab+':'+(SUBTABS[UI.tab]?curSub(UI.tab):'');if(UI._lk!==lk){if(UI._lk!=null){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');clearTimeout(UI._et);UI._et=setTimeout(()=>main.classList.remove('enter'),600);}UI._lk=lk;UI._scrollSec=true;}}
+  {const c=curLeaf();if(!UI.quiet)gradTouch(c.leaf);if(c.leaf&&G.nav&&G.nav.init&&!G.nav.seen[c.leaf])G.nav.seen[c.leaf]=1;if(c.h)(UI.hubLast=UI.hubLast||{})[c.h]=c.leaf;const lk=UI.tab+':'+(SUBTABS[UI.tab]?curSub(UI.tab):'');if(UI._lk!==lk){if(UI._lk!=null){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');clearTimeout(UI._et);UI._et=setTimeout(()=>main.classList.remove('enter'),600);}UI._lk=lk;UI._scrollSec=true;}}
   patch(main,hubBar()+scnStrip()+vGuideStrip()+tipCard()+pageSum()+VIEWS[UI.tab](),uiEnhance);
   {const w=main.querySelector('.mp-wrap');if(w&&!w._init&&w.scrollWidth>w.clientWidth){w._init=1;const [x]=mxy(25,40);w.scrollLeft=Math.max(0,x/MAP_W*w.scrollWidth-w.clientWidth/2);}}
   if(UI._scrollSec){UI._scrollSec=false;const on=main.querySelector('.secbar-in .sec.on');if(on){const bar=on.parentElement;bar.scrollLeft=Math.max(0,on.offsetLeft-bar.offsetLeft-bar.clientWidth/2+on.offsetWidth/2);}}
-  {const co=$('#coach');if(co)patch(co,vCoach());}
+  {const co=$('#coach');if(co)patch(co,vCoach()||vGradCard());try{cofLater();}catch(e){}}
   if(UI.modal&&UI.modal.kind==='event'&&!G.pending)closeModal();
   mctaSync();
 }
@@ -15560,7 +15732,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v179',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v180',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){

@@ -24,7 +24,7 @@ function msReached(){const out=[],h=G.hist[G.hist.length-1]||{},I=infl(),v=valua
   const np=myActive().length;for(const t of MS_PROD)if(np>=t)out.push({id:'prod'+t,k:'prods',big:false,t:LANG_EN?`${t} products on the market`:`Piyasada ${t} ürün`,s:LANG_EN?'Your portfolio keeps growing.':'Portföyün büyüyor.'});
   const sc=G.scn;if(sc&&sc.got){const gs=scnGoals();for(const i in sc.got)if(sc.got[i]!=null&&gs[i])out.push({id:`goal${sc.id}_${i}`,k:'goal',big:true,t:LANG_EN?'Scenario goal reached':'Senaryo hedefi tamam',s:gs[i].n});}
   return out;}
-function msCheck(){if(!G)return;const first=!G.ms;G.ms=G.ms||{};const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;if(!first)nw.push(m);}
+function msCheck(){if(!G)return;const first=!G.ms||(!G.ms._&&!Object.keys(G.ms).length&&G.hist.length<=1);G.ms=G.ms||{};G.ms._=1;const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;if(!first)nw.push(m);}
   if(!nw.length)return;UI.msQ=(UI.msQ||[]).concat(nw).slice(-4);msShow();}
 function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))return;
   if(!feelOn()||UI.modal){if(!UI.msWait){UI.msWait=setTimeout(()=>{UI.msWait=null;msShow();},1500);}return;}

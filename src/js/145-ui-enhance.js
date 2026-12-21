@@ -6,7 +6,8 @@ function uiEnhance(root){
     const t=(h.textContent||'').replace(/\?\s*$/,'').trim();if(!t)continue;const k=base+':'+t,v=pc[k],col=v===1||v===true||(v==null&&mob&&pi>=2&&!sec.classList.contains('nm-panel'));pi++;
     const b=document.createElement('button');b.className='pcol-b';b.setAttribute('data-act','pcol');b.setAttribute('data-k',k);b.setAttribute('aria-expanded',String(!col));b.setAttribute('data-c',col?'1':'0');b.setAttribute('aria-label',(col?(LANG_EN?"Expand: ":'Aç: '):(LANG_EN?"Collapse: ":'Daralt: '))+t);b.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
     ph.insertBefore(b,ph.firstChild);h.setAttribute('data-act','pcol');h.setAttribute('data-k',k);h.setAttribute('data-c',col?'1':'0');h.classList.add('pch');if(col)sec.classList.add('collapsed');}
-  for(const el of [...root.querySelectorAll('.panel div.small.muted, .panel p.small.muted, .panel p.muted')]){
+  visEnhance(root,base);
+  for(const el of [...root.querySelectorAll('.panel div.small.muted, .panel p.small.muted, .panel p.muted')]){if(el.classList.contains('vis-x'))continue;
     if(el.closest('td,th,.kpi,.dkpi,.dcard,label,.tip,.opt,button,.ph,.proj,.bi-mk,.enc,.ar-letter'))continue;
     if(el.querySelector('button,input,select,a,details,table'))continue;
     const tx=(el.textContent||'').replace(/\s+/g,' ').trim();if(tx.length<170)continue;

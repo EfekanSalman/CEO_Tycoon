@@ -67,6 +67,7 @@ function vSlots(){
     ${rows}
     <div class="row"><button class="btn sm" data-act="exportsave">Export</button><button class="btn sm" data-act="importsave">Import</button><span class="small muted">Move your save to another browser or device.</span></div>
     ${vLangPick()}
+    ${vGradToggle()}
     ${vSimpleToggle()}
     ${vFocusToggle()}
     ${vApPrefs()}
@@ -77,6 +78,7 @@ function vSlots(){
     ${rows}
     <div class="row"><button class="btn sm" data-act="exportsave">Dışa aktar</button><button class="btn sm" data-act="importsave">İçe aktar</button><span class="small muted">Kaydını başka bir tarayıcıya ya da cihaza taşı.</span></div>
     ${vLangPick()}
+    ${vGradToggle()}
     ${vSimpleToggle()}
     ${vFocusToggle()}
     ${vApPrefs()}
