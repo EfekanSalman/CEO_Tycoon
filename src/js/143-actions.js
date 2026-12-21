@@ -371,7 +371,8 @@ function act0(a,ds){
     case 'gradlater':case 'gradall':case 'gradtoggle':case 'vistoggle':gradAct(a);break;
     case 'visi':{const V=UI.visK||(UI.visK={});V[ds.k]=!V[ds.k];break;}
     case 'scnmore':UI.scnMore=!UI.scnMore;renderModal();return;
-    case 'teamview':PREF.teamView=ds.v==='table'?'table':'cards';prefSave();break;
+    case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
+    case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
     case 'prodview':PREF.prodView=ds.v==='table'?'table':'cards';prefSave();break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}

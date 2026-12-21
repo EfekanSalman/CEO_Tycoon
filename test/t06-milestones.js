@@ -17,10 +17,10 @@ const {open,startScn}=require('../tools/page');
     const card=document.querySelector('table.ptab.pcards tr');const cs=card&&getComputedStyle(card).display;return {c0,t1,c2,cs};});
   console.log('ürün görünümü:',JSON.stringify(pv));ok(pv.c0&&pv.t1&&pv.c2&&pv.cs==='grid','product view toggle');
   // ekip sayfası (v176): kart görünümünde her çalışanın avatarı var; Tablo düğmesi eski tabloya döner
-  const tv=await pg.evaluate(()=>{UI.tab='team';delete PREF.teamView;render();const q=()=>document.querySelector('table.ttab');const c0=q()&&q().classList.contains('tcards');
+  const tv=await pg.evaluate(()=>{UI.tab='team';delete PREF.teamView;render();const wall=document.querySelectorAll('.tmw .tmp').length;act('teamview',{v:'cards'});render();const q=()=>document.querySelector('table.ttab');const c0=q()&&q().classList.contains('tcards');
     const av=document.querySelectorAll('table.ttab.tcards .tc-av svg.eav').length,n=G.emps.length;act('teamview',{v:'table'});render();const t1=q()&&!q().classList.contains('tcards');act('teamview',{v:'cards'});render();
-    return {c0,av,n,t1};});
-  console.log('ekip görünümü:',JSON.stringify(tv));ok(tv.c0&&tv.t1&&tv.av>=1,'team view toggle');
+    return {c0,av,n,t1,wall};});
+  console.log('ekip görünümü:',JSON.stringify(tv));ok(tv.wall>=tv.n&&tv.c0&&tv.t1&&tv.av>=1,'team view toggle');
   // lansman anı (v177): kart, puan halkası, iki yayın alıntısı ve rakip karşılaştırması; tıklayınca kapanır
   const lm=await pg.evaluate(()=>{G.speed=1;UI.modal=null;const p=G.products.find(x=>x.owner==='P');p.review=8.4;launchMoment(p);const el=document.getElementById('lmom');
     const r={card:!!el,q:el?el.querySelectorAll('.lm-q').length:0,gauge:!!(el&&el.querySelector('.lm-arc')),facts:el?el.querySelector('.lm-facts').textContent:''};if(el)el.click();r.closed=!document.getElementById('lmom');G.speed=0;return r;});
@@ -28,7 +28,7 @@ const {open,startScn}=require('../tools/page');
   // Ar-Ge / Pazar / Finans görselleri (v178): araştırma halkası, değer ligi (oyuncu dahil), para akışı şelalesi
   const vp=await pg.evaluate(()=>{for(let i=0;i<40;i++){step();G.pending=null;}const q=s=>document.querySelector(s);
     UI.tab='res';render();const res=!!q('.rcard .rc-ic')&&(!!q('.rhero')||!!q('.res-now.idle'));
-    UI.tab='market';(UI.sub=UI.sub||{}).market=null;render();const lg=document.querySelectorAll('.mleague .ml-row').length,me=!!q('.ml-row.me'),mkc=document.querySelectorAll('.mkc').length;
+    UI.tab='market';(UI.sub=UI.sub||{}).market=null;render();const lg=document.querySelectorAll('.vll .vl').length,me=!!q('.vl.me'),mkc=document.querySelectorAll('.mkd').length;
     UI.tab='fin';(UI.sub=UI.sub||{}).fin=null;render();const wf=document.querySelectorAll('.wf .wf-col').length;return {res,lg,me,mkc,wf};});
   console.log('sayfa görselleri:',JSON.stringify(vp));ok(vp.res&&vp.lg>=3&&vp.me&&vp.mkc>=1&&vp.wf>=3,'visual pages');
   console.log('kilometre taşları:',JSON.stringify(r));

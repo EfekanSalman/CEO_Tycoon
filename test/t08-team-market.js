@@ -1,0 +1,14 @@
+// Görsel ekip ve pazar (v181): yüz duvarı, süzgeçler, kişi kartı ve eylemleri; pazar halkaları, değer liginde rakip ayrıntısı ve satın alma;
+// kart/tablo ve "tüm açıklamalar" görünümünde eski içerik aynen durur; hiçbir eylem kaybolmaz.
+const {open,startScn}=require('../tools/page');
+(async()=>{let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m);}};const {b,pg,errs}=await open({seed:3,w:1440,h:900});await startScn(pg,'chip');
+  const t=await pg.evaluate(()=>{for(let i=0;i<60;i++){step();G.pending=null;}G.speed=0;G.cash=5e8;const e=G.emps.filter(x=>!x.founder);e[0].energy=10;e[0].leave=null;e[1].morale=20;act('tab',{tab:'team:ekip'});render();const Q=s=>document.querySelectorAll(s).length,acts=()=>new Set([...document.querySelectorAll('#main [data-act]')].map(x=>x.dataset.act));
+    const r={tiles:Q('.tmp:not(.more)'),n:G.emps.length,closed:Q('.ttab')};document.querySelector(`.tmp[data-id="${e[0].id}"]`).click();render();r.detail=Q('.tmw-d .ttab tbody tr');const A=acts();r.wallActs=['raise','vac','fire'].every(x=>A.has(x));
+    document.querySelector('.tmf.k-tired').click();render();r.dim=Q('.tmp.dim');r.bulk=!!document.querySelector('[data-act="nmrest"]');document.querySelector('[data-act="nmrest"]').click();render();r.left=!!e[0].leave;
+    act('tmfilt',{k:'tired'});act('teamview',{v:'cards'});render();r.cards=Q('.ttab.tcards tbody tr');act('teamview',{v:'table'});render();r.table=Q('.ttab:not(.tcards) tbody tr');act('teamview',{v:'wall'});render();return r;});
+  console.log('ekip:',JSON.stringify(t));ok(t.tiles===t.n&&!t.closed,'wall shows everyone');ok(t.detail===1&&t.wallActs,'person detail with actions');ok(t.dim===t.n-1&&t.bulk&&t.left,'filter and bulk action');ok(t.cards===Math.min(40,t.n)&&t.table===t.cards,'cards and table kept');
+  const m=await pg.evaluate(()=>{act('tab',{tab:'market:pay'});render();const Q=s=>document.querySelectorAll(s).length,r={donut:Q('.mkd'),cats:CAT_ORDER.length,det0:Q('.mkd-d')};document.querySelector('.mkd').click();render();r.det=Q('.mkd-d .share');
+    act('mlall',{});render();r.rows=Q('.vl');r.live=liveComps().length+1;const c=document.querySelector('button.vl');const id=c.dataset.id;c.click();render();r.info=Q('.vl-d .vl-k > div');r.buy=!!document.querySelector(`.vl-d [data-act="buy"][data-id="${id}"]`);r.office=!!document.querySelector('.vl-d [data-act="rival"]');
+    act('vistoggle',{});render();r.old=Q('#main table tbody tr')>=liveComps().length&&!Q('.vl')&&!Q('.mkd');act('vistoggle',{});render();return r;});
+  console.log('pazar:',JSON.stringify(m));ok(m.donut===m.cats&&!m.det0&&m.det===1,'donuts and detail');ok(m.rows===m.live&&m.info===5&&m.buy&&m.office,'league with rival detail');ok(m.old,'full text view keeps the table');
+  console.log('ERRS',errs.length,JSON.stringify(errs.slice(0,3)));if(fail||errs.length)process.exitCode=1;await b.close();})();
