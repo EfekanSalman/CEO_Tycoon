@@ -110,7 +110,7 @@ function act0(a,ds){
     case 'sbdel':{const S=sbById(id);if(S){for(const p of G.products)if(p.sb===S.id)p.sb=null;G.sb.list=G.sb.list.filter(x=>x!==S);news((LANG_EN?`${S.n} sub-brand closed; its products returned to the main brand.`:`${S.n} alt markası kapatıldı; ürünleri ana markaya döndü.`),'bad');}break;}
     case 'socre':{const P=G.soc&&G.soc.posts.find(x=>x.id===+ds.id);if(P&&!P.r&&G.day-P.d<6)socReply(P,ds.k);break;}
     case 'socmore':{UI.socN=(UI.socN||15)+15;break;}
-    case 'socf':{UI.socN=15;UI.socF=['all','q','pos','neg','vir'].includes(ds.k)?ds.k:'all';break;}
+    case 'socf':{UI.socN=null;UI.scSel=null;UI.socF=['all','q','pos','neg','vir'].includes(ds.k)?ds.k:'all';break;}
     case 'socteam':{const i=clamp(+ds.i|0,0,2);if(G.soc)G.soc.team=i;break;}
     case 'stans':{stAnswer(+ds.i);renderModal();break;}
     case 'stend':{stFinish(false);closeModal();if(G.prevSpeed&&!G.over)G.speed=G.prevSpeed;break;}
@@ -374,7 +374,7 @@ function act0(a,ds){
     case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
     case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
     case 'prodview':PREF.prodView=['table','cards','shelf'].includes(ds.v)?ds.v:'shelf';prefSave();break;
-    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':opAct(a,ds);break;
+    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':opAct(a,ds);break;
     case 'pssel':case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}

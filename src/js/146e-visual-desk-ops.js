@@ -100,4 +100,9 @@ function opAct(a,ds){const t=(k,v)=>UI[k]=UI[k]===v?null:v;
   else if(a==='fdset'){if((ds.k==='type'&&FTYPES[ds.v])||(ds.k==='region'&&FREG[ds.v]))UI.fdraft[ds.k]=ds.v;}
   else if(a==='prsel'){if(ds.go){UI.prSel=ds.k;requestAnimationFrame(()=>{const e=document.querySelector('.tmw-d');if(e)e.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});});}else t('prSel',ds.k||null);}
   else if(a==='prfilt')t('prF',ds.k);
-  else if(a==='pxsel')t('pxSel',ds.k);}
+  else if(a==='pxsel')t('pxSel',ds.k);
+  else if(a==='chsel')t('chSel',ds.k||null);
+  else if(a==='sgsel')t('sgSel',ds.k);
+  else if(a==='sgd')t('sgD',ds.k);
+  else if(a==='scsel')t('scSel',+ds.id);
+  else if(a==='socp'){t('socP',+ds.id);UI.socN=null;UI.scSel=null;}}
