@@ -175,6 +175,9 @@ function act0(a,ds){
     case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
     case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
+    case 'upsel':upvPick(ds.k);return;
+    case 'uptab':{if(UI.upv){UI.upv.tab=ds.k;renderModal();}return;}
+    case 'upinfo':{if(UI.upv)UI.upv.info=!UI.upv.info;return;}
     case 'updtip':return updTipGo(ds.k);
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
@@ -241,10 +244,10 @@ function act0(a,ds){
     case 'paper':{aiPaper();return;}
     case 'lang':{if((ds.k==='en')!==LANG_EN)setLang(ds.k);return;}
     case 'dfocus':{const d=UI.draft;if(!d)return;d.focus=faStep(d.focus||faDef(d.cat),ds.a,+ds.d);UI.force=true;render();return;}
-    case 'ufocus':{if(!UI.uf)return;UI.uf.f=faStep(UI.uf.f,ds.a,+ds.d,UI.uf.b,2);renderModal();return;}
+    case 'ufocus':{if(!UI.uf)return;UI.uf.f=faStep(UI.uf.f,ds.a,+ds.d,UI.uf.b,updLim());renderModal();return;}
     case 'setspec':case 'setmentor':case 'retain':teamAct(a,id,ds);break;
     case 'dfeat':{const d=UI.draft;if(!d)return;d.feats=ftToggle(d.feats||[],ds.k,d.cat);UI.force=true;render();return;}
-    case 'ufeat':{if(!UI.uft)return;const p=prod(UI.uft.pid);if(!p)return;const cur=UI.uft.add;if(!(p.feats||[]).includes(ds.k)&&(cur.includes(ds.k)||cur.length<2))UI.uft.add=ftToggle(cur,ds.k,p.cat);renderModal();return;}
+    case 'ufeat':{if(!UI.uft)return;const p=prod(UI.uft.pid);if(!p)return;const cur=UI.uft.add;if(!(p.feats||[]).includes(ds.k)&&(cur.includes(ds.k)||cur.length<updLim()))UI.uft.add=ftToggle(cur,ds.k,p.cat);renderModal();return;}
     case 'pdet':{const p=prod(id);if(p)openModal('pdet',p.id);return;}
     case 'storystart':{storyStart();closeModal();save();UI.tab='dash';break;}
     case 'simplepick':{UI.simplePick=UI.simplePick===false;renderModal();return;}
@@ -286,7 +289,7 @@ function act0(a,ds){
     case 'strikeok':{const U=G.union;if(!U.strike)break;raiseAll(U.strike.raise/100);U.deals=0;news((LANG_EN?`You accepted the union's demand: a ${U.strike.raise}% raise. The strike is over.`:`Sendikanın talebini kabul ettin: %${U.strike.raise} zam. Grev sona erdi.`),'good',true);endStrike(true);break;}
     case 'strikemed':{const U=G.union,st=U.strike;if(!st||G.day<st.med)break;const c=100000*infl();if(G.cash<c){showToast((LANG_EN?"Not enough cash for a mediator.":'Arabulucu için yeterli nakit yok.'),'bad');break;}spend(c,'other');st.med=G.day+30;
       if(Math.random()<0.6){const r=Math.max(1,Math.round(st.raise*0.6));raiseAll(r/100);news((LANG_EN?`The mediator found a middle ground: a ${r}% raise. The strike is over.`:`Arabulucu orta yolu buldu: %${r} zam. Grev sona erdi.`),'good',true);endStrike(true);}else news((LANG_EN?"Mediation failed. You can try again in 30 days.":'Arabuluculuk sonuçsuz kaldı. 30 gün sonra yeniden denenebilir.'),'bad',true);break;}
-    case 'updopen':{UI.uf=null;UI.uft=null;openModal('upd',id);break;}
+    case 'updopen':{UI.uf=null;UI.uft=null;UI.upv=null;openModal('upd',id);break;}
     case 'updstart':{const p=prod(id),kind=ds.k;if(!p||!UPD[kind])break;const why=updBlock(p);if(why){showToast(why,'bad');break;}
       const fa=ftAddFor(p,kind);if(fa.length>(kind==='minor'?1:2)){showToast((LANG_EN?`A ${UPD[kind].n} can add at most ${kind==='minor'?1:2} new features.`:`${UPD[kind].n} ile en fazla ${kind==='minor'?1:2} yeni özellik eklenebilir.`),'bad');break;}
       const pl=updPlan(p,kind,fa);if(pl.err){showToast(pl.err,'bad');break;}
