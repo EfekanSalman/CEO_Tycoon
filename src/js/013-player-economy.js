@@ -142,10 +142,12 @@ function finishUpdate(pr){
   else{p.hype={m:1.08,until:G.day+30};news((LANG_EN?`${p.name} ${verStr(p)} update released: score ${Math.round(old)} → ${Math.round(p.score)}, fewer bugs.`:`${p.name} ${verStr(p)} güncellemesi yayınlandı: puan ${Math.round(old)} → ${Math.round(p.score)}, hatalar azaldı.`),'good');}
 }
 /* v189: basın şirketin ilk ürününe hoşgörülüdür: 7'nin altındaki puan 7'ye doğru yaklaşır (3,3 → 5,2 · 4,6 → 5,8), en az 5 olur; 7 ve üstü aynı kalır.
-   Yalnızca bir kez, kendi geliştirdiğin ilk üründe; sihirbazdaki ve odak grubundaki tahmin de aynı kuralı kullanır. */
-const firstProd=()=>!(G.flags&&G.flags.p1)&&!G.products.some(x=>x.owner==='P'&&!x.acqId);
-const firstRv=r=>r<7?Math.max(5,Math.round((r+(7-r)*0.5)*10)/10):r;
+   İkinci üründe hoşgörü yarıya iner (4,0 → 4,8 · 5,0 → 5,5), taban 4,5 olur (v190); üçüncüden sonra yoktur. Yalnızca kendi geliştirdiğin ürünlerde; sihirbazdaki ve odak grubundaki tahmin de aynı kuralı kullanır. */
+/* 1: sıradaki ürün ilk, 2: ikinci, 0: hoşgörü yok */
+const prodGrace=()=>{const n=G.flags&&G.flags.p1||0,own=G.products.filter(x=>x.owner==='P'&&!x.acqId).length;return n===1?(own<=1?2:0):!n&&!own?1:0;};
+const graceRv=(r,g)=>g&&r<7?Math.max(g===1?5:4.5,Math.round((r+(7-r)*(g===1?0.5:0.25))*10)/10):r;
 const FIRST_Q=[[6.5,(LANG_EN?'"A strong start."':'"Güçlü bir başlangıç."')],[5.5,(LANG_EN?'"Promising for a first product."':'"İlk ürün için umut verici."')],[0,(LANG_EN?'"Rough, but there is an idea here."':'"Eksikleri var ama fikri iyi."')]];
+const SECOND_Q=[[6.5,(LANG_EN?'"Clearly better at this now."':'"Belli ki işi öğreniyorlar."')],[5.5,(LANG_EN?'"A step forward."':'"İleri doğru bir adım."')],[0,(LANG_EN?'"The team still has things to learn."':'"Ekibin öğreneceği şeyler var."')]];
 function finishProject(pr){
   if(pr.upd)return finishUpdate(pr);
   if(pr.idea)return finishIdea(pr);
@@ -169,7 +171,7 @@ function finishProject(pr){
   p.review=clamp(Math.round((5.5+(v-1)*10+(fairP-1)*3+rnd(-0.7,0.7)+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0))*10)/10,1,10);
   if(pr.d&&pr.d.focus){p.focus={...pr.d.focus};p.review=clamp(Math.round((p.review+faFx(p.cat,p.focus).rv)*10)/10,1,10);specFinish(pr,p);}
   if(pr.d&&Array.isArray(pr.d.feats)){p.feats=[...pr.d.feats];const fe=ftEff(p.cat,p.feats);if(fe.rv)p.review=clamp(Math.round((p.review+fe.rv)*10)/10,1,10);}
-  const p1=firstProd();if(p1){(G.flags=G.flags||{}).p1=1;const r0=p.review;p.review=firstRv(r0);if(p.review>r0)p.p1=1;}
+  const pg=prodGrace();if(pg){(G.flags=G.flags||{}).p1=pg;const r0=p.review;p.review=graceRv(r0,pg);if(p.review>r0)p.p1=pg;}
   if(p.review>=8)p.hype={m:1.35,until:G.day+60};else if(p.review<5)p.hype={m:0.75,until:G.day+60};
   brAdd(p,(p.review-6)*0.4);ceoXP(20+Math.max(0,(p.review||6)-5)*5,(LANG_EN?`New product: ${p.name}`:`Yeni ürün: ${p.name}`));
   if(p.review>=8&&G.patPend)filePatent(null,(LANG_EN?`${p.name} design`:`${p.name} tasarımı`),[p.cat],1,true);
@@ -185,12 +187,12 @@ function finishProject(pr){
   if(ev&&!r.err&&ev.day!=null&&ev.day>G.day){p.active=false;p.waitLaunch={...ev};p.revHype=p.hype;p.hype=null;p.preDem=estUnits(p.cat,p.score,p.price)/30;}
   G.products.push(p);vlogAdd(p,[(LANG_EN?"First release":'İlk sürüm'),(LANG_EN?`press ${fx(p.review,1)}/10`:`basın ${fx(p.review,1)}/10`),p.bugs?(LANG_EN?`${p.bugs} known bugs`:`${p.bugs} bilinen hata`):'']);
   if(r.err){news((LANG_EN?`${p.name} is done, but the supplier is gone, so it couldn't launch.`:`${p.name} tamamlandı ama tedarikçi artık yok, piyasaya çıkamadı.`),'bad',true);return;}
-  const q=(p.p1?FIRST_Q:REVIEW_Q).find(x=>p.review>=x[0])[1];
+  const q=(p.p1===1?FIRST_Q:p.p1?SECOND_Q:REVIEW_Q).find(x=>p.review>=x[0])[1];
   if(pr.fromIdea){p.fromIdea=pr.fromIdea;if((pr.qBonus||1)>=1.4){(G.flags=G.flags||{}).gem=true;news((LANG_EN?`Surprise! ${p.name}, born from the ${pr.fromIdea} idea, far exceeded expectations.`:`Sürpriz! ${pr.fromIdea} fikrinden doğan ${p.name} beklenenin çok üstünde çıktı.`),'good',true);tl('star',(LANG_EN?`${p.name}: a surprise hit born from ${pr.fromIdea}`:`${p.name}: ${pr.fromIdea}'tan doğan sürpriz başarı`));}}
   {const first=!G.products.some(x=>x!==p&&x.owner==='P'&&x.cat===p.cat&&!x.acqId);if(first)tl('prod',(LANG_EN?`First ${CATS[p.cat].n.toLocaleLowerCase(LOC)}: ${p.name} (press ${fx(p.review,1)})`:`İlk ${CATS[p.cat].n.toLocaleLowerCase(LOC)}: ${p.name} (basın ${fx(p.review,1)})`));else if(p.review>=8.5)tl('star',(LANG_EN?`${p.name} got ${fx(p.review,1)} from the press`:`${p.name} basından ${fx(p.review,1)} aldı`));}
   if(p.waitLaunch){news((LANG_EN?`${p.name} is done. Press preview ${fx(p.review,1)}/10: ${q} The product is waiting for the ${LTIER[ev.t].n.toLocaleLowerCase(LOC)} on ${fmtDate(ev.day)}${p.spec?"; inventory is already being produced":''}.`:`${p.name} tamamlandı. Basın ön incelemesi ${fx(p.review,1)}/10: ${q} Ürün ${fmtDate(ev.day)} tarihindeki ${LTIER[ev.t].n.toLocaleLowerCase(LOC)} için bekliyor${p.spec?'; stok şimdiden üretiliyor':''}.`),p.review>=6.5?'good':'bad',true);return;}
   if(ev)doLaunch(p,ev);
   rivalReact(p);sfx('launch');try{launchMoment(p);}catch(e){}/* haberden önce: kötü haber oyunu duraklatınca kart kaybolmasın */
-  news((LANG_EN?`${p.name} is on the market! Press score ${fx(p.review,1)}/10: ${q}${p.spec?" Production starts at the "+siteName(p.plan.site)+" facility.":''}`:`${p.name} piyasaya çıktı! Basın puanı ${fx(p.review,1)}/10: ${q}${p.spec?' Üretim '+siteName(p.plan.site)+' tesisinde başlıyor.':''}`),p.review>=6.5||p.p1?'good':'bad',true);aiAutoPress(p);
+  news((LANG_EN?`${p.name} is on the market! Press score ${fx(p.review,1)}/10: ${q}${p.spec?" Production starts at the "+siteName(p.plan.site)+" facility.":''}`:`${p.name} piyasaya çıktı! Basın puanı ${fx(p.review,1)}/10: ${q}${p.spec?' Üretim '+siteName(p.plan.site)+' tesisinde başlıyor.':''}`),p.review>=6.5||p.p1===1?'good':p.p1===2&&p.review>=5?'':'bad',true);aiAutoPress(p);
 }
 
