@@ -374,7 +374,7 @@ function act0(a,ds){
     case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
     case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
     case 'prodview':PREF.prodView=['table','cards','shelf'].includes(ds.v)?ds.v:'shelf';prefSave();break;
-    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':opAct(a,ds);break;
+    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':case 'nwk':case 'nwall':case 'acsel':opAct(a,ds);break;
     case 'pssel':case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}

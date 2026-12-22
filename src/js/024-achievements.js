@@ -120,7 +120,7 @@ function achCheck(){G.ach=G.ach||{};let gl=null;
   for(const [id,n] of ACH){if(G.ach[id])continue;let ok=false;try{ok=ACH.find(a=>a[0]===id)[3]();}catch(e){}
     if(ok){sfx('ach');G.ach[id]=G.day;gl=gl||achGlobal();if(!gl[id])gl[id]=Date.now();news((LANG_EN?`Achievement unlocked: ${n}!`:`Başarım açıldı: ${n}!`),'good',true);ceoXP(15,(LANG_EN?`Achievement: ${n}`:`Başarım: ${n}`));tl('ach',(LANG_EN?`Achievement: ${n}`:`Başarım: ${n}`));}}
   if(gl)try{localStorage.setItem(ACH_KEY,JSON.stringify(gl));}catch(e){}}
-function vAch(){const mine=G.ach||{},gl=achGlobal(),n=ACH.filter(a=>mine[a[0]]).length;
+function vAch(){if(visOn())return visAch();const mine=G.ach||{},gl=achGlobal(),n=ACH.filter(a=>mine[a[0]]).length;
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Achievements</h2><span class="sub">this game ${n}/${ACH.length} · all games ${Object.keys(gl).length}/${ACH.length}</span></div><div class="pb"><div class="ach-grid">
     ${ACH.map(([id,t,d])=>{const on=mine[id]!=null,ever=!!gl[id];return `<div class="ach ${on?'':'off'}" title="${esc(d)}"><span class="ic" aria-hidden="true">${on||ever?'★':'☆'}</span><div><b class="small">${t}</b><div class="small muted">${on?fmtDate(mine[id]):ever?"Unlocked in a previous game":d}</div></div></div>`;}).join('')}
   </div></div></section>`:`<section class="panel"><div class="ph"><h2>Başarımlar</h2><span class="sub">bu oyunda ${n}/${ACH.length} · tüm oyunlarda ${Object.keys(gl).length}/${ACH.length}</span></div><div class="pb"><div class="ach-grid">

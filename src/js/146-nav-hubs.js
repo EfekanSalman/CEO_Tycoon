@@ -221,6 +221,7 @@ function vNews(){
   const base=G.news.filter(n=>(F.tone==='all'||(F.tone==='imp'?n.imp:n.k===F.tone))&&(!q||n.t.toLocaleLowerCase(LOC).includes(q)));
   const cnt={};for(const n of base){const c=newsCat(n);cnt[c]=(cnt[c]||0)+1;}
   const list=base.filter(n=>F.c==='all'||newsCat(n)===F.c);
+  if(visOn())return visNews({F,base,cnt,list,q});
   const chip=(k,n,c)=>`<button class="btn sm ${F.c===k?'primary':''}" data-act="nfc" data-k="${k}" aria-pressed="${F.c===k}">${n}${c!=null?` <span class="num">${c}</span>`:''}</button>`;
   const tone=[['all',(LANG_EN?"All":'Hepsi')],['imp',(LANG_EN?"Important":'Önemli')],['good',(LANG_EN?"Good":'İyi')],['bad',(LANG_EN?"Bad":'Kötü')]].map(([k,n])=>`<button class="btn sm ${F.tone===k?'primary':'ghost'}" data-act="nft" data-k="${k}" aria-pressed="${F.tone===k}">${n}</button>`).join('');
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>News</h2><span class="row" style="gap:8px">${aiOn()?"<button class=\"btn sm\" data-act=\"paper\">This month's paper</button>":''}<span class="sub">${list.length}/${G.news.length}</span></span></div>
