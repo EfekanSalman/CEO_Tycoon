@@ -316,7 +316,7 @@ function vMgmt(){
     </div></section>`);
 }
 function vExecs(){
-  xPool();const ok=G.emps.length>=X_MIN;
+  xPool();const ok=G.emps.length>=X_MIN;if(visOn())return visExecs(ok);
   const cards=X_ORDER.map(k=>{const E=EXECS[k],x=G.execs[k];
     if(x){const last=(G.xlog||[]).find(l=>l.k===k);
       return (LANG_EN?`<div class="proj col" style="gap:8px"><div class="row between"><b>${E.n}</b><span class="chip st-ok">${E.t}</span></div>

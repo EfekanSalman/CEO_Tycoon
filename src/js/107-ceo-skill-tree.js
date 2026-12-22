@@ -34,7 +34,7 @@ function ceoXP(n,why){const S=G&&G.cs;if(!S||!(n>0))return;n=Math.round(n);S.xp+
   if(up){news((LANG_EN?`CEO level ${S.lvl}! You earned ${up>1?up+" new skill points":"a new skill point"}.`:`CEO seviyesi ${S.lvl}! ${up>1?up+' yeni yetenek puanı':'Yeni bir yetenek puanı'} kazandın.`),'good',true);tl('ach',(LANG_EN?`CEO level ${S.lvl}`:`CEO seviye ${S.lvl}`));}}
 function csCan(id){const N=CSN[id],S=G.cs;if(!N||S.own[id])return false;if(N.i>0&&!S.own[N.b.nodes[N.i-1].id])return false;return S.pts>=N.cost;}
 const csResetCost=()=>Math.round(250e3*infl()/1000)*1000;
-function vSkills(){const S=G.cs,need=csNeed(S.lvl),spent=Object.keys(S.own).reduce((a,k)=>a+CSN[k].cost,0);
+function vSkills(){if(visOn())return visSkills();const S=G.cs,need=csNeed(S.lvl),spent=Object.keys(S.own).reduce((a,k)=>a+CSN[k].cost,0);
   const col=B=>`<div class="cs-col" style="--c:${B.c}"><div class="cs-hd"><span class="cs-ic" aria-hidden="true">${B.ic}</span><div><b>${B.n}</b><div class="small muted">${B.d}</div></div><span class="small muted num">${B.nodes.filter(n=>S.own[n.id]).length}/4</span></div>
     ${B.nodes.map((n,i)=>{const own=!!S.own[n.id],can=csCan(n.id),prevOk=i===0||S.own[B.nodes[i-1].id],c=CSN[n.id].cost;
       return `${i?`<div class="cs-link${own?' on':''}" aria-hidden="true"></div>`:''}<div class="cs-node${own?' own':can?' can':prevOk?' wait':' lock'}"><div class="row between" style="gap:8px;align-items:flex-start"><b>${n.n}</b><span class="small muted num">${own?'✓':c+(LANG_EN?" pts":' puan')}</span></div><div class="small">${n.d}</div>
