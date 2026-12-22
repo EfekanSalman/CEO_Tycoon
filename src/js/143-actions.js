@@ -175,6 +175,7 @@ function act0(a,ds){
     case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
     case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
+    case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
     case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'startproj':{

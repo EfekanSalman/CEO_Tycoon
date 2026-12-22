@@ -2,10 +2,9 @@
 /* depoda hazır bekleyen parçaların bu ürüne kazandıracağı iş puanı (rol başına); proje başlayınca compStock aynısını alır */
 function devStock(d,req,f){const o={};if(!G.dep||!bdGive()||!invTot())return o;const q={},inv={...G.dep.inv};for(const t in req)q[t]=Math.max(1,Math.round(req[t]*f));
   const R=recipeFor(d.cat,q,d.focus,0,d.feats);for(const t in R)for(const x of R[t]){const k=Math.min(inv[x.c]||0,x.n);if(k>0){inv[x.c]-=k;o[t]=(o[t]||0)+k*x.cost;}}return o;}
-function devEst(d){const avg=teamAvg(REQ_ROLES[d.cat]),r=spec(d,avg||3);if(r.err)return {err:r.err};const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair);
+function devEst(d){const {r,price,c,err}=devRev(d,devSk(d));if(err)return {err};
   const team={};for(const e of G.emps)if(REQ_ROLES[d.cat].includes(e.role))team[e.role]=(team[e.role]||0)+e.skill*effMult(e)*aiwM(e.role);/* projEta ile aynı hız: verim, mobilya, yaklaşım ve teknik borç payı (v188) */
   const kr=projMult({})*(1-(G.tdPol||0))*(1-(G.sideT||0)),apf=(TD_AP[d.ap]||TD_AP.bal).f;const stk=devStock(d,r.req,apf);let eta=0;for(const t in r.req){const left=Math.max(0,Math.round(r.req[t]*apf)-(stk[t]||0));eta=Math.max(eta,!left?0:team[t]?left/(team[t]*kr):Infinity);}
-  const ref=CATS[d.cat].ref,fairP=ref?ref*Math.pow(r.v,1.2)/Math.max(price,0.01):1,c=5.5+(r.v-1)*10+(fairP-1)*3+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0);
   const f1=prodGrace(),lo=clamp(c-0.7,1,10),hi=clamp(c+0.7,1,10);return {r,price,eta,f1,stock:Object.keys(stk).length>0,units:estUnits(d.cat,r.score,price),rev:[graceRv(lo,f1),graceRv(hi,f1)],miss:Object.keys(r.req).filter(t=>!team[t])};}
 function devGauge(d){const E=devEst(d);if(E.err)return (LANG_EN?`<div class="dv-g"><div><span>Status</span><b class="warn">${esc(E.err)}</b></div></div>`:`<div class="dv-g"><div><span>Durum</span><b class="warn">${esc(E.err)}</b></div></div>`);
   const mid=(E.rev[0]+E.rev[1])/2,cl=mid>=7.5?'pos':mid>=6?'warn':'neg';

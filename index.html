@@ -660,6 +660,9 @@ html.a-cb[data-theme="dark"]{--ok:#63A9FF;--bad:#FF9A4D;--warn:#F2D35B}
 .dv-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dv-step{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);font:600 13px var(--f-body);cursor:pointer;text-align:left;min-width:0}.dv-step b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:700 12px var(--f-mono)}.dv-step.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}.dv-step.on b{background:var(--accent);color:#fff}.dv-step.done b{background:var(--ok);color:#fff}
 .dv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.dv-g>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2);min-width:0}.dv-g span{font-size:12px;color:var(--muted)}.dv-g b{font:700 20px var(--f-mono)}.dv-g small{font-size:11.5px;color:var(--muted)}
 .dv-price input[type=range]{width:100%;height:8px;-webkit-appearance:none;appearance:none;border-radius:4px;background:linear-gradient(90deg,var(--bad) 0%,var(--warn) calc(var(--a) - 8%),var(--ok) var(--a),var(--ok) var(--b),var(--warn) calc(var(--b) + 10%),var(--bad) 100%)}
+.dv-tp{display:flex;flex-direction:column;gap:8px}.dv-tt{font-size:13px}.dv-tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.dv-t{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-family:var(--f-body);text-align:left;cursor:pointer}.dv-t:hover{border-color:var(--accent)}
+.dv-t .lic{flex:none;color:var(--accent)}.dv-t span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dv-t span b{font-size:13.5px;overflow-wrap:anywhere}.dv-t small{font-size:12px;color:var(--muted)}.dv-t em{flex:none;font:700 16px var(--f-mono);color:var(--ok)}.dv-t i{flex:none;font-style:normal;color:var(--muted)}
 @media (max-width:700px){.dv-steps{grid-template-columns:1fr}.dv-step{padding:7px 10px}}
 .scn-pill .gp{display:inline-block;width:42px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-right:6px;vertical-align:middle}.scn-pill .gp i{display:block;height:100%;background:var(--accent);border-radius:3px}.scn-pill.done{border-color:var(--ok);color:var(--ok)}.scn-pill.done .gp i{background:var(--ok)}
 .fly{position:fixed;transform:translateX(-50%);z-index:60;font:700 15px var(--f-mono);pointer-events:none;animation:flyUp 1.8s ease-out forwards;text-shadow:0 1px 0 var(--panel)}.fly.pos{color:var(--ok)}.fly.neg{color:var(--bad)}@keyframes flyUp{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,40px)}}
@@ -4700,8 +4703,8 @@ const BETA={closed:{n:(LANG_EN?"Closed beta":'Kapalı beta'),d:(LANG_EN?"2,000 s
   open:{n:(LANG_EN?"Open beta":'Açık beta'),d:(LANG_EN?"A 30-day public beta: bugs drop 30% and it builds launch hype (appeal ×1.12). You lose the surprise; if the product is weak, first impressions lower the press score.":'Herkese açık 30 günlük beta: hatalar %30 azalır, lansmanda heyecan yaratır (çekicilik ×1,12). Sürpriz etkisi kaybolur; ürün zayıfsa ilk izlenim basın puanını düşürür.'),k:0,days:30}};
 const betaCost=k=>Math.round((BETA[k].k||0)*infl()/1000)*1000;
 const focusCost=()=>Math.round(30e3*infl()/1000)*1000;
-function focusReport(pr){const avg=teamAvg(REQ_ROLES[pr.cat])||3,r=spec(pr.d,avg);if(r.err)return null;const price=pr.cat==='app'?CATS.app.arpu:(pr.d.price>0?pr.d.price:r.fair),v=r.v*(pr.qBonus||1),fairP=CATS[pr.cat].ref?CATS[pr.cat].ref*Math.pow(v,1.2)/price:1;
-  const base=5.5+(v-1)*10+(fairP-1)*3+biRev()+(ceoSk('v1')?0.2:0),gr=prodGrace(),f1=x=>graceRv(x,gr),lo=f1(clamp(base-0.7,1,10)),hi=f1(clamp(base+0.7,1,10));
+function focusReport(pr){const avg=devSk(pr.d),r=spec(pr.d,avg);if(r.err)return null;const price=pr.cat==='app'?CATS.app.arpu:(pr.d.price>0?pr.d.price:r.fair),v=r.v*(pr.qBonus||1),fairP=CATS[pr.cat].ref?CATS[pr.cat].ref*Math.pow(v,1.2)/price:1;
+  const base=5.5+(v-1)*10+(fairP-1)*3+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0)+(pr.d.focus?faFx(pr.cat,pr.d.focus).rv:0)+(Array.isArray(pr.d.feats)?ftEff(pr.cat,pr.d.feats).rv:0),gr=prodGrace(),f1=x=>graceRv(x,gr),lo=f1(clamp(base-0.7,1,10)),hi=f1(clamp(base+0.7,1,10));
   const seg=SEGS.map(s=>[s,segW(pr.cat,s)*(s==='pro'?v:s==='eco'?fairP:1)]).sort((a,b)=>b[1]-a[1])[0][0];
   return {lo,hi,price:fairP>=1.1?(LANG_EN?"seen as cheap":'ucuz bulunuyor'):fairP>=0.92?(LANG_EN?"seen as fair":'makul bulunuyor'):(LANG_EN?"seen as expensive":'pahalı bulunuyor'),fairP,v,seg,segN:SEG_N[segKind(pr.cat)][SEGS.indexOf(seg)]};}
 function betaBlock(pr){if(pr.upd||pr.idea)return '';const F=pr.focus2;
@@ -6186,10 +6189,9 @@ function pageSum(){if(!G||G.over)return '';const L=curLeaf().leaf;try{
 /* depoda hazır bekleyen parçaların bu ürüne kazandıracağı iş puanı (rol başına); proje başlayınca compStock aynısını alır */
 function devStock(d,req,f){const o={};if(!G.dep||!bdGive()||!invTot())return o;const q={},inv={...G.dep.inv};for(const t in req)q[t]=Math.max(1,Math.round(req[t]*f));
   const R=recipeFor(d.cat,q,d.focus,0,d.feats);for(const t in R)for(const x of R[t]){const k=Math.min(inv[x.c]||0,x.n);if(k>0){inv[x.c]-=k;o[t]=(o[t]||0)+k*x.cost;}}return o;}
-function devEst(d){const avg=teamAvg(REQ_ROLES[d.cat]),r=spec(d,avg||3);if(r.err)return {err:r.err};const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair);
+function devEst(d){const {r,price,c,err}=devRev(d,devSk(d));if(err)return {err};
   const team={};for(const e of G.emps)if(REQ_ROLES[d.cat].includes(e.role))team[e.role]=(team[e.role]||0)+e.skill*effMult(e)*aiwM(e.role);/* projEta ile aynı hız: verim, mobilya, yaklaşım ve teknik borç payı (v188) */
   const kr=projMult({})*(1-(G.tdPol||0))*(1-(G.sideT||0)),apf=(TD_AP[d.ap]||TD_AP.bal).f;const stk=devStock(d,r.req,apf);let eta=0;for(const t in r.req){const left=Math.max(0,Math.round(r.req[t]*apf)-(stk[t]||0));eta=Math.max(eta,!left?0:team[t]?left/(team[t]*kr):Infinity);}
-  const ref=CATS[d.cat].ref,fairP=ref?ref*Math.pow(r.v,1.2)/Math.max(price,0.01):1,c=5.5+(r.v-1)*10+(fairP-1)*3+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0);
   const f1=prodGrace(),lo=clamp(c-0.7,1,10),hi=clamp(c+0.7,1,10);return {r,price,eta,f1,stock:Object.keys(stk).length>0,units:estUnits(d.cat,r.score,price),rev:[graceRv(lo,f1),graceRv(hi,f1)],miss:Object.keys(r.req).filter(t=>!team[t])};}
 function devGauge(d){const E=devEst(d);if(E.err)return (LANG_EN?`<div class="dv-g"><div><span>Status</span><b class="warn">${esc(E.err)}</b></div></div>`:`<div class="dv-g"><div><span>Durum</span><b class="warn">${esc(E.err)}</b></div></div>`);
   const mid=(E.rev[0]+E.rev[1])/2,cl=mid>=7.5?'pos':mid>=6?'warn':'neg';
@@ -6208,6 +6210,74 @@ function devPrice(d){if(d.cat==='app')return '';const E=devEst(d);if(E.err)retur
     <input type="range" id="d-pr" min="${Math.round(mn*2)/2}" max="${Math.round(mx)}" step="${st}" value="${Math.round(cur/st)*st}" data-bind="draft.price" data-num="1" style="--a:${a}%;--b:${b}%" aria-describedby="d-pr-h">
     <span class="small muted" id="d-pr-h">Yeşil bölge adil fiyatın ±%10'u (${money(fair)}). <button class="btn sm ghost" data-act="devfair">Adil fiyata dön</button></span></label>`);}
 
+/* ============================== PUAN İPUÇLARI (v191) ============================== */
+/* Geliştirme ekranında "puanı yükselt" satırları: her olası değişiklik taslağın kopyasında oyunun kendi tahminiyle denenir,
+   en çok kazandıran üçü bedeliyle birlikte gösterilir. Tasarım ipuçları dokununca uygulanır; ekip ve araştırma ipuçları ilgili sayfaya götürür. */
+const DT_PARTS={phone:['screen','camera','battery'],wear:['sensor','wbat'],console:['gpu','ram','storage'],xr:['optic','battery'],robo:['actuator','rsense'],iot:['sensor','radio'],qc:['qubit','cryo'],pc:['ram','storage']};
+const DT_PN={screen:LANG_EN?'Display':'Ekran',camera:LANG_EN?'Camera':'Kamera',battery:LANG_EN?'Battery':'Batarya',sensor:LANG_EN?'Sensor':'Sensör',wbat:LANG_EN?'Battery':'Pil',gpu:LANG_EN?'Graphics':'Grafik',ram:'RAM',storage:LANG_EN?'Storage':'Depolama',optic:LANG_EN?'Optics':'Optik',actuator:LANG_EN?'Motion':'Hareket',rsense:LANG_EN?'Sensing':'Algılama',radio:LANG_EN?'Connectivity':'Bağlantı',qubit:LANG_EN?'Qubits':'Kübit',cryo:LANG_EN?'Cooling':'Soğutma'};
+const DT_RES=['fw','ml','sec1','adas','llm','ai'];
+const DT_IC={fo:'M12 3v18M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5',ft:'M12 5v14M5 12h14',pt:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',pr:'M12 3v18M16 7c-1-2-8-2-8 1.500S16 11 16 15s-7 3.500-8 1',hr:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-9 14-9 14 0M19 8v6M16 11h6',rs:'M9 3h6M10 3v6l-6 11h16L14 9V3'};
+/* projenin beklenen yeteneği: gerçekte puanı düz ortalama değil, işi kimin yaptığı belirler (yetenekli çalışan daha çok iş çıkarır).
+   Rol payı ürünün iş yükünden, rol içi pay yetenek × verimden gelir. ad: denenecek ek çalışan */
+function devSk(d,ad){const q=spec(d,3).req,w={},s={};for(const e of ad?[...G.emps,ad]:G.emps){if(q[e.role]==null)continue;const k=e.skill*(e===ad?1:effMult(e));w[e.role]=(w[e.role]||0)+k;s[e.role]=(s[e.role]||0)+k*e.skill;}
+  let a=0,b=0;for(const t in q)if(w[t]){a+=q[t]*s[t]/w[t];b+=q[t];}return b?a/b:3;}
+/* basın puanının beklenen değeri (rastgelelik ve hoşgörü hariç); finishProject ile aynı terimler */
+function devRev(d,avg){const r=spec(d,avg||3);if(r.err)return {r,err:r.err};const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair),ref=CATS[d.cat].ref,fairP=ref?ref*Math.pow(r.v,1.2)/Math.max(price,0.01):1;
+  return {r,price,fairP,c:5.5+(r.v-1)*10+(fairP-1)*3+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0)+(d.focus?faFx(d.cat,d.focus).rv:0)+(Array.isArray(d.feats)?ftEff(d.cat,d.feats).rv:0)};}
+/* ekranda görünen aralığın ortası: ilk iki ürünün hoşgörüsü dahil */
+const dtMid=c=>{const g=prodGrace();return (graceRv(clamp(c-0.7,1,10),g)+graceRv(clamp(c+0.7,1,10),g))/2;};
+function dtApply(d,k){const [t,a,b,n]=k.split('|'),x={...d};
+  if(t==='fo'){const f={...(d.focus||faDef(d.cat))};f[a]=(f[a]||0)+ +n;if(b)f[b]-=+n;x.focus=f;}
+  else if(t==='ft')x.feats=[...(d.feats||[]),a];
+  else if(t==='pt')x[a]=+b;
+  else if(t==='pr')x.price=+a;
+  return x;}
+function dtCands(d){const L=[],f=d.focus||faDef(d.cat),S=faSet(d.cat),free=FA_PTS-faSum(f);
+  for(const a of S)for(const n of [1,2]){if((f[a]||0)+n>FA_MAX)continue;if(free>=n)L.push(`fo|${a}||${n}`);else for(const b of S)if(b!==a&&(f[b]||0)>=n)L.push(`fo|${a}|${b}|${n}`);}
+  for(const k of ftList(d.cat))if(ftOpen(FT[k])&&!(d.feats||[]).includes(k))L.push('ft|'+k);
+  for(const p of DT_PARTS[d.cat]||[])PARTS[p].forEach((x,i)=>{if(i!==d[p]&&(!x.r||has(x.r)))L.push(`pt|${p}|${i}`);});
+  const best=(cat,cur)=>{const l=G.products.filter(p=>p.cat===cat&&p.active&&alive(p.owner)).sort((a,b)=>b.score-a.score);for(const p of l.slice(0,3))if(p.id!==cur)L.push(`pt|${cat}|${p.id}`);};
+  if(DEVICE.includes(d.cat)){best('cpu',d.cpu);if(!NO_OS.includes(d.cat))best('os',d.os);}
+  if(d.cat==='cpu'){const n=nodeOf(d.node)||NODES[0];for(const c of [d.cores+2,d.cores+4,n.cores])if(c>d.cores&&c<=n.cores)L.push('pt|cores|'+c);if(d.clock<n.clk-0.05)L.push('pt|clock|'+n.clk);}
+  return L;}
+function dtLabel(d,k){const [t,a,b,n]=k.split('|');
+  if(t==='fo')return `${esc(faName(d.cat,a))} +${n}${b?`, ${esc(faName(d.cat,b))} −${n}`:''}`;
+  if(t==='ft')return `${LANG_EN?'Add':'Ekle'}: ${esc(FT[a].n)}`;
+  if(t==='pr')return `${LANG_EN?'Price':'Fiyat'}: ${money(+a>0?+a:spec(d,devSk(d)).fair)}`;
+  if(a==='cpu'||a==='os')return `${a==='cpu'?(LANG_EN?'Processor':'İşlemci'):(LANG_EN?'Operating system':'İşletim sistemi')}: ${esc(prod(+b).name)}`;
+  if(a==='cores')return `${LANG_EN?'Cores':'Çekirdek'}: ${b}`;if(a==='clock')return `${LANG_EN?'Clock speed':'Saat hızı'}: ${fx(+b,1)} GHz`;
+  return `${DT_PN[a]}: ${esc(PARTS[a][+b].n)}`;}
+/* bedel: uzayan süre, düşen birim kâr, artan hata riski, düşen talep */
+function dtCost(d,x,E0,E){const o=[];const dd=isFinite(E.eta)&&isFinite(E0.eta)?Math.ceil(E.eta)-Math.ceil(E0.eta):0;
+  const wk=r=>Object.values(r.req).reduce((a,b)=>a+b,0),wq=wk(E.r)/Math.max(1,wk(E0.r))-1;
+  if(dd>0)o.push(`+${dd} ${LANG_EN?(dd===1?'day':'days'):'gün'}`);else if(!isFinite(E0.eta)&&wq>0.004)o.push(`${LANG_EN?'work':'iş'} +${pctN(Math.max(1,Math.round(wq*100)))}`);
+  if(d.cat!=='app'){const u0=E0.price-E0.r.uc,u1=E.price-E.r.uc;if(u1<u0-Math.max(0.01,Math.abs(u0)*0.01))o.push(`${LANG_EN?'unit profit':'birim kâr'} −${money(u0-u1)}`);else if(E.r.uc>E0.r.uc*1.01)o.push(`${LANG_EN?'unit cost':'birim maliyet'} +${money(E.r.uc-E0.r.uc)}`);}
+  const r0=d.focus?faFx(d.cat,d.focus).risk:1,r1=x.focus?faFx(x.cat,x.focus).risk:1;if(r1>r0+0.005)o.push(`${LANG_EN?'bug risk':'hata riski'} +${pctN(Math.round((r1/r0-1)*100))}`);
+  const q=E.units/Math.max(1,E0.units)-1;if(q<-0.01)o.push(`${LANG_EN?'demand':'talep'} −${pctN(Math.round(-q*100))}`);
+  return o.slice(0,2).join(' · ');}
+function devTips(d){const roles=REQ_ROLES[d.cat],avg=devSk(d),B=devRev(d,avg);if(B.err)return [];const m0=dtMid(B.c),T={};
+  const rk=x=>x&&x.focus?faFx(d.cat,x.focus).risk:1,r0=rk(d);
+  /* w: hata riskini artıran değişiklik, kazancı riske değmiyorsa önerilmez */
+  const put=(k,c,x)=>{const g=Math.round((dtMid(c)-m0)*10)/10,t=k.split('|')[0],w=c-(x?Math.max(0,rk(x)/r0-1)*0.6:0);if(g>=0.1&&w-B.c>=0.1&&(!T[t]||w>T[t].w))T[t]={k,g,w,x};};
+  for(const k of dtCands(d)){const x=dtApply(d,k),R=devRev(x,avg);if(!R.err)put(k,R.c,x);}
+  if(d.cat!=='app'){const fair=B.r.fair,cur=B.price;if(cur>fair*1.02)put('pr|0',devRev({...d,price:0},avg).c,{...d,price:0});
+    else if(cur>=fair*0.98){const p=SUBP(d.cat)?Math.round(fair*90)/100:Math.round(fair*0.9);if(p>B.r.uc)put('pr|'+p,devRev({...d,price:p},avg).c,{...d,price:p});}}
+  if(G.emps.length<officeCap()){for(const c of G.cands)if(roles.includes(c.role))put('hr|'+c.id,devRev(d,devSk(d,c)).c);}
+  const A=G.res.active&&G.res.active.id;for(const id of DT_RES){const r=RESD[id];if(!r||has(id)||id===A||!(r.pre||[]).every(has))continue;let c=null;G.res.done[id]=G.day;try{const R=devRev(d,avg);if(!R.err)c=R.c;}finally{delete G.res.done[id];}if(c!=null)put('rs|'+id,c);}
+  const L=Object.values(T).sort((a,b)=>b.g-a.g).slice(0,3);if(!L.length)return L;const E0=devEst(d);
+  for(const o of L){const [t,a]=o.k.split('|');o.t=t;
+    if(t==='hr'){const c=G.cands.find(x=>String(x.id)===a);o.n=`${LANG_EN?'Hire':'İşe al'}: ${esc(c.name)}`;o.s=`${ROLES[c.role].n} ${fx(c.skill,1)} · ${money(c.salary)}${LANG_EN?'/mo':'/ay'}`;}
+    else if(t==='rs'){o.n=`${LANG_EN?'Research':'Araştır'}: ${esc(RESD[a].n)}`;o.s=money(resCostOf(RESD[a]))+(LANG_EN?' · before you start':' · başlamadan önce');}
+    else{const E=devEst(o.x);o.g=Math.round(((E.rev[0]+E.rev[1])-(E0.rev[0]+E0.rev[1]))*5)/10;o.n=dtLabel(d,o.k);o.s=dtCost(d,o.x,E0,E)||(LANG_EN?'no extra cost':'ek bedeli yok');}}
+  return L.filter(o=>o.g>=0.1).sort((a,b)=>b.g-a.g);}
+let DTM={k:'',g:null,L:null};
+function devTipBox(d){let L;const key=G.day+'|'+ACTV+'|'+JSON.stringify(d);if(DTM.k===key&&DTM.g===G)L=DTM.L;else{try{L=devTips(d);}catch(e){return '';}DTM={k:key,g:G,L};}
+  return `<div class="dv-tp"><b class="dv-tt">${LANG_EN?'Raise the press score':'Basın puanını yükselt'}</b>${L.length?`<div class="dv-tl">${L.map(o=>`<button class="dv-t" data-act="devtip" data-k="${esc(o.k)}">${icP(DT_IC[o.t])}<span><b>${o.n}</b><small>${o.s}</small></span><em>+${fx(o.g,1)}</em>${o.t==='hr'||o.t==='rs'?'<i aria-hidden="true">›</i>':''}</button>`).join('')}</div>`:`<span class="small muted">${LANG_EN?'No quick change would raise the score right now.':'Şu an puanı artıracak hızlı bir değişiklik yok.'}</span>`}</div>`;}
+function devTipGo(k){const [t,a]=String(k||'').split('|');
+  if(t==='hr'){UI.candHi={id:a,d:G.day};return act('tab',{tab:'team:ekip'});}
+  if(t==='rs')return act('resgo',{});
+  if(!UI.draft||!devTips(UI.draft).some(o=>o.k===k))return;UI.draft=dtApply(UI.draft,k);UI.force=true;render();}
+const candHi=c=>!!UI.candHi&&UI.candHi.id===String(c.id)&&G.day-UI.candHi.d<30;
 /* ============================== GAME FEEL ============================== */
 const feelOn=()=>!PREF.feelOff&&document.visibilityState==='visible'&&G&&G.speed>0;
 function cashDisp(){return UI.cashDisp==null?G.cash:UI.cashDisp;}
@@ -12970,6 +13040,7 @@ function act0(a,ds){
     case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
     case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
+    case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
     case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'startproj':{
@@ -13891,9 +13962,9 @@ function vTeam(){
     <td class="tc-en" data-l="Enerji">${meter(e.energy,es)}<div class="small ${es[1]}">${es[0]}</div></td>
     <td class="tc-task" data-l="Görev">${DEV_ROLES.includes(e.role)?`<select data-assign="${e.id}" aria-label="Görev">${projOpts(e)}</select>`:`<span class="muted small">${roleTask[e.role]()}</span>`}</td>
     <td class="r tc-acts"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap">${e.founder?'':`<button class="btn sm" data-act="raise" data-id="${e.id}" title="Maaşa %10 zam, moral +8">Zam</button>`}<button class="btn sm" data-act="vac" data-id="${e.id}" ${e.leave?'disabled':''} title="7 gün tatil: enerji dolar, moral +5">İzin</button>${e.founder?'':`<button class="btn sm ghost" data-act="fire" data-id="${e.id}">Çıkar</button>`}</span></td></tr>`);}).join('');
-  const cw=candWant(),cands=(cw?G.cands.slice().sort((x,y)=>(y.role===cw)-(x.role===cw)||(x.role===cw?y.skill-x.skill:0)):G.cands).map(c=>(LANG_EN?`<div class="proj cd${c.role===cw?' tut-pick':''}"><div class="row between">${candAv(c)}<b>${esc(c.name)}</b><span class="chip r-${c.role}">${ROLES[c.role].n}</span></div><span class="small muted">${LEVELS[c.level||0]}${c.hh?` · <span class="warn">from ${esc(c.hh)}, ${Math.max(0,c.hhUntil-G.day)} days</span>`:''}</span><div class="row" style="gap:4px">${traitChips(c)}</div>
+  const cw=candWant(),cands=(cw?G.cands.slice().sort((x,y)=>(y.role===cw)-(x.role===cw)||(x.role===cw?y.skill-x.skill:0)):G.cands).slice().sort((x,y)=>candHi(y)-candHi(x)).map(c=>(LANG_EN?`<div class="proj cd${c.role===cw||candHi(c)?' tut-pick':''}"><div class="row between">${candAv(c)}<b>${esc(c.name)}</b><span class="chip r-${c.role}">${ROLES[c.role].n}</span></div><span class="small muted">${LEVELS[c.level||0]}${c.hh?` · <span class="warn">from ${esc(c.hh)}, ${Math.max(0,c.hhUntil-G.day)} days</span>`:''}</span><div class="row" style="gap:4px">${traitChips(c)}</div>
     <div class="skill"><div class="bar" style="flex:1"><i style="width:${c.skill*10}%"></i></div><span class="num">${fx(c.skill,1)}</span></div>
-    <div class="row between"><span class="num small">${money(c.salary)}/mo</span><button class="btn sm primary" data-act="hire" data-id="${c.id}" ${emps.length>=officeCap()?'disabled':''}>Hire</button></div></div>`:`<div class="proj cd${c.role===cw?' tut-pick':''}"><div class="row between">${candAv(c)}<b>${esc(c.name)}</b><span class="chip r-${c.role}">${ROLES[c.role].n}</span></div><span class="small muted">${LEVELS[c.level||0]}${c.hh?` · <span class="warn">${esc(c.hh)} şirketinden, ${Math.max(0,c.hhUntil-G.day)} gün</span>`:''}</span><div class="row" style="gap:4px">${traitChips(c)}</div>
+    <div class="row between"><span class="num small">${money(c.salary)}/mo</span><button class="btn sm primary" data-act="hire" data-id="${c.id}" ${emps.length>=officeCap()?'disabled':''}>Hire</button></div></div>`:`<div class="proj cd${c.role===cw||candHi(c)?' tut-pick':''}"><div class="row between">${candAv(c)}<b>${esc(c.name)}</b><span class="chip r-${c.role}">${ROLES[c.role].n}</span></div><span class="small muted">${LEVELS[c.level||0]}${c.hh?` · <span class="warn">${esc(c.hh)} şirketinden, ${Math.max(0,c.hhUntil-G.day)} gün</span>`:''}</span><div class="row" style="gap:4px">${traitChips(c)}</div>
     <div class="skill"><div class="bar" style="flex:1"><i style="width:${c.skill*10}%"></i></div><span class="num">${fx(c.skill,1)}</span></div>
     <div class="row between"><span class="num small">${money(c.salary)}/ay</span><button class="btn sm primary" data-act="hire" data-id="${c.id}" ${emps.length>=officeCap()?'disabled':''}>İşe al</button></div></div>`)).join('');
   const n=emps.length||1,am=emps.reduce((a,e)=>a+e.morale,0)/n,ae=emps.reduce((a,e)=>a+e.energy,0)/n;
@@ -13956,7 +14027,7 @@ function partSelect(key,label){
 }
 function estHTML(){
   const d=UI.draft;if(!d)return '';
-  const avg=teamAvg(REQ_ROLES[d.cat]);
+  const avg=devSk(d);
   const r=spec(d,avg||3);
   if(r.err)return (LANG_EN?`<div><span>Status</span><b class="warn">${r.err}</b></div>`:`<div><span>Durum</span><b class="warn">${r.err}</b></div>`);
   const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair);
@@ -14033,7 +14104,7 @@ function vDev(){
     const body=step===1?`<div class="cats">${tiles}</div>${locked}`:step===2?`${faEditor(d.cat,d.focus||faDef(d.cat),'d')}${ftPicker(d.cat,d.feats||[],'d')}${visOn()?'':compPreview(d)}<div class="form">${fields||(LANG_EN?"<div class=\"small muted\">No parts to choose in this category; just set the development approach.</div>":'<div class="small muted">Bu kategoride seçilecek parça yok; yalnızca geliştirme yaklaşımını belirle.</div>')}</div>`:`<div class="form">${nameF}${devPrice(d)}</div>`;
     form=`<div class="pb col" style="gap:14px">${steps}
       <div class="row between" style="gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${step===1?(LANG_EN?"What will you build?":'Hangi ürünü yapacaksın?'):step===2?(LANG_EN?`New ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: how will you build it?`:`Yeni ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: nasıl yapılacak?`):(LANG_EN?`${esc(d.name)}: price and team`:`${esc(d.name)}: fiyat ve ekip`)}</h3><span class="small muted">${HW.includes(d.cat)?(LANG_EN?"Parts are pre-ordered automatically when the project reaches 70%":'Proje %70\'e gelince parçalar otomatik ön siparişe girer'):(LANG_EN?"Quality depends on your team's skill":'Kalite ekibin yeteneğine göre belirlenir')}</span></div>
-      ${body}${step>1?devGauge(d):''}
+      ${body}${step>1?devGauge(d)+devTipBox(d):''}
       ${step>1?(LANG_EN?`<details class="tip"><summary><span class="tip-s">All estimates</span> <b class="tip-m">Show</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`:`<details class="tip"><summary><span class="tip-s">Tüm tahminler</span> <b class="tip-m">Aç</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`):''}
       ${nav}</div>`;
   }
@@ -16475,7 +16546,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v190',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v191',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){
