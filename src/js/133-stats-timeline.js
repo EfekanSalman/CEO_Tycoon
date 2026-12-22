@@ -126,7 +126,7 @@ function vStatsCompare(){
     <div class="grid">${bars('v','Değerleme',money,'ilk 10, sen her zaman listede')}${bars('p','Aylık kâr',money)}</div>
     <div class="grid">${bars('e','Çalışan',v=>num(v))}${bars('b','Marka',v=>fx(v,0))}</div>`);
 }
-function vTimeline(){
+function vTimeline(){if(visOn())return visTimeline();
   const f=UI.tlF||'all',items=(G.tl||[]).filter(x=>f==='all'||TL_GROUP[x.k]===f).slice().reverse();
   let yr=null,html='';
   for(const x of items){const y=dateOf(x.d).getFullYear();if(y!==yr){yr=y;html+=`<li class="yr" style="display:block">${y}</li>`;}

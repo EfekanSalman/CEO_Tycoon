@@ -109,6 +109,8 @@ function opAct(a,ds){const t=(k,v)=>UI[k]=UI[k]===v?null:v;
   else if(a==='xlf')t('xlF',ds.k);
   else if(a==='nwk')t('nwK',ds.k);
   else if(a==='nwall')UI.nwAll=true;
+  else if(a==='tlk')t('tlK',ds.k);
+  else if(a==='tlall')UI.tlAll=true;
   else if(a==='acsel')t('acSel',ds.k||null);
   else if(a==='scsel')t('scSel',+ds.id);
   else if(a==='socp'){t('socP',+ds.id);UI.socN=null;UI.scSel=null;}}
