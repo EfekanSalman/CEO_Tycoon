@@ -68,7 +68,9 @@ function navFind(t){if(typeof HUBS==='undefined'||!t)return null;if(!NAV_MAP){NA
 function newsCat(n){if(n.c)return n.c;if(n.k==='mkt')return 'pazar';for(const [c,rx] of NEWS_RX)if(rx.test(n.t))return c;return 'diger';}
 /* ölçüm için sistem kapatma (yalnızca bot/karşılaştırma aracı kullanır): window.SG_OFF={spn:1,cd:1,...} */
 const sgOff=k=>!!(typeof window!=='undefined'&&window.SG_OFF&&window.SG_OFF[k]);
-function news(t,k='',toast=false,go){const n={d:G.day,t,k};if(toast)n.imp=1;const g=go||navFind(t);if(g)n.go=g;n.c=newsCat(n);G.news.unshift(n);if(G.news.length>200)G.news.pop();if(toast){tkPush(n);if(k==='good')sfx('good');else if(k==='bad')sfx('bad');if(typeof apNews==='function')apNews(n);}}
+/* v188: henüz menüde olmayan bölümü tarif eden cümle haberden çıkarılır; Git bağlantısı kalır ve bölümü açar */
+function newsTrim(t,g){if(!g||typeof gradOn!=='function'||!gradOn()||UI.quiet||gradOpen(g))return t;const p=(NAV_MAP||[]).find(x=>x[1]===g&&t.includes(x[0]));if(!p)return t;const L=t.split(/(?<=[.!?])\s+/).filter(x=>!x.includes(p[0]));return L.length?L.join(' '):t;}
+function news(t,k='',toast=false,go){const g=go||navFind(t);t=newsTrim(t,g);const n={d:G.day,t,k};if(toast)n.imp=1;if(g)n.go=g;n.c=newsCat(n);G.news.unshift(n);if(G.news.length>200)G.news.pop();if(toast){tkPush(n);if(k==='good')sfx('good');else if(k==='bad')sfx('bad');if(typeof apNews==='function')apNews(n);}}
 function showToast(t,k,go){const box=$('#toasts');if(!box)return;const el=document.createElement('div');el.className='toast '+(k||'');const sp=document.createElement('span');sp.textContent=t;el.appendChild(sp);if(go===undefined)go=navFind(t);if(go){const bt=document.createElement('button');bt.className='btn sm toast-go';bt.dataset.act='tab';bt.dataset.tab=go;bt.textContent=(LANG_EN?"Go":'Git');bt.setAttribute('aria-label',(LANG_EN?"Go to the related section":'İlgili bölüme git'));el.appendChild(bt);}box.appendChild(el);setTimeout(()=>el.remove(),5000*a11y().toast);while(box.children.length>1)box.firstChild.remove();}
 
 function salaryFor(s){return Math.round((1500+Math.pow(s,1.6)*450)*infl()/100)*100;}

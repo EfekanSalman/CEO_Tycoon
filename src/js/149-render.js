@@ -38,10 +38,10 @@ function render(){
   if(UI.tab==='dev'&&!UI.draft)UI.draft=defaultDraft('app');
   tutTick();gdTick();
   {const c=curLeaf();if(!UI.quiet)gradTouch(c.leaf);if(c.leaf&&G.nav&&G.nav.init&&!G.nav.seen[c.leaf])G.nav.seen[c.leaf]=1;if(c.h)(UI.hubLast=UI.hubLast||{})[c.h]=c.leaf;const lk=UI.tab+':'+(SUBTABS[UI.tab]?curSub(UI.tab):'');if(UI._lk!==lk){if(UI._lk!=null){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');clearTimeout(UI._et);UI._et=setTimeout(()=>main.classList.remove('enter'),600);}UI._lk=lk;UI._scrollSec=true;}}
-  patch(main,hubBar()+scnStrip()+vGuideStrip()+tipCard()+pageSum()+VIEWS[UI.tab](),uiEnhance);
+  patch(main,hubBar()+scnStrip()+vGuideStrip()+tipCard()+(tutTab()&&leafIs(tutTab())&&(G.tut.step<=2||candWant())?'':pageSum())+VIEWS[UI.tab](),uiEnhance);
   {const w=main.querySelector('.mp-wrap');if(w&&!w._init&&w.scrollWidth>w.clientWidth){w._init=1;const [x]=mxy(25,40);w.scrollLeft=Math.max(0,x/MAP_W*w.scrollWidth-w.clientWidth/2);}}
   if(UI._scrollSec){UI._scrollSec=false;const on=main.querySelector('.secbar-in .sec.on');if(on){const bar=on.parentElement;bar.scrollLeft=Math.max(0,on.offsetLeft-bar.offsetLeft-bar.clientWidth/2+on.offsetWidth/2);}}
-  {const co=$('#coach');if(co)patch(co,vCoach()||vGradCard());try{cofLater();}catch(e){}}
+  {const co=$('#coach');if(co)patch(co,vCoach()+vGradCard());try{cofLater();}catch(e){}}
   if(UI.modal&&UI.modal.kind==='event'&&!G.pending)closeModal();
   mctaSync();
 }

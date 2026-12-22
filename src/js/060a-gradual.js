@@ -10,7 +10,7 @@ const gEmp=n=>()=>G.emps.length>=n,gProd=n=>()=>G.products.filter(p=>p.owner==='
 /* [bölümler, en erken gün, ek koşul]; sıra = öncelik */
 const GRAD=[
   [['market:pazarlama'],30,gProd(1)],[['infra:ofis'],45,gEmp(3)],[['quest'],60],[['skill'],60],[['map'],90],[['team:ortam'],90,gEmp(4)],
-  [['mfg','supply:satin'],0],[['fin:hissedar','fin:kurul'],0],[['res:sokum'],150],[['fin:tablo'],180],[['team:egitim'],180],
+  [['mfg','supply:satin'],0],[['fin:hissedar','fin:kurul'],0,()=>Object.keys(G.rounds||{}).length>0||!!G.pub||G.day>=365],[['res:sokum'],150],[['fin:tablo'],180],[['team:egitim'],180],
   [['stats:grafik','stats:rakip','stats:zaman','stats:haber','stats:odul','stats:basarim','stats:lider','stats:karne'],240],
   [['market:marka'],240,gProd(2)],[['market:bolge'],300,gProd(2)],[['team:yonetim','team:ust'],300,gEmp(8)],[['market:sosyal'],330],[['infra:guvenlik'],330,gEmp(8)],
   [['market:fuar'],360],[['team:kultur'],400,gEmp(10)],[['dpol'],420],[['res:patent'],450],[['market:hi'],480],[['fin:ekonomi'],480],[['res:acik'],540],[['team:yetenek'],540],
@@ -34,7 +34,7 @@ function gradDaily(){const N=navState(),D=G.grad;
   if(!N.init){N.init=true;for(const k of gradLeaves())if(!GRAD_START.includes(k)&&navNow(k)&&gradUse(k)&&k!=='map')N.un[k]=-1;return;}
   /* kullanımda olan bölüm hemen açılır; bir günde en çok bir grup */
   for(const g of GRAD)if(g[0].some(k=>!gradOpen(k)&&navNow(k)&&gradUse(k))){gradUnlock(g[0]);return;}
-  if(G.tut&&G.tut.on&&G.day<200)return;
+  if(tutBusy())return;
   const wait=D.last&&!N.seen[D.last.k]?GRAD_WAIT:GRAD_GAP;if(G.day-D.at<wait)return;
   const g=gradNext().find(gradReady);if(g)gradUnlock(g[0]);}
 /* çizimde: gidilen ya da kırmızı uyarılı kapalı bölüm açılır */
@@ -44,7 +44,7 @@ function gradAll(){const N=navState();G.grad.on=false;for(const k of gradLeaves(
 const firstS=t=>{const m=String(t).match(/^.*?[.!?;:](\s|$)/);return (m?m[0]:String(t)).trim().replace(/[;:]$/,'.');};
 const gradLine=k=>TIPS[k]?firstS(TIPS[k][1]):'';
 /* köşe kartı: yeni açılan bölüm; bakılana ya da kapatılana kadar durur */
-function vGradCard(){if(!gradOn()||UI.modal||G.over||!G.grad.last||document.getElementById('lmom')||(G.tut&&G.tut.on))return '';const L=G.grad.last,k=L.k,more=L.ks.length-1;
+function vGradCard(){if(!gradOn()||UI.modal||G.over||!G.grad.last||document.getElementById('lmom')||tutBusy()||(tutTab()&&leafIs(tutTab())))return '';const L=G.grad.last,k=L.k,more=L.ks.length-1;
   return `<div class="grc" role="status"><span class="grc-ic">${leafIc(k)}</span><div class="grc-b"><span class="eyebrow">${LANG_EN?'New feature':'Yeni özellik'}</span><b>${esc(leafName(k))}${more>0?` <small class="muted">+${more}</small>`:''}</b><span class="small">${esc(gradLine(k))}</span>
     <span class="row"><button class="btn sm primary" data-act="tab" data-tab="${k}">${LANG_EN?'Take a look':'Göster'}</button><button class="btn sm ghost" data-act="gradlater">${LANG_EN?'Later':'Sonra'}</button></span></div></div>`;}
 /* "yakında" listesi: kapalı bölümler simge olarak, sıradaki üçü belirgin */
@@ -83,4 +83,4 @@ function visEnhance(root,base){if(!visOn())return;
 
 /* kurucu ortak seçimi: şirketi görmeden değil, ilk ürün çıktıktan sonra sorulur (adaylar ve koşullar oyunun başındakiyle aynı) */
 function cofLater(){if(!G||!G.cofW||UI.quiet||UI.modal||G.pending||G.over)return;if(G.cof||G.day>=365){G.cofW=null;return;}
-  const p=G.products.find(x=>x.owner==='P'&&x.active);if(!p||G.day-(p.launch||0)<10||document.getElementById('lmom'))return;UI.cofC=G.cofW;G.cofW=null;G.speed=0;openModal('cofpick');}
+  const p=G.products.find(x=>x.owner==='P'&&x.active);if(!p||G.day-(p.launch||0)<10||document.getElementById('lmom')||document.getElementById('mscard'))return;UI.cofC=G.cofW;G.cofW=null;UI.cofSp=G.speed;G.speed=0;openModal('cofpick');}

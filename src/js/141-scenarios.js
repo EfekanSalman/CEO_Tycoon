@@ -5,7 +5,7 @@ function scnSW(cat,v,name,ago,o={}){
   const price=cat==='app'?CATS.app.arpu:Math.round(CATS[cat].ref*Math.pow(v,1.2)*100)/100;
   const p={id:nid(),owner:'P',cat,name,score:S(cat,-ago)*v,price:o.price||price,unitCost:cat==='saas'?1:0,launch:-ago,active:true,units:0,share:0,total:0,camp:0,h:[],review:o.review||6.5,bugMult:1,bugs:o.bugs||2,tix:0,sat:o.sat||70,bugAcc:0};
   G.products.push(p);return p;}
-const fmtLeft=d=>{d=Math.max(0,d);const y=Math.floor(d/365),m=Math.floor(d%365/30);return y?(LANG_EN?`${y} yr ${m} mo`:`${y} yıl ${m} ay`):(LANG_EN?`${m} mo ${Math.floor(d%30)} d`:`${m} ay ${Math.floor(d%30)} gün`);};
+const fmtLeft=d=>{d=Math.max(0,d);const y=Math.floor(d/365),m=Math.min(11,Math.floor(d%365/30.4));return y?(LANG_EN?`${y} yr${m?` ${m} mo`:''}`:`${y} yıl${m?` ${m} ay`:''}`):(LANG_EN?`${m} mo ${Math.floor(d%365%30.4)} d`:`${m} ay ${Math.floor(d%365%30.4)} gün`);};
 const profitStreak=()=>{let n=0;for(let i=G.hist.length-1;i>=0&&G.hist[i].profit>0;i--)n++;return n;};
 const lastRegRev=r=>(G.rl||{})[r]||0;
 const scnDur=y=>y%1?(LANG_EN?`${Math.round(y*12)} months`:`${Math.round(y*12)} ay`):(LANG_EN?`${y} years`:`${y} yıl`);

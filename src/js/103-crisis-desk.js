@@ -38,7 +38,7 @@ function cdOpen(){if(!cdWait())return;if(G.simple){cdPick(1);return;}if(G.speed)
 /* kriz yalnızca belli bir ölçeğe ulaşmış ve nakit sıkıntısı çekmeyen şirketlere çıkar (karşılaştırmalı bot ölçümünde, zorlanan şirketlere
    çıkan krizler kriz senaryosunda iflasları 1/40'tan 8/40'a çıkarıyordu) */
 const cdEligible=()=>!cashTight()&&valuation()>=20e6*infl()&&G.hist.length>=3&&G.hist.slice(-3).reduce((a,h)=>a+h.profit,0)>0;
-function cdMonthly(){if(sgOff('cd')||G.cd||G.day<540||G.day-(G.cdLast||-999)<720||(G.tut&&G.tut.on)||G.over||!cdEligible())return;
+function cdMonthly(){if(sgOff('cd')||G.cd||G.day<540||G.day-(G.cdLast||-999)<720||tutBusy()||G.over||!cdEligible())return;
   const L=Object.keys(CD_T).filter(k=>{try{return CD_T[k].ok();}catch(e){return false;}});if(!L.length)return;
   const ws=L.map(k=>CD_T[k].w*CD_T[k].risk()),tot=ws.reduce((a,b)=>a+b,0);if(Math.random()>=0.025*Math.min(2,tot/L.length))return;
   let r=Math.random()*tot,k=L[0];for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0){k=L[i];break;}}cdStart(k);}

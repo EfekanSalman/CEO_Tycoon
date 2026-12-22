@@ -27,7 +27,7 @@ const gdOf=()=>G.gd||(G.gd=newGd());
 // adım açıldıktan sonra o sayfaya bakıldı mı
 const gdSaw=(k,id)=>{const D=gdOf();return D.seen[k]!=null&&D.ann[id]!=null&&D.seen[k]>=D.ann[id];};
 const gdLeafOk=k=>navOk(k)&&!simpleHid(k);
-const gdBusy=()=>!!(G.tut&&G.tut.on)||!!G.over;
+const gdBusy=()=>tutBusy()||!!G.over;
 function gdOn(s){try{return gdLeafOk(s.go)&&s.on();}catch(e){return false;}}
 function gdDone(s){try{return s.done();}catch(e){return false;}}
 // sıradaki adım: açılmış, tamamlanmamış, ertelenmemiş ilk adım

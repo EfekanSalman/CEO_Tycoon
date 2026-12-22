@@ -38,9 +38,9 @@ function bmOpen(){const B=G.bm;bmSync();const ks=Object.keys(BM_PROP).filter(k=>
 function bmDaily(){const B=G.bm;if(!B||!G.life||G.over)return;if(!boardOn()){if(B.cur)B.cur=null;return;}
   if(!B.mem.length||G.day%30===0)bmSync();
   for(const m of B.mem)m.rel+=(50-m.rel)*0.008;
-  if(B.cur){if(B.cur.res){B.cur=null;return;}if(G.day-B.cur.d>=14){bmVote(true);B.cur=null;return;}if(!ibOn()&&!UI.modal&&!G.pending&&!(G.tut&&G.tut.on)){if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}return;}
+  if(B.cur){if(B.cur.res){B.cur=null;return;}if(G.day-B.cur.d>=14){bmVote(true);B.cur=null;return;}if(!ibOn()&&!UI.modal&&!G.pending&&!tutBusy()){if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}return;}
   if(B.next==null)B.next=G.day+45;
-  if(G.day>=B.next&&!G.pending&&!UI.modal&&!(G.tut&&G.tut.on)&&!G.stage)bmOpen();}
+  if(G.day>=B.next&&!G.pending&&!UI.modal&&!tutBusy()&&!G.stage)bmOpen();}
 function bmVote(absent){const B=G.bm,C=B.cur,L=G.life;if(!C||C.res)return;if(absent)for(const it of C.items)it.st=0;
   const res=C.items.map(it=>{const votes=B.mem.map(m=>({id:m.id,y:Math.random()<bmProb(m,it,C)}));let y=votes.filter(v=>v.y).length,n=votes.length-y;
     if(it.st>0)y+=bmVotesMe();else if(it.st<0)n+=bmVotesMe();const pass=y>n;

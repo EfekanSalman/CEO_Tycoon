@@ -17,7 +17,7 @@ const AP_MAX=180;
 const AP={g:null,cash:false,cap:false,idle:false,n:0,offers:''};
 const apPref=()=>PREF.ap||{};
 const apOn=k=>{const P=apPref();if(P.off)return false;if(k in P)return !!P[k];const r=AP_RULES.find(x=>x[0]===k);return !!(r&&r[3]);};
-const apSkip=()=>!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet||!!(G.tut&&G.tut.on);
+const apSkip=()=>!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet||tutBusy();
 function apPause(why,go){if(apSkip())return;if(!G.speed&&!UI.apRun)return;
   G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;G.runTo=null;UI.apRun=null;UI.apWhy={t:why,go:go||null,d:G.day};UI.force=true;try{sfx('click');}catch(e){}}
 /* haberler: kötü/iyi önemli haber kuralı; "olaya kadar" modunda her önemli haber durdurur */

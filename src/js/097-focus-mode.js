@@ -8,7 +8,7 @@ const FOCUS_USE={
   'mfg':()=>G.factories.length>0,'supply:satin':()=>myActive().some(p=>isHW(p)),'supply:ham':()=>!!G.raw&&Object.keys(G.raw.mine||{}).some(m=>mineLvl(m)>0),
   'market:medya':()=>mdOn(),'fin:portfoy':()=>!!G.pf&&Object.keys(G.pf.h).length>0,'market:magaza':()=>!!G.shops&&G.shops.list.length>0,
   'market:sehir':()=>!!G.cm&&G.cm.re.length>0,'infra:veri':()=>(G.dcs||[]).length>0,'space':()=>spAlive()>0,'bundle':()=>!!(G.bun&&G.bun.on),
-  'mega':()=>!!G.mega&&G.mega.act.length>0,'market:altmarka':()=>!!G.sb&&G.sb.list.length>0,'fin:kurul':()=>boardOn(),
+  'mega':()=>!!G.mega&&G.mega.act.length>0,'market:altmarka':()=>!!G.sb&&G.sb.list.length>0,'fin:kurul':()=>boardOn()&&(Object.keys(G.rounds||{}).length>0||!!G.pub||!!(G.bm&&(G.bm.cur||G.bm.hist.length))),
   'team:devralma':()=>(G.acqs||[]).length>0,'fin:dusmanca':()=>!!(G.hto&&G.hto.mine),'team:sendika':()=>!!G.union&&G.union.st!=='none',
   'market:toptan':()=>!!G.b2b&&!!G.b2b.tot,'fin:hissedar':()=>!!G.pub,'team:ust':()=>Object.keys(G.execs||{}).length>0,
   'market:bolge':()=>REG_ORDER.some(r=>r!=='tr'&&G.regions[r].in),'fin:kur':()=>REG_ORDER.some(r=>r!=='tr'&&G.regions[r].in),'team:yz':()=>!!G.aiw&&Object.values(G.aiw.n||{}).some(v=>v>0),'map':()=>G.factories.length>0||REG_ORDER.some(r=>r!=='tr'&&G.regions[r].in)};

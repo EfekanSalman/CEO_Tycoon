@@ -14,9 +14,10 @@ const MS_IC={
   goal:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'};
 const MS_VAL=[1e6,1e7,1e8,1e9,1e10,1e11],MS_REV=[1e5,1e6,1e7,1e8],MS_EMP=[10,50,100,500,1000],MS_PROD=[5,10,25];
 /* id → {k: simge, t: başlık, s: alt metin, big: konfeti} ; şu an ulaşılmış olanların listesi */
+const msN=t=>money(t).replace(/[.,]0+(?=\D*$)/,'');
 function msReached(){const out=[],h=G.hist[G.hist.length-1]||{},I=infl(),v=valuation();
-  for(const t of MS_VAL)if(v>=t*I)out.push({id:'val'+t,k:'val',big:t>=1e9,t:LANG_EN?`Company value passed ${money(t*I)}`:`Şirket değeri ${money(t*I)}'i aştı`,s:LANG_EN?`Valuation today: ${money(v)}`:`Bugünkü değerleme: ${money(v)}`});
-  for(const t of MS_REV)if((h.rev||0)>=t*I)out.push({id:'rev'+t,k:'rev',big:t>=1e7,t:LANG_EN?`${money(t*I)} revenue in a month`:`Bir ayda ${money(t*I)} gelir`,s:LANG_EN?`This month: ${money(h.rev)}`:`Bu ay: ${money(h.rev)}`});
+  for(const t of MS_VAL)if(v>=t*I)out.push({id:'val'+t,k:'val',big:t>=1e9,t:LANG_EN?`Company value passed ${msN(t)}`:`Şirket değeri ${msN(t)}'i aştı`,s:LANG_EN?`Valuation today: ${money(v)}`:`Bugünkü değerleme: ${money(v)}`});
+  for(const t of MS_REV)if((h.rev||0)>=t*I)out.push({id:'rev'+t,k:'rev',big:t>=1e7,t:LANG_EN?`${msN(t)} revenue in a month`:`Bir ayda ${msN(t)} gelir`,s:LANG_EN?`This month: ${money(h.rev)}`:`Bu ay: ${money(h.rev)}`});
   if((h.profit||0)>0&&G.hist.length>1)out.push({id:'profit1',k:'profit',big:true,t:LANG_EN?'First profitable month!':'İlk kârlı ay!',s:LANG_EN?`Profit: ${money(h.profit)}. The company stands on its own feet.`:`Kâr: ${money(h.profit)}. Şirket artık kendi ayakları üstünde.`});
   for(const t of MS_EMP)if(G.emps.length>=t)out.push({id:'emp'+t,k:'team',big:t>=100,t:LANG_EN?`${t} people on the team`:`Ekip ${t} kişi oldu`,s:LANG_EN?`From a garage of one to ${G.emps.length} people.`:`Tek kişilik garajdan ${G.emps.length} kişiye.`});
   for(let i=1;i<=(G.office||0);i++)out.push({id:'off'+i,k:'office',big:i>=3,t:LANG_EN?`New office: ${OFFICES[i].n}`:`Yeni ofis: ${OFFICES[i].n}`,s:LANG_EN?`Room for ${OFFICES[i].cap} people per floor.`:`Katta ${OFFICES[i].cap} kişilik yer.`});
@@ -29,11 +30,13 @@ function msCheck(){if(!G)return;const first=!G.ms||(!G.ms._&&!Object.keys(G.ms).
 function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))return;
   if(!feelOn()||UI.modal){if(!UI.msWait){UI.msWait=setTimeout(()=>{UI.msWait=null;msShow();},1500);}return;}
   if(document.getElementById('lmom')){setTimeout(msShow,1200);return;}
-  const m=UI.msQ.shift(),el=document.createElement('div');el.id='mscard';el.className='mscard'+(m.big?' big':'');el.setAttribute('role','status');
+  const m=UI.msQ.shift(),el=document.createElement('div');el.id='mscard';el._m=m;el.className='mscard'+(m.big?' big':'');el.setAttribute('role','status');
   el.innerHTML=`<div class="ms-in"><span class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MS_IC[m.k]||MS_IC.goal}</svg></span><span class="eyebrow">${LANG_EN?'Milestone':'Kilometre taşı'}</span><b class="ms-t">${esc(m.t)}</b><span class="ms-s">${esc(m.s)}</span></div>`;
   document.body.appendChild(el);el.addEventListener('click',()=>el.remove());try{sfx('ach');}catch(e){}
-  if(m.big)feelConfetti(90);
+  if(m.big&&!m.cf){m.cf=1;feelConfetti(90);}
   setTimeout(()=>{if(el.isConnected){el.classList.add('out');setTimeout(()=>{el.remove();msShow();},300);}else msShow();},m.big?3400:2600);}
+/* pencere açılırken ekrandaki kart sıraya geri döner, pencere kapanınca gösterilir (kararın üstünü örtmesin) */
+function msHold(){const el=document.getElementById('mscard');if(!el||!el._m)return;(UI.msQ=UI.msQ||[]).unshift(el._m);el.remove();}
 /* tam ekran konfeti (lansman anındakiyle aynı his) */
 function feelConfetti(n){if(reduceMotion()||PREF.feelOff)return;const cv=document.createElement('canvas');cv.className='fx-cf';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
   const W=cv.width=window.innerWidth,H=cv.height=window.innerHeight,x=cv.getContext('2d'),cols=['#E2581B','#2B8A3E','#3B5BDB','#F2B705','#C2255C','#0B7285'];

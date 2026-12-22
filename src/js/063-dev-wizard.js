@@ -1,16 +1,20 @@
 /* ============================== DEV WIZARD ============================== */
+/* depoda hazır bekleyen parçaların bu ürüne kazandıracağı iş puanı (rol başına); proje başlayınca compStock aynısını alır */
+function devStock(d,req,f){const o={};if(!G.dep||!bdGive()||!invTot())return o;const q={},inv={...G.dep.inv};for(const t in req)q[t]=Math.max(1,Math.round(req[t]*f));
+  const R=recipeFor(d.cat,q,d.focus,0,d.feats);for(const t in R)for(const x of R[t]){const k=Math.min(inv[x.c]||0,x.n);if(k>0){inv[x.c]-=k;o[t]=(o[t]||0)+k*x.cost;}}return o;}
 function devEst(d){const avg=teamAvg(REQ_ROLES[d.cat]),r=spec(d,avg||3);if(r.err)return {err:r.err};const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair);
-  const team={};for(const e of G.emps)if(REQ_ROLES[d.cat].includes(e.role))team[e.role]=(team[e.role]||0)+e.skill;let eta=0;for(const t in r.req)eta=Math.max(eta,team[t]?r.req[t]/team[t]:Infinity);
+  const team={};for(const e of G.emps)if(REQ_ROLES[d.cat].includes(e.role))team[e.role]=(team[e.role]||0)+e.skill*effMult(e)*aiwM(e.role);/* projEta ile aynı hız: verim, mobilya, yaklaşım ve teknik borç payı (v188) */
+  const kr=projMult({})*(1-(G.tdPol||0))*(1-(G.sideT||0)),apf=(TD_AP[d.ap]||TD_AP.bal).f;const stk=devStock(d,r.req,apf);let eta=0;for(const t in r.req){const left=Math.max(0,Math.round(r.req[t]*apf)-(stk[t]||0));eta=Math.max(eta,!left?0:team[t]?left/(team[t]*kr):Infinity);}
   const ref=CATS[d.cat].ref,fairP=ref?ref*Math.pow(r.v,1.2)/Math.max(price,0.01):1,c=5.5+(r.v-1)*10+(fairP-1)*3+(cofOn()&&G.cof.t==='design'?0.4:0)+biRev()+(ceoSk('v1')?0.2:0);
-  return {r,price,eta,units:estUnits(d.cat,r.score,price),rev:[clamp(c-0.7,1,10),clamp(c+0.7,1,10)],miss:Object.keys(r.req).filter(t=>!team[t])};}
+  return {r,price,eta,stock:Object.keys(stk).length>0,units:estUnits(d.cat,r.score,price),rev:[clamp(c-0.7,1,10),clamp(c+0.7,1,10)],miss:Object.keys(r.req).filter(t=>!team[t])};}
 function devGauge(d){const E=devEst(d);if(E.err)return (LANG_EN?`<div class="dv-g"><div><span>Status</span><b class="warn">${esc(E.err)}</b></div></div>`:`<div class="dv-g"><div><span>Durum</span><b class="warn">${esc(E.err)}</b></div></div>`);
   const mid=(E.rev[0]+E.rev[1])/2,cl=mid>=7.5?'pos':mid>=6?'warn':'neg';
   return (LANG_EN?`<div class="dv-g" aria-live="polite"><div><span>Est. press</span><b class="${cl}">${fx(E.rev[0],1)}–${fx(E.rev[1],1)}</b><small>${mid>=8?"big buzz":mid>=6.5?"positive":mid>=5?"mixed":"harsh criticism"}</small></div>
     <div><span>Demand</span><b>${num(E.units)}</b><small>${CATS[d.cat].unit}/mo</small></div>
-    <div><span>Time</span><b class="${E.miss.length?'neg':''}">${E.miss.length?'—':'~'+Math.ceil(E.eta)+' g'}</b><small>${E.miss.length?"missing: "+E.miss.map(t=>ROLES[t].n).join(', '):"full team"}</small></div>
+    <div><span>Time</span><b class="${E.miss.length?'neg':''}">${E.miss.length?'—':'~'+Math.ceil(E.eta)+(LANG_EN?' days':' gün')}</b><small>${E.miss.length?"missing: "+E.miss.map(t=>ROLES[t].n).join(', '):E.stock?"with depot parts":"full team"}</small></div>
     ${d.cat==='app'?'':`<div><span>Unit profit</span><b class="${E.price-E.r.uc>=0?'pos':'neg'}">${money(E.price-E.r.uc)}</b><small>price ${money(E.price)}</small></div>`}</div>`:`<div class="dv-g" aria-live="polite"><div><span>Tahmini basın</span><b class="${cl}">${fx(E.rev[0],1)}–${fx(E.rev[1],1)}</b><small>${mid>=8?'büyük ilgi':mid>=6.5?'olumlu':mid>=5?'karışık':'sert eleştiri'}</small></div>
     <div><span>Talep</span><b>${num(E.units)}</b><small>${CATS[d.cat].unit}/ay</small></div>
-    <div><span>Süre</span><b class="${E.miss.length?'neg':''}">${E.miss.length?'—':'~'+Math.ceil(E.eta)+' g'}</b><small>${E.miss.length?'eksik: '+E.miss.map(t=>ROLES[t].n).join(', '):'tüm ekiple'}</small></div>
+    <div><span>Süre</span><b class="${E.miss.length?'neg':''}">${E.miss.length?'—':'~'+Math.ceil(E.eta)+(LANG_EN?' days':' gün')}</b><small>${E.miss.length?'eksik: '+E.miss.map(t=>ROLES[t].n).join(', '):E.stock?'depodaki parçalarla':'tüm ekiple'}</small></div>
     ${d.cat==='app'?'':`<div><span>Birim kâr</span><b class="${E.price-E.r.uc>=0?'pos':'neg'}">${money(E.price-E.r.uc)}</b><small>fiyat ${money(E.price)}</small></div>`}</div>`);}
 function devPrice(d){if(d.cat==='app')return '';const E=devEst(d);if(E.err)return '';const fair=E.r.fair,mn=Math.max(SUBP(d.cat)?0.5:5,fair*0.5),mx=fair*1.8,st=SUBP(d.cat)?0.5:fair>200?5:1,cur=d.price>0?d.price:fair,ratio=cur/fair;
   const pos=v=>clamp((v-mn)/(mx-mn)*100,0,100),a=pos(fair*0.9),b=pos(fair*1.1);

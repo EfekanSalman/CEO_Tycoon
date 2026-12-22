@@ -1,6 +1,6 @@
 /* ============================== MODALS ============================== */
-function openModal(kind,id){UI.modal={kind,id};renderModal();}
-function closeModal(){UI.modal=null;renderModal();}
+function openModal(kind,id){UI.modal={kind,id};msHold();renderModal();}
+function closeModal(){/* ortak seçimi için durdurulan oyun kaldığı hızda sürer */if(UI.modal&&UI.modal.kind==='cofpick'&&UI.cofSp){if(!G.speed&&!G.over&&!G.pending)G.speed=UI.cofSp;UI.cofSp=0;}UI.modal=null;renderModal();}
 function renderModal(){
   const m=UI.modal,el=$('#modal');if(!el)return;
   if(!m){el.innerHTML='';el._h='';return;}

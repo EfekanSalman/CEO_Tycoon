@@ -33,7 +33,7 @@ function lobProb(B){const s=B.for-B.against,tot=B.for+B.against+LOB_K*infl();ret
 function lobStart(){const L=Object.keys(LOB_B).filter(k=>!lobOn(k)&&(!LOB_B[k].ok||LOB_B[k].ok())&&!(G.lob.log[0]&&G.lob.log[0].k===k));if(!L.length)return;const k=pick(L);
   G.lob.cur={k,d:G.day,vote:G.day+LOB_DAYS,for:0,against:0,mine:0,mySide:0,camp:0,rv:{}};
   news((LANG_EN?`A bill reached parliament: ${LOB_B[k].n}. The vote is in ${LOB_DAYS} days. You can lobby in Finance → Government and regulation.`:`Meclise yasa teklifi geldi: ${LOB_B[k].n}. Oylama ${LOB_DAYS} gün sonra. Finans → Devlet ve regülasyon bölümünden lobi yapabilirsin.`),'mkt',true);}
-function lobMonthly(){if(sgOff('lob'))return;const Lb=lobOf();if(Lb.cur==null&&G.day>=Lb.next&&!(G.tut&&G.tut.on))lobStart();const B=Lb.cur;
+function lobMonthly(){if(sgOff('lob'))return;const Lb=lobOf();if(Lb.cur==null&&G.day>=Lb.next&&!tutBusy())lobStart();const B=Lb.cur;
   if(Lb.act.ai&&lobOn('ai')){const c=catRev('P','ai')*0.01*30/30;if(c>0)spend(c,'other');}
   if(!B)return;const T=LOB_B[B.k];
   // rakipler çıkarlarına göre lobi yapar

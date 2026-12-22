@@ -172,6 +172,7 @@ function act0(a,ds){
       G.perks[k]=!G.perks[k];news(`${pk.n} ${G.perks[k]?(LANG_EN?"started":'başladı'):(LANG_EN?"removed":'kaldırıldı')}.`);if(!G.perks[k])for(const e of G.emps)e.morale=Math.max(0,e.morale-4);break;}
     case 'teamevent':{if(G.day-G.teamEventAt<60)break;const cost=400*G.emps.length*infl();if(G.cash<cost){showToast((LANG_EN?"Not enough cash for the event.":'Etkinlik için yeterli nakit yok.'),'bad');break;}
       spend(cost,'other');G.teamEventAt=G.day;G.teamEventUntil=G.day+30;for(const e of G.emps){e.morale=Math.min(100,e.morale+10);e.energy=Math.min(100,e.energy+10);}news((LANG_EN?"Team event held. Great vibe at the office.":'Takım etkinliği düzenlendi. Ofiste hava çok iyi.'),'good',true);break;}
+    case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
     case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
@@ -311,6 +312,7 @@ function act0(a,ds){
     case 'flacc':case 'flrej':case 'flquit':case 'handson':flAct(a,id);break;
     case 'research':{
       const r=RESD[ds.rid];if(!r||G.res.active)break;
+      if(!resHas()){showToast((LANG_EN?'Hire a researcher first; research can’t move without one.':'Önce bir araştırmacı al; o olmadan araştırma ilerlemez.'),'bad','team:ekip');break;}
       const cost=resCostOf(r);if(G.cash<cost){showToast((LANG_EN?"Not enough cash for this research.":'Bu araştırma için yeterli nakit yok.'),'bad');break;}
       spend(cost,'other');G.res.active={id:r.id,p:0,rp:resRP(r)};news((LANG_EN?`Research started: ${r.n}.`:`Araştırma başladı: ${r.n}.`));break;}
     case 'office':{
