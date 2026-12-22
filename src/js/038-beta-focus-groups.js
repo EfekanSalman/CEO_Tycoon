@@ -4,7 +4,7 @@ const BETA={closed:{n:(LANG_EN?"Closed beta":'Kapalı beta'),d:(LANG_EN?"2,000 s
 const betaCost=k=>Math.round((BETA[k].k||0)*infl()/1000)*1000;
 const focusCost=()=>Math.round(30e3*infl()/1000)*1000;
 function focusReport(pr){const avg=teamAvg(REQ_ROLES[pr.cat])||3,r=spec(pr.d,avg);if(r.err)return null;const price=pr.cat==='app'?CATS.app.arpu:(pr.d.price>0?pr.d.price:r.fair),v=r.v*(pr.qBonus||1),fairP=CATS[pr.cat].ref?CATS[pr.cat].ref*Math.pow(v,1.2)/price:1;
-  const base=5.5+(v-1)*10+(fairP-1)*3+biRev()+(ceoSk('v1')?0.2:0),lo=clamp(base-0.7,1,10),hi=clamp(base+0.7,1,10);
+  const base=5.5+(v-1)*10+(fairP-1)*3+biRev()+(ceoSk('v1')?0.2:0),f1=firstProd()?firstRv:x=>x,lo=f1(clamp(base-0.7,1,10)),hi=f1(clamp(base+0.7,1,10));
   const seg=SEGS.map(s=>[s,segW(pr.cat,s)*(s==='pro'?v:s==='eco'?fairP:1)]).sort((a,b)=>b[1]-a[1])[0][0];
   return {lo,hi,price:fairP>=1.1?(LANG_EN?"seen as cheap":'ucuz bulunuyor'):fairP>=0.92?(LANG_EN?"seen as fair":'makul bulunuyor'):(LANG_EN?"seen as expensive":'pahalı bulunuyor'),fairP,v,seg,segN:SEG_N[segKind(pr.cat)][SEGS.indexOf(seg)]};}
 function betaBlock(pr){if(pr.upd||pr.idea)return '';const F=pr.focus2;

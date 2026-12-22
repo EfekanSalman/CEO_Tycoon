@@ -38,9 +38,9 @@ function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))
 /* pencere açılırken ekrandaki kart sıraya geri döner, pencere kapanınca gösterilir (kararın üstünü örtmesin) */
 function msHold(){const el=document.getElementById('mscard');if(!el||!el._m)return;(UI.msQ=UI.msQ||[]).unshift(el._m);el.remove();}
 /* tam ekran konfeti (lansman anındakiyle aynı his) */
-function feelConfetti(n){if(reduceMotion()||PREF.feelOff)return;const cv=document.createElement('canvas');cv.className='fx-cf';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+function feelConfetti(n){let sd=Date.now()%2147483647||1;const rn=()=>(sd=sd*48271%2147483647)/2147483647;/* benzetimin rastgele sayılarına dokunmaz */if(reduceMotion()||PREF.feelOff)return;const cv=document.createElement('canvas');cv.className='fx-cf';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
   const W=cv.width=window.innerWidth,H=cv.height=window.innerHeight,x=cv.getContext('2d'),cols=['#E2581B','#2B8A3E','#3B5BDB','#F2B705','#C2255C','#0B7285'];
-  const P=Array.from({length:n},()=>({x:W/2+(Math.random()-0.5)*160,y:H*0.38,vx:(Math.random()-0.5)*12,vy:-Math.random()*11-4,r:Math.random()*Math.PI,c:cols[Math.floor(Math.random()*cols.length)],w:5+Math.random()*5}));const t0=performance.now();
+  const P=Array.from({length:n},()=>({x:W/2+(rn()-0.5)*160,y:H*0.38,vx:(rn()-0.5)*12,vy:-rn()*11-4,r:rn()*Math.PI,c:cols[Math.floor(rn()*cols.length)],w:5+rn()*5}));const t0=performance.now();
   const fr=t=>{if(!cv.isConnected)return;x.clearRect(0,0,W,H);for(const q of P){q.vy+=0.3;q.vx*=0.995;q.x+=q.vx;q.y+=q.vy;q.r+=0.18;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.w/2,-2,q.w,4);x.restore();}if(t-t0<2200)requestAnimationFrame(fr);else cv.remove();};requestAnimationFrame(fr);}
 /* ay sonu: göstergeler kısa bir nabız atar */
 function feelPulse(profit){if(!feelOn()||reduceMotion())return;for(const el of document.querySelectorAll('.dh-kpis .dkpi b,.dpcards .dpc,.pst-g.dsk .pst')){el.classList.remove('pulse','pulse-neg');void el.offsetWidth;el.classList.add(profit<0&&el.tagName==='B'?'pulse-neg':'pulse');}}
