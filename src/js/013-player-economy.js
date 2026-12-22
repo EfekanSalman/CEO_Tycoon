@@ -102,6 +102,9 @@ function updDraft(p,kind){
   }
   return d;
 }
+/* büyük güncellemenin taban puanı: eskinin +%10'u. Eklenen özellik ve kaydırılan odak tabanda da sayılır (v192; önceden taban geçerliyken boşa gidiyordu).
+   f0: ürünün eski özellikleri; seçim yapılmadıysa sonuç aynen eski × 1,1 */
+function updFloor(p,f0,feats,focus){let k=1.1;if((feats||[]).some(x=>!(f0||[]).includes(x)))k*=ftGain(p.cat,f0,feats);const b=faOf(p);if(focus&&Object.keys(focus).some(a=>focus[a]!==b[a]))k*=faFx(p.cat,focus).sc/faFx(p.cat,b).sc;return p.score*k;}
 function updPlan(p,kind,add){
   if(kind==='refac'||kind==='rewrite'){const d=updDraft(p,'minor'),avg=teamAvg(REQ_ROLES[p.cat])||3,r=spec(d,avg),base=Object.values(r.req).reduce((a,b)=>a+b,0)||1000;
     const req=kind==='refac'?{soft:Math.max(1,Math.round(base*0.22*(0.5+tdOf(p)/100)))}:{soft:Math.max(1,Math.round(base*0.55)),design:Math.max(1,Math.round(base*0.15))};
@@ -109,7 +112,7 @@ function updPlan(p,kind,add){
   const d=updDraft(p,kind);if(add&&add.length)d.feats=[...new Set([...(d.feats||[]),...add])];const avg=teamAvg(REQ_ROLES[p.cat])||3,r=spec(d,avg),U=UPD[kind],gain=add&&add.length?ftGain(p.cat,p.feats,d.feats):1;
   const req={};for(const t in r.req)req[t]=Math.max(1,Math.round(r.req[t]*U.f*tdUpd(p)*(kind==='minor'&&HW.includes(p.cat)&&t!=='soft'?0.4:1)));
   const fresh=p.spec||!HW.includes(p.cat)?r.score:p.score;
-  const n=p.updN||0,after=kind==='minor'?Math.max(p.score*Math.max(1.02,1.06-0.01*n),fresh*0.85)*gain:Math.max(p.score*1.1,fresh*0.97);
+  const n=p.updN||0,after=kind==='minor'?Math.max(p.score*Math.max(1.02,1.06-0.01*n),fresh*0.85)*gain:Math.max(updFloor(p,p.feats,d.feats),fresh*0.97);
   const tool=kind==='major'&&p.spec&&HW.includes(p.cat)?toolCost(d)*0.3:0;
   return {d,r,req,after,tool,err:p.spec&&kind==='major'?r.err:null};
 }
@@ -130,7 +133,7 @@ function finishUpdate(pr){
   if(kind==='major'){const r=spec(pr.d,avg);if(!r.err){fresh=r.score;if(p.spec&&r.spec){p.spec=r.spec;p.unitCost=r.uc;if(p.plan&&!siteOK(p.plan.site,p.cat,p.spec))p.plan.site=defaultSite(p.cat,p.spec);}}}
   else fresh=p.spec||!HW.includes(p.cat)?spec(updDraft(p,'minor'),avg).score:p.score;
   const n=p.updN||0;
-  p.score=(kind==='minor'?Math.max(old*Math.max(1.02,1.06-0.01*n),fresh*0.85)*(fAdd.length?ftGain(p.cat,f0,p.feats):1):Math.max(old*1.1,fresh*0.97))*clamp(q,0.9,1.1);
+  p.score=(kind==='minor'?Math.max(old*Math.max(1.02,1.06-0.01*n),fresh*0.85)*(fAdd.length?ftGain(p.cat,f0,p.feats):1):Math.max(updFloor(p,f0,p.feats,pr.d&&pr.d.focus),fresh*0.97))*clamp(q,0.9,1.1);
   p.bugs=Math.round((p.bugs||0)*(kind==='minor'?0.5:0.3));if(p.sat!=null)p.sat=clamp(p.sat+(kind==='minor'?5:8),0,95);p.debt=kind==='minor'?clamp(tdOf(p)+6,0,100):Math.round(tdOf(p)*0.7);
   const v0=p.ver||1;p.ver=kind==='minor'?Math.round((v0+0.1)*10)/10:Math.floor(v0)+1;p.updN=kind==='minor'?n+1:0;p.updAt=G.day;
   {const nf=pr.d&&pr.d.focus,notes=nf?faDiffNotes(p.cat,faOf(p),nf):[];if(nf&&p.focus!==nf)p.focus={...nf};vlogAdd(p,[...notes,...fAdd.map(k=>FT[k]?(LANG_EN?`${FT[k].n} added`:`${FT[k].n} eklendi`):''),(LANG_EN?`freshness ${pct(old/S(p.cat),0)} → ${pct(p.score/S(p.cat),0)}`:`güncellik ${pct(old/S(p.cat),0)} → ${pct(p.score/S(p.cat),0)}`),b0>(p.bugs||0)?(LANG_EN?`${b0-(p.bugs||0)} bugs fixed`:`${b0-(p.bugs||0)} hata düzeltildi`):'']);}
