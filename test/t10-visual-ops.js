@@ -7,7 +7,7 @@ const {open,startScn}=require('../tools/page');
     for(const c of ['phone','pc']){if(CAT_RES[c])G.res.done[CAT_RES[c]]=G.day;act('tab',{tab:'dev'});act('pickcat',{cat:c});render();act('startproj',{});const pr=G.projects.find(x=>x.cat===c);if(pr){for(const k in pr.req)pr.prog[k]=pr.req[k];pr.beta=null;finishProject(pr);}closeModal();}G.pending=null;
     UI.fdraft={type:'asm',region:'vietnam'};go('mfg');UI.facNew=true;render();document.querySelector('.fnw-b[data-v="turkiye"]').click();render();r.reg=UI.fdraft.region;const n0=G.factories.length;document.querySelector('.fnw [data-act="build"]').click();r.built=G.factories.length-n0;closeModal();for(const f of G.factories)f.ready=G.day;for(let i=0;i<25;i++){step();G.pending=null;}G.speed=0;closeModal();
     // sayfadaki eylemler: act + kimlik; yalnızca görünüm değiştirenler hariç
-    const skip=new Set(['pcol','rtopen','visi','vistoggle','mfsel','fcsel','facnew','fdset','prsel','prfilt','pxsel','deskprod','nmd','pjsel','pssel']);
+    const skip=new Set(['pcol','rtopen','visi','vistoggle','mfsel','fcsel','facnew','fdset','prsel','prfilt','pxsel','nmd','pjsel']);
     const grab=S=>{for(const e of document.querySelectorAll('#main [data-act]'))if(!skip.has(e.dataset.act)&&!(e.dataset.act==='sup'&&e.getAttribute('aria-pressed')==='true')){const d=e.dataset;S.add([d.act,d.id||'',d.k||'',d.sid||'',d.tab||'',d.rid||''].join('|'));}
       for(const e of document.querySelectorAll('#main select,#main input')){const d=e.dataset;S.add('in|'+(d.bind||(d.planSite&&'site'+d.planSite)||(d.planMode&&'mode'+d.planMode)||(d.planRate&&'rate'+d.planRate)||e.id));}};
     const cmp=(leaf,opens)=>{const A=new Set(),B=new Set();PREF.read='full';go(leaf);grab(A);const w0=document.querySelector('#main').innerText.split(/\s+/).length;PREF.read='visual';render();grab(B);const w1=document.querySelector('#main').innerText.split(/\s+/).length;for(const f of opens){f();render();grab(B);}
@@ -22,7 +22,7 @@ const {open,startScn}=require('../tools/page');
     // tedarikçi seçimi ve sipariş
     go('supply:satin');UI.pxSel='screen';render();const o0=G.sup.screen;document.querySelector('.pxd [data-act="sup"]').click();r.sw=G.sup.screen!==o0;const k=document.querySelector('.prt').dataset.k;UI.prSel=null;render();document.querySelector('.prt').click();render();const q0=G.orders.length;document.querySelector('.tmw-d [data-act="order"]').click();r.ord=G.orders.length-q0;render();r.otl=Q('.otl-i')===G.orders.length;
     // masadan ürüne geçiş; hamle açıklaması dokununca
-    PREF.prodView='shelf';go('dash');const t=document.querySelector('.pst-g.dsk .pst');if(t){const id=+t.dataset.id;t.click();render();r.jump=UI.tab==='prod'&&UI.psSel===id&&Q('.tmw-d')>0;}
+    PREF.prodView='shelf';go('dash');const t=document.querySelector('.pst-g.dsk .pst');if(t){const id=+t.dataset.id;t.click();r.jump=!!UI.modal&&UI.modal.kind==='pdet'&&UI.modal.id===id;closeModal();}
     go('dash');const h=document.querySelector('.nm-t');if(h){h.click();render();r.nmd=Q('.nm-d')===1;}else r.nmd=true;
     // açıklaması kalıcı gizlenen kart kalmasın (tempo, yan hak, mobilya)
     go('team:ortam');r.cat=[...document.querySelectorAll('#main .cat small')].map(e=>getComputedStyle(e).display).filter(x=>x==='none').length+'/'+Q('#main .cat small');return r;});

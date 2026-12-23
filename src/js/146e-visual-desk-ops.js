@@ -20,7 +20,7 @@ function visDesk(D){const T=LANG_EN,{kp,intro,mine,revBy,revT,nw}=D,Q=G.quest,R=
   const news=n=>{const g=n.go||navFind(n.t),in_=`<i class="nwr-i ${n.k||''}">${leafIc(opLeaf(nwLeaf(n,g)))}</i><span class="nwr-t${n.imp?' imp':''}">${esc(n.t)}</span><time>${opAgo(n.d)}</time>`;return g?`<button class="nwr" data-act="tab" data-tab="${g}">${in_}</button>`:`<div class="nwr">${in_}</div>`;};
   return `${deskHero(kp,intro)}${vNextMove()}${quests}
     <section class="panel"><div class="ph"><h2>${T?'In progress':'Devam eden işler'}</h2><button class="btn sm" data-act="tab" data-tab="dev">${T?'New product':'Yeni ürün'}</button></div><div class="pb">${work?`<div class="pjg">${work}</div>`:`<div class="opz">${icP(TM_IC.idle)}<b>${T?"Your team is idle":'Ekibin boşta'}</b><button class="btn primary" data-act="tab" data-tab="dev">${T?'Start a product':'Ürüne başla'}</button></div>`}</div></section>
-    ${mine.length?`<section class="panel"><div class="ph"><h2>${T?'Your products':'Ürünlerin'}</h2><button class="btn sm ghost" data-act="tab" data-tab="prod">${T?'All':'Tümü'} (${mine.length})</button></div><div class="pb"><div class="pst-g dsk">${top.map(p=>psTile(p,null).replace('data-act="pssel"','data-act="deskprod"').replace(/ aria-pressed="\w+"/,'').replace('class="pst on"','class="pst"')).join('')}</div></div></section>`:''}
+    ${mine.length?`<section class="panel"><div class="ph"><h2>${T?'Your products':'Ürünlerin'}</h2><button class="btn sm ghost" data-act="tab" data-tab="prod">${T?'All':'Tümü'} (${mine.length})</button></div><div class="pb"><div class="pst-g dsk">${top.map(p=>psTile(p,null)).join('')}</div></div></section>`:''}
     <div class="grid">${revT>0?`<section class="panel"><div class="ph"><h2>${T?'Revenue sources':'Gelir kaynakları'}</h2><span class="sub num">${money(revT)}${T?'/mo':'/ay'}</span></div><div class="pb rvb">${rv.map(([c,r])=>`<div style="--cc:${deskCC(c)}"><i>${CAT_ICON[c]||''}</i><span>${CATS[c].n}</span><div class="bar"><i style="width:${(r/mx*100).toFixed(1)}%"></i></div><b class="num">${money(r)}</b></div>`).join('')}</div></section>`:''}
     <section class="panel"><div class="ph"><h2>${T?'Latest news':'Son haberler'}</h2><button class="btn sm ghost" data-act="tab" data-tab="stats:haber">${T?'Archive':'Arşiv'}</button></div><div class="pb nwl">${nw.length?nw.slice(0,4).map(news).join('')+(nw.length>4?`<details class="dmore"><summary>${nw.length-4} ${T?'more':'haber daha'}</summary>${nw.slice(4).map(news).join('')}</details>`:''):`<div class="empty">${T?'No news yet.':'Henüz haber yok.'}</div>`}</div></section></div>`;}
 
@@ -92,8 +92,7 @@ function visSupply(D){const T=LANG_EN,{keys,tf}=D,rank=k=>{const d=prDays(k);ret
 
 /* yalnızca görünümü değiştiren eylemler */
 function opAct(a,ds){const t=(k,v)=>UI[k]=UI[k]===v?null:v;
-  if(a==='deskprod'){UI.psSel=+ds.id;act('tab',{tab:'prod'});}
-  else if(a==='nmd')t('nmd',ds.k);
+  if(a==='nmd')t('nmd',ds.k);
   else if(a==='mfsel')t('mfSel',ds.id==null?null:+ds.id);
   else if(a==='fcsel'){const f=G.factories.find(x=>String(x.id)===ds.k);if(f)t('fcSel',f.id);}
   else if(a==='facnew')UI.facNew=!UI.facNew;

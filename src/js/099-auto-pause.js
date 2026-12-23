@@ -23,7 +23,10 @@ function apPause(why,go){if(apSkip())return;if(!G.speed&&!UI.apRun)return;
 /* haberler: kötü/iyi önemli haber kuralı; "olaya kadar" modunda her önemli haber durdurur */
 /* aynı türden haber (kategori + renk) için 30 gün bekleme: örneğin art arda gelen transfer teklifleri oyunu her seferinde durdurmasın */
 const AP_CD=30;
-function apNews(n){if(apSkip()||!n||!n.imp)return;const run=!!UI.apRun;
+/* yalnızca parça, fabrika ve ham maddeyi etkileyen haber: donanım işi olmayan şirkette oyunu durdurmaz (haber yine akışa düşer) */
+let AP_HW=0;const hwNews=f=>{AP_HW=1;try{return f();}finally{AP_HW=0;}};
+const hwBiz=()=>G.products.some(p=>p.owner==='P'&&HW.includes(p.cat)&&(p.active||p.waitLaunch||p.fg>1))||G.projects.some(p=>HW.includes(p.cat))||G.factories.length>0||Object.keys(G.plants||{}).length>0||!!(G.raw&&(Object.keys(G.raw.mine||{}).length||Object.keys(G.raw.fut||{}).length));
+function apNews(n){if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
   if(!((n.k==='bad'&&apOn('bad'))||(n.k==='good'&&apOn('good'))||run))return;
   const key=(n.c||newsCat(n))+'|'+n.k,cd=AP.cd||(AP.cd={});if(!run&&cd[key]!=null&&G.day-cd[key]<AP_CD&&AP.g===G)return;
   if(!G.speed&&!UI.apRun)return;cd[key]=G.day;apPause(n.t,n.go||navFind(n.t));}

@@ -21,7 +21,7 @@ function deskGoals(){const sc=G.scn;if(!sc||!sc.end)return '';const S0=SCN[sc.id
   return `<div class="dh-goal"><div class="row between"><b>${LANG_EN?'Goal':'Hedef'} · ${esc(S0.n)}</b><span class="small">${scnStatus()}</span></div><div class="dgoals">${gl}</div>${sc.won==null&&sc.fail==null?deskStarTrack():''}</div>`;}
 function deskHero(kp,intro){const st=deskStage(),es=G.emps;
   const logo=G.bi&&G.bi.lg?biSVG(G.bi.lg,G.name,48,false,G.name+(LANG_EN?' logo':' logosu')):'';
-  const start=!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">▶ ${LANG_EN?'Start game':'Oyunu başlat'}</button>`:'';
+  const start=!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">▶ ${startLbl()}</button>`:'';
   const pips=Array.from({length:st.max},(_,k)=>`<i class="${k<=st.i?'on':''}"></i>`).join('');
   return `<section class="panel dhero">
     <div class="dh-scene">
@@ -44,7 +44,8 @@ function deskProdCards(mine){if(!mine.length)return '';
    saç biçimi ve gözlük kimlikten, ağız moralden (mutlu / normal / mutsuz), yorgunken göz kapakları düşük. ---- */
 const ROLE_CV={soft:'--pt-soft',design:'--pt-design',hw:'--pt-hw',res:'--pt-res',mkt:'--pt-mkt',ops:'--pt-ops',sup:'--pt-sup',sec:'--pt-sec'};
 const roleCC=r=>`var(${ROLE_CV[r]||'--ch1'})`;
-function empAvatar(e,d=44){const id=Math.abs(+e.id||0),skin=SKINS[id%SKINS.length],hair=HAIRS[(id*7)%HAIRS.length],st=id%4,gl=id%5===2,cc=roleCC(e.role);
+const startLbl=()=>G.day>0?(LANG_EN?'Resume':'Devam et'):(LANG_EN?'Start game':'Oyunu başlat');
+function empAvatar(e,d=44){const id=Math.abs(+(e.cof?cofFace(e):e.id)||0),skin=SKINS[id%SKINS.length],hair=HAIRS[(id*7)%HAIRS.length],st=id%4,gl=id%5===2,cc=roleCC(e.role);
   const mo=e.morale==null?70:e.morale,tired=(e.energy==null?80:e.energy)<35;
   const mouth=mo>=65?'M19 31q5 4 10 0':mo>=40?'M19.5 31.5h9':'M19 33q5-4 10 0';
   const hairP=st===0?'M14 21c0-7 4-11 10-11s10 4 10 11c-2-3-5-5-10-5s-8 2-10 5z':st===1?'M13 23c0-9 5-13 11-13s11 4 11 13v8c-1-3-1-6-2-9-3 0-8-2-10-5-2 3-5 5-8 5-1 3-1 6-2 9z':st===2?'M14 21c0-7 4-11 10-11s10 4 10 11c-2-3-5-5-10-5s-8 2-10 5zM20 9a4 4 0 1 1 8 0 4 4 0 1 1-8 0z':'M15 19c1-5 4-8 9-8s8 3 9 8c-3-2-6-2-9-2s-6 0-9 2z';

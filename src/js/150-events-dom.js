@@ -32,6 +32,8 @@ $((LANG_EN?"#main":'#main')).addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.bind){setBind(el.dataset.bind,el);if(el.type!=='text'||hasMorph()){UI.force=true;render();}}
 });
+function setPrice(el){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${fmtDate(p.priceLock)}'e kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
+$('#modal').addEventListener('change',e=>{if(e.target.dataset.price){setPrice(e.target);UI.force=true;render();renderModal();}});
 $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.bind){setBind(el.dataset.bind,el);UI.force=true;render();return;}
@@ -39,7 +41,7 @@ $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   if(el.dataset.shopcity){(UI.shopCity=UI.shopCity||{})[el.dataset.shopcity]=el.value;}
   if(el.dataset.deppick){const D=depOf(),t=el.dataset.deppick;if(D.pick[t]!=null){D.pick[t]=el.value;D.w[t].c=null;}}
   if(el.dataset.assign){const e2=G.emps.find(x=>x.id===+el.dataset.assign);if(e2)e2.proj=el.value?(el.value[0]==='m'?el.value:+el.value):null;}
-  if(el.dataset.price){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${fmtDate(p.priceLock)}'e kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
+  if(el.dataset.price)setPrice(el);
   if(el.dataset.fairp){(UI.fairP=UI.fairP||{})[el.dataset.fairp]=el.value;}
   if(el.dataset.planSite){const p=prod(+el.dataset.planSite);if(p)p.plan.site=el.value;}
   if(el.dataset.planMode){const p=prod(+el.dataset.planMode);if(p){p.plan.mode=el.value;if(el.value==='manual')p.plan.rate=Math.round(p.planRate||p.units/30);}}

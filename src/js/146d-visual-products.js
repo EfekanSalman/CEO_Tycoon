@@ -1,5 +1,5 @@
 /* ============================== GÖRSEL ÜRÜNLER VE GELİŞTİRME (v182) ==============================
-   Ürünler: raf görünümü. Ürüne dokununca ona ait her şey (kart, şikâyetler, bakım, fiyat modeli) tek yerde açılır; eskiden aynı ürün
+   Ürünler: raf görünümü. Ürüne dokununca ona ait her şey (satış, müşteriler, bakım, fiyat modeli) ürün penceresinde açılır; eskiden aynı ürün
    dört ayrı listede tekrarlanıyordu. Kart ve Tablo görünümlerinde eski sayfa aynen durur. */
 const prodV=()=>PREF.prodView||(visOn()?'shelf':'cards');
 const PS_IC={old:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',stock:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',bug:'M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM8 11H4M8 15H4M16 11h4M16 15h4M9 6L7 3M15 6l2-3',sad:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 16c2-2.5 5-2.5 7 0M9 9.5h.01M15 9.5h.01',loss:'M3 7l6 6 4-4 8 8M21 12v5h-5'};
@@ -7,27 +7,17 @@ const psFresh=p=>p.score/S(p.cat);
 const PS_F={old:p=>psFresh(p)<0.8,stock:p=>isHW(p)&&p.lost>50,bug:p=>(p.bugs||0)>8,sad:p=>p.sat!=null&&p.sat<50,loss:p=>deskProdMp(p)<0};
 const psN=()=>LANG_EN?{old:'Aging',stock:'Out of stock',bug:'Buggy',sad:'Unhappy users',loss:'Losing money'}:{old:'Eskiyor',stock:'Stok yetmiyor',bug:'Hatalı',sad:'Müşteri mutsuz',loss:'Zarar ediyor'};
 const psOk=(k,p)=>{try{return PS_F[k](p);}catch(e){return false;}};
-function psTile(p,f){const v=psFresh(p),mp=p.active?deskProdMp(p):0,on=UI.psSel===p.id,fc=v>=1?'var(--ok)':v>=0.8?'var(--warn)':'var(--bad)',C=2*Math.PI*44,N=psN(),iss=p.active?Object.keys(PS_F).filter(k=>k!=='loss'&&psOk(k,p)):[];
+function psTile(p,f){const v=psFresh(p),mp=p.active?deskProdMp(p):0,fc=v>=1?'var(--ok)':v>=0.8?'var(--warn)':'var(--bad)',C=2*Math.PI*44,N=psN(),iss=p.active?Object.keys(PS_F).filter(k=>k!=='loss'&&psOk(k,p)):[];
   const upd=G.projects.some(x=>x.upd&&x.upd.pid===p.id);
-  return `<button class="pst${on?' on':''}${p.active?'':' off'}${f&&!psOk(f,p)?' dim':''}" style="--cc:${deskCC(p.cat)}" data-act="pssel" data-id="${p.id}" aria-pressed="${on}" title="${esc(p.name)} · ${CATS[p.cat].n}">
+  return `<button class="pst${p.active?'':' off'}${f&&!psOk(f,p)?' dim':''}" style="--cc:${deskCC(p.cat)}" data-act="pdet" data-id="${p.id}" title="${esc(p.name)} · ${CATS[p.cat].n}">
     <span class="pst-a"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="${fc}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,v)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><i>${CAT_ICON[p.cat]||''}</i>${p.review!=null?`<em class="${p.review>=7?'hi':p.review<5?'lo':''}" title="${LANG_EN?'Press score':'Basın puanı'}">${fx(p.review,1)}</em>`:''}${upd?`<u title="${LANG_EN?'Update in progress':'Güncelleniyor'}">${icP(LEAF_IC.refurb)}</u>`:p.camp>G.day?`<u class="ad" title="${LANG_EN?'Ad campaign running':'Reklamda'}">${icP(ROLE_ICP.mkt)}</u>`:''}</span>
     <b class="pst-n">${esc(p.name)}</b>${p.active?`<span class="num pst-m ${mp<0?'neg':'pos'}">${mp<0?'':'+'}${money(mp)}</span><span class="pst-s">${spark(p.h,90,20,'var(--cc)')}</span>`:`<span class="small muted">${LANG_EN?'Off market':'Piyasada değil'}</span>`}
     <span class="pst-w">${iss.map(k=>`<i class="k-${k}" title="${N[k]}">${icP(PS_IC[k])}</i>`).join('')}</span></button>`;}
-/* seçili ürünün şikâyetleri, bakımı ve fiyat modeli */
-function psExtra(p){if(!p.active)return '';const T=LANG_EN,C=p.sat!=null?cmpList(p).slice(0,3):[],team=G.emps.filter(e=>e.proj==='m'+p.id),fix=team.reduce((a,e)=>a+e.skill*effMult(e)*0.12,0),ss=satState(p.sat??75);
-  const pr=pmKind(p)?vPricing(p.id):'';
-  return `<div class="psx"><div class="row between"><b>${T?'Customers':'Müşteriler'}</b><span class="chip ${ss[1]}">${ss[0]} · ${Math.round(p.sat??75)}</span></div>
-      ${C.length?C.map(x=>`<div class="psc"><span class="num">${pctN(Math.round(x.w*100))}</span><div class="bar"><i style="width:${Math.round(x.w*100)}%"></i></div><span>${esc(x.t)}</span></div>`).join('')+`<div>${cmpFixBtn(p,C[0])}</div>`:`<span class="small pos">${T?'No complaints':'Şikâyet yok'}</span>`}</div>
-    <div class="psx"><div class="row between"><b>${T?'Maintenance':'Bakım'}</b><span class="small num ${(p.bugs||0)>20?'neg':(p.bugs||0)>8?'warn':''}">${Math.round(p.bugs||0)} ${T?'bugs':'hata'}${fix?` · −${fx(fix,1)}/${T?'day':'gün'}`:''}</span></div>
-      <div class="row between"><span class="fcs">${team.length?team.slice(0,6).map(e=>empAvatar(e,30)).join(''):`<span class="small muted">${T?'Nobody assigned':'Kimse yok'}</span>`}</span><button class="btn sm" data-act="maint" data-id="${p.id}">${maintRole(p)==='soft'?(T?'Assign developer':'Yazılımcı ata'):(T?'Assign engineer':'Donanımcı ata')}</button></div>
-      <span class="small muted">${num(p.tin||0)} ${T?'tickets/day':'talep/gün'} · ${fx(p.wait||0,1)} ${T?'day wait':'gün bekleme'}</span></div>
-    ${pr?`<div class="psx pm"><b>${T?'Pricing model':'Fiyat modeli'}</b>${pr}</div>`:''}`;}
-function vShelf(mine,detail){const act=mine.filter(p=>p.active||p.waitLaunch).sort((a,b)=>deskProdMp(b)-deskProdMp(a)),off=mine.filter(p=>!act.includes(p)),f=PS_F[UI.psF]?UI.psF:null,N=psN(),sel=mine.find(p=>p.id===UI.psSel);
+function vShelf(mine){const act=mine.filter(p=>p.active||p.waitLaunch).sort((a,b)=>deskProdMp(b)-deskProdMp(a)),off=mine.filter(p=>!act.includes(p)),f=PS_F[UI.psF]?UI.psF:null,N=psN();
   const chips=Object.keys(PS_F).map(k=>{const n=act.filter(p=>p.active&&psOk(k,p)).length;return `<button class="tmf k-${k}${f===k?' on':''}${n?'':' z'}" data-act="psfilt" data-k="${k}" aria-pressed="${f===k}" ${n?'':'disabled'}>${icP(PS_IC[k])}<b class="num">${n}</b><span>${N[k]}</span></button>`;}).join('');
-  return `<div class="tmw psw${sel?' has':''}"><div class="tmw-m"><div class="tmf-r">${chips}</div><div class="pst-g">${act.map(p=>psTile(p,f)).join('')}</div>
-    ${off.length?`<details class="dmore" ${sel&&off.includes(sel)?'open':''}><summary>${LANG_EN?`${off.length} retired products`:`Piyasadan çekilen ${off.length} ürün`}</summary><div class="pst-g">${off.map(p=>psTile(p,f)).join('')}</div></details>`:''}
-    <div class="tmw-l small muted"><span><i class="lg-r"></i>${LANG_EN?'ring: freshness':'halka: güncellik'}</span><span>${LANG_EN?'green number: monthly profit':'alttaki tutar: aylık kâr'}</span></div></div>
-    ${sel?`<aside class="tmw-d"><button class="btn sm ghost tmw-x" data-act="pssel" aria-label="${LANG_EN?'Close':'Kapat'}">✕</button>${detail}${psExtra(sel)}</aside>`:''}</div>`;}
+  return `<div class="tmw psw"><div class="tmw-m"><div class="tmf-r">${chips}</div><div class="pst-g">${act.map(p=>psTile(p,f)).join('')}</div>
+    ${off.length?`<details class="dmore"><summary>${LANG_EN?`${off.length} retired products`:`Piyasadan çekilen ${off.length} ürün`}</summary><div class="pst-g">${off.map(p=>psTile(p,f)).join('')}</div></details>`:''}
+    <div class="tmw-l small muted"><span><i class="lg-r"></i>${LANG_EN?'ring: freshness':'halka: güncellik'}</span><span>${LANG_EN?'green number: monthly profit':'alttaki tutar: aylık kâr'}</span></div></div></div>`;}
 /* raf görünümünde sayfanın geri kalanı: destek, teknik borç, ekosistem */
 function visProdRest(){const T=LANG_EN,mine=myActive();if(!mine.length)return visEco();const st=G.supStat||{in:0,cap:0,res:0,back:0},sups=G.emps.filter(e=>e.role==='sup'),avg=mine.reduce((a,p)=>a+(p.sat??75),0)/mine.length,ss=satState(avg),mx=Math.max(1,st.in,st.cap),
     d=mine.reduce((a,p)=>a+tdOf(p),0)/mine.length,[dl,dc]=tdLbl(d),crit=mine.filter(p=>tdOf(p)>=70).length;
@@ -55,4 +45,4 @@ function visFl(o,live,full){const T=LANG_EN,F=flTot(o),left=live?o.due-G.day:o.d
     <div class="row" style="gap:6px">${live?`<button class="btn sm primary" data-act="handson" data-id="${o.id}" ${why?'disabled':''} title="${esc(why||'')}">${T?'Do it yourself':'Kendin çalış'}${why?` · ${esc(why)}`:''}</button><button class="btn sm ghost" data-act="flquit" data-id="${o.id}">${T?'Back out':'Vazgeç'}</button>`:`<button class="btn sm primary" data-act="flacc" data-id="${o.id}" ${full?'disabled':''}>${T?'Accept':'Kabul et'}</button><button class="btn sm ghost" data-act="flrej" data-id="${o.id}">${T?'Decline':'Reddet'}</button><span class="small muted" style="margin-left:auto">${esc(o.cl)} · ${Math.max(0,o.exp-G.day)}${T?'d':'g'}</span>`}</div></div>`;}
 /* görsel modda başta kapalı duran ileri düzey paneller */
 const VIS_COL=['Üretim panosu','Production board','Bileşen deposu','Component depot','Tedarik zinciri','Supply chain'];
-function psAct(a,ds){const t=k=>v=>UI[k]=UI[k]===v?null:v;if(a==='pssel')t('psSel')(ds.id==null?null:+ds.id);else if(a==='psfilt')t('psF')(ds.k);else if(a==='ecosel')t('ecoSel')(+ds.k);else if(a==='pjsel')t('pjSel')(+ds.id);}
+function psAct(a,ds){const t=k=>v=>UI[k]=UI[k]===v?null:v;if(a==='psfilt')t('psF')(ds.k);else if(a==='ecosel')t('ecoSel')(+ds.k);else if(a==='pjsel')t('pjSel')(+ds.id);}

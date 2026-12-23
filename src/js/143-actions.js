@@ -174,14 +174,14 @@ function act0(a,ds){
       spend(cost,'other');G.teamEventAt=G.day;G.teamEventUntil=G.day+30;for(const e of G.emps){e.morale=Math.min(100,e.morale+10);e.energy=Math.min(100,e.energy+10);}news((LANG_EN?"Team event held. Great vibe at the office.":'Takım etkinliği düzenlendi. Ofiste hava çok iyi.'),'good',true);break;}
     case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
-    case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
+    case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);dvTop('.dv-steps');break;}
     case 'upsel':upvPick(ds.k);return;
     case 'uptab':{if(UI.upv){UI.upv.tab=ds.k;renderModal();}return;}
     case 'upinfo':{if(UI.upv)UI.upv.info=!UI.upv.info;return;}
     case 'updtip':return updTipGo(ds.k);
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
-    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
+    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'startproj':{
       const d=UI.draft;const r=spec(d,teamAvg(REQ_ROLES[d.cat])||3);
       if(r.err){showToast(r.err,'bad');break;}
@@ -190,7 +190,7 @@ function act0(a,ds){
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));
       const pr={id:nid(),cat:d.cat,name:(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
       G.projects.push(pr);if(d.assign)assignIdle(pr);
-      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;break;}
+      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
     case 'ossopen':{const r=RESD[ds.rid];if(!r||!ossOk(r))break;G.dev.oss.push({rid:r.id,since:G.day,stars:0});
       const lost=G.pats.filter(p=>p.src===r.id||p.n===r.n);G.pats=G.pats.filter(p=>!lost.includes(p));G.patPend=G.patPend.filter(p=>p.src!==r.id);G.patFiled[r.id]=true;
       for(const c of liveComps())if((PAT_CAT[r.id]||[]).some(k=>c.focus.includes(k)))c.tech=Math.min(1.45,c.tech+0.01);
@@ -249,7 +249,8 @@ function act0(a,ds){
     case 'dfeat':{const d=UI.draft;if(!d)return;d.feats=ftToggle(d.feats||[],ds.k,d.cat);UI.force=true;render();return;}
     case 'ufeat':{if(!UI.uft)return;const p=prod(UI.uft.pid);if(!p)return;const cur=UI.uft.add;if(!(p.feats||[]).includes(ds.k)&&(cur.includes(ds.k)||cur.length<updLim()))UI.uft.add=ftToggle(cur,ds.k,p.cat);renderModal();return;}
     case 'pdet':{const p=prod(id);UI.pdv=null;if(p)openModal('pdet',p.id);return;}
-    case 'pdtab':{if(UI.pdv){UI.pdv.tab=ds.k;renderModal();}return;}
+    case 'pdtab':{if(UI.pdv){UI.pdv.tab=ds.k;UI.pdv.ret=false;{const M=$('#modal .modal'),pn=M&&M.querySelector('.pd-p');if(pn)M.scrollTop=Math.min(M.scrollTop,Math.max(0,pn.offsetTop-M.querySelector('.up-tabs').offsetHeight-30));}renderModal();}return;}
+    case 'pdret':{if(UI.pdv){UI.pdv.ret=!UI.pdv.ret;renderModal();const c=$('#modal .pd-cf');if(c)c.scrollIntoView({block:'nearest'});}return;}
     case 'pdriv':{if(UI.pdv){UI.pdv.rv=id;renderModal();}return;}
     case 'storystart':{storyStart();closeModal();save();UI.tab='dash';break;}
     case 'simplepick':{UI.simplePick=UI.simplePick===false;renderModal();return;}
@@ -383,8 +384,8 @@ function act0(a,ds){
     case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
     case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
     case 'prodview':PREF.prodView=['table','cards','shelf'].includes(ds.v)?ds.v:'shelf';prefSave();break;
-    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':case 'nwk':case 'nwall':case 'tlk':case 'tlall':case 'acsel':opAct(a,ds);break;
-    case 'pssel':case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
+    case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':case 'nwk':case 'nwall':case 'tlk':case 'tlall':case 'acsel':opAct(a,ds);break;
+    case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}
     case 'casedrop':{const k=G.cases.find(x=>x.id===id);if(!k)break;G.cases=G.cases.filter(x=>x!==k);const c=comp(k.cid);if(c)c.rel=clamp(relOf(c)+5,-100,100);news((LANG_EN?"Patent lawsuit withdrawn.":'Patent davası geri çekildi.'));break;}
@@ -653,7 +654,7 @@ function act0(a,ds){
     case 'meet':startMeeting(ds.mt,ds.id===''||ds.id==null?null:+ds.id);break;
     case 'meetstop':if(G.meeting){news((LANG_EN?`${MEET[G.meeting.t].n} canceled.`:`${MEET[G.meeting.t].n} iptal edildi.`));G.meeting=null;}break;
   }
-  UI.force=true;if(!UI.quiet)render();
+  UI.force=true;if(!UI.quiet){render();/* ürün penceresindeki işlemler yerinde görünür */if(UI.modal&&UI.modal.kind==='pdet')renderModal();}
 }
 function assignIdle(pr){
   let n=0;for(const e of G.emps)if(idle(e)&&pr.req[e.role]&&pr.prog[e.role]<pr.req[e.role]){e.proj=pr.id;n++;}

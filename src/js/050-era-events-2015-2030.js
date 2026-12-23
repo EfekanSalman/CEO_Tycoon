@@ -1,4 +1,6 @@
 /* ============================== ERA EVENTS 2015–2030 ============================== */
+/* yalnızca donanım üreteni ilgilendiren çağ olayları */
+const ERA_HW=new Set(['crypto','g5','chipshort','tariff25','ssbat']);
 const ERA=[
   {id:'brexit',y:2016,m:5,d:24,n:(LANG_EN?"Brexit referendum":'Brexit referandumu'),pre:(LANG_EN?"The UK will vote on EU membership in June; markets are tense.":'Birleşik Krallık haziranda AB üyeliğini oylayacak; piyasalar gergin.'),txt:(LANG_EN?"The UK has voted to leave the EU. The euro fell sharply, and demand in Europe is 4% weaker for 6 months.":'Birleşik Krallık AB\'den ayrılma kararı aldı. Euro sert düştü, Avrupa\'da talep 6 ay boyunca %4 zayıf.'),eff:(LANG_EN?"Euro −10%, European demand −4% for 6 mo":'Euro −%10, Avrupa talebi 6 ay −%4'),k:'bad',
     fx(){if(G.fx)G.fx.d.eu=clamp(G.fx.d.eu*0.9,0.4,1.6);G.era.rm.eu={m:0.96,until:G.day+180};}},
@@ -44,7 +46,7 @@ const eraReg=r=>{const E=G&&G.era;if(!E)return 1;const x=E.rm[r];return x&&x.unt
 function eraDaily(){const E=G.era;if(!E||!E.on)return;
   for(const e of ERA){if(E.done[e.id]!=null)continue;const at=eraAt(e);
     if(!E.pre[e.id]&&G.day>=at-45&&G.day<at){E.pre[e.id]=1;news((LANG_EN?`In the news: ${e.pre}`:`Gündem: ${e.pre}`),'',false);}
-    if(G.day>=at){E.done[e.id]=G.day;try{e.fx();}catch(err){}E.txt[e.id]=e.txt;news(`${e.n}: ${e.txt}`,e.k||'',true);tl('era',e.n);}}}
+    if(G.day>=at){E.done[e.id]=G.day;try{e.fx();}catch(err){}E.txt[e.id]=e.txt;{const say=()=>news(`${e.n}: ${e.txt}`,e.k||'',true);if(ERA_HW.has(e.id))hwNews(say);else say();}tl('era',e.n);}}}
 function vEra(){const E=G.era;if(!E)return '';const past=ERA.filter(e=>E.done[e.id]>0),next=ERA.find(e=>E.done[e.id]==null),left=ERA.filter(e=>E.done[e.id]==null).length;
   const rows=past.slice().reverse().map(e=>`<li><span class="small muted num" style="min-width:86px">${fmtDate(E.done[e.id])}</span><span><b>${esc(e.n)}</b> <span class="small muted">· ${esc(e.eff)}</span>${E.txt[e.id]?`<div class="small">${esc(E.txt[e.id])}</div>`:''}</span></li>`).join('');
   const nx=next&&E.on?(eraAt(next)-G.day<=365?`<div class="era-next"><span class="eyebrow">Ufukta · ${MONTHS[next.m]} ${next.y}</span><b>${esc(next.n)}</b><span class="small muted">${E.pre[next.id]?esc(next.pre):(LANG_EN?"Analysts aren't saying much on this yet.":'Analistler bu konuda henüz net konuşmuyor.')}</span></div>`:(LANG_EN?`<div class="small muted">No major developments are known on the calendar for the next 12 months.</div>`:`<div class="small muted">Önümüzdeki 12 ayda takvimde bilinen büyük bir gelişme yok.</div>`)):'';

@@ -59,7 +59,7 @@ const CLASH={id:'clash',w:2,choice:true,
   view:d=>{const a=G.emps.find(x=>x.id===d.a),b=G.emps.find(x=>x.id===d.b);
     return {t:(LANG_EN?"Team tension":'Ekipte gerginlik'),b:(LANG_EN?`The argument between ${a?a.name:"An employee"} and ${b?b.name:"a teammate"} is starting to affect the whole ${a?ROLES[a.role].n.toLocaleLowerCase(LOC):''} team.`:`${a?a.name:'Bir çalışan'} ile ${b?b.name:'ekip arkadaşı'} arasındaki tartışma bütün ${a?ROLES[a.role].n.toLocaleLowerCase(LOC):''} ekibini etkilemeye başladı.`),
       o:[{t:(LANG_EN?`Bring in a mediator (${money(15000)})`:`Arabulucu getir (${money(15000)})`),d:(LANG_EN?"Both get a morale boost; the troublemaker calms down for 4 months.":'İkisinin de morali yükselir; kavgacı çalışan 4 ay boyunca sakinleşir.')},
-        {t:`${a?a.name:(LANG_EN?"the troublemaker":'Kavgacı çalışanı')} uyar`,d:(LANG_EN?"Morale drops by 10; 50% chance they stay calm for 3 months.":'Morali 10 düşer; %50 ihtimalle 3 ay sakin kalır.')},
+        {t:LANG_EN?`Warn ${a?a.name:'the troublemaker'}`:`${a?a.name:'Kavgacı çalışanı'} uyar`,d:(LANG_EN?"Morale drops by 10; 50% chance they stay calm for 3 months.":'Morali 10 düşer; %50 ihtimalle 3 ay sakin kalır.')},
         {t:(LANG_EN?"Ignore it":'Görmezden gel'),d:(LANG_EN?"Everyone on the team loses 4 morale.":'Ekipteki herkesin morali 4 düşer.')}]};},
   pick(d,i){const a=G.emps.find(x=>x.id===d.a),b=G.emps.find(x=>x.id===d.b);if(!a)return;
     if(i===0){spend(15000,'other');a.calmed=G.day+120;a.morale=Math.min(100,a.morale+6);if(b)b.morale=Math.min(100,b.morale+6);news((LANG_EN?`${a.name} and ${b?b.name:"a teammate"} settled things with the mediator.`:`${a.name} ve ${b?b.name:'ekip arkadaşı'} arabulucuyla anlaştı.`),'good');}

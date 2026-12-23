@@ -27,7 +27,7 @@ const mineCost=()=>MINE.cost*infl();
 function rawMonthly(){const R=rawOf();
   for(const m of RAW_K){const sh=R.sh[m],tgt=sh&&sh.until>G.day?sh.x:1;let p=R.p[m]*Math.exp(RAW[m].vol*rawN())+(tgt-R.p[m])*0.18;R.p[m]=clamp(p,0.4,3);
     R.h[m].push(R.p[m]);if(R.h[m].length>36)R.h[m].shift();if(sh&&sh.until<=G.day)delete R.sh[m];}
-  if(rawR()<0.05){const s=RAW_SHOCK[Math.floor(rawR()*RAW_SHOCK.length)];if(!R.sh[s.m]){R.sh[s.m]={x:s.x,until:G.day+30*(4+Math.floor(rawR()*6))};news((LANG_EN?`Raw materials market: ${s.t}. ${RAW[s.m].n} prices ${s.x>1?"are rising":"are falling"}.`:`Ham madde piyasası: ${s.t}. ${RAW[s.m].n} fiyatları ${s.x>1?'yükseliyor':'düşüyor'}.`),s.x>1?'bad':'good',true);}}
+  if(rawR()<0.05){const s=RAW_SHOCK[Math.floor(rawR()*RAW_SHOCK.length)];if(!R.sh[s.m]){R.sh[s.m]={x:s.x,until:G.day+30*(4+Math.floor(rawR()*6))};hwNews(()=>news((LANG_EN?`Raw materials market: ${s.t}. ${RAW[s.m].n} prices ${s.x>1?"are rising":"are falling"}.`:`Ham madde piyasası: ${s.t}. ${RAW[s.m].n} fiyatları ${s.x>1?'yükseliyor':'düşüyor'}.`),s.x>1?'bad':'good',true));}}
   // madenler: üretim piyasa fiyatından satılır, gider sabit
   let rev=0,cost=0;for(const m in R.mine){const L=mineLvl(m),x=R.mine[m];cost+=MINE.upk*x.lvl*infl()*(x.ready>G.day?0.3:1);if(L>0){const own=x.route==='own'?Math.min(MINE.capV*L,rawUse(m)):0;x.used=own;const sur=MINE.capV*L-own,take=b2bRawTake(m,sur);rev+=(sur-take)*R.p[m]*infl();}}
   if(cost)spend(cost,'other');if(rev){G.cash+=rev;G.month.rev+=rev;}R.rev=rev-cost;

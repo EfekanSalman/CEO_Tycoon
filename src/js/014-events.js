@@ -54,13 +54,14 @@ const EVENTS=[
       else news((LANG_EN?"The update fixed the problem.":'Güncelleme sorunu çözdü.'),'good');}},
 ];
 const EVD=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
+const EV_HW=new Set(['chip','glut','memdrop','battery','quake','strike','typhoon','tariff','incentive','energy','supdown']);
 function rollEvent(){
   if(G.pending||(G.inbox&&G.inbox.length>=5)||G.day<120||Math.random()>(G.mods&&G.mods.ev||0.42))return;
   const pool=EVENTS.filter(e=>!e.cond||e.cond());
   let t=pool.reduce((a,e)=>a+e.w,0)*Math.random();
   const ev=pool.find(e=>(t-=e.w)<0);if(!ev)return;
   if(ev.choice){triggerChoice(ev.id,ev.make());}
-  else ev.run();
+  else if(EV_HW.has(ev.id))hwNews(()=>ev.run());else ev.run();
 }
 
 

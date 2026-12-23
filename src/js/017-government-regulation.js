@@ -46,7 +46,7 @@ function govMonthly(){
     else if(k==='ban'){const r=pick(['asia','na']);g.ban={r,until:G.day+rint(6,12)*30,node:'14'};g.banLic=null;for(const c of liveComps())c.banOk=Math.random()<0.5;
       news((LANG_EN?`Chip wars: exports of 14nm and more advanced processors to ${REGS[r].n} are banned! You can apply for an export license (Finance → Government & regulation).`:`Çip savaşları: ${REGS[r].n}'ya 14nm ve daha ileri işlemcilerin ihracatı yasaklandı! İhracat lisansı başvurusu yapabilirsin (Finans → Devlet ve regülasyon).`),'bad',true);}
     else{g.regs[k]={until:G.day+dur};if(k==='loc')g.regs.loc.r=pick(['eu','asia','latam']);
-      news((LANG_EN?`New regulation: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`:`Yeni düzenleme: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`),'bad',true);}
+      {const say=()=>news((LANG_EN?`New regulation: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`:`Yeni düzenleme: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`),'bad',true);if(k==='tariff')hwNews(say);else say();}}
   }
 }
 function resolveAT(a){

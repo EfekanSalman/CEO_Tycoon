@@ -652,7 +652,7 @@ html.a-cb[data-theme="dark"]{--ok:#63A9FF;--bad:#FF9A4D;--warn:#F2D35B}
 .nav-lock{display:inline-flex;flex-direction:column;gap:1px;padding:6px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}.nav-lock b{font-weight:600;color:var(--muted)}.nav-lock span{font-size:11px}
 .rt-more{display:none}.mcta{display:none}
 @media (max-width:700px){table.rt tr.rt-cut{display:none}table.rt tr.rt-showall{display:block;padding:10px 14px}table.rt tr:not(.rt-open) td.rt-x{display:none}.rt-more{display:inline-block;margin-top:6px;font:600 12px var(--f-body);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
-  .mcta{display:block;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:29;padding:8px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}.mcta[hidden]{display:none}.mcta .btn{width:100%;justify-content:center;padding:12px}
+  .mcta{display:block;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:29;padding:8px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}.mcta[hidden]{display:none}.mcta:not([hidden]){display:flex;gap:8px}.mcta .btn{flex:1 1 0;justify-content:center;padding:12px}.mcta .btn[hidden]{display:none}.dv-nav .dv-p{display:none}
   .modal-bg{align-items:end;padding:0}.modal{max-width:none;width:100%;border-radius:20px 20px 0 0;max-height:88vh;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));animation:sheetUp .22s ease-out;transition:transform .15s}.modal::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 4px;flex:none}.modal.wrapm::before{display:none}
   .secbar-in{flex-wrap:nowrap}.nav-more{margin-top:0}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
@@ -1453,6 +1453,25 @@ button.vl{cursor:pointer}button.vl:hover{background:var(--panel2)}.vl.me{backgro
 @media (max-width:760px){.up-ver small i{display:none}.up-ver small span{display:block}.up-ver{text-align:right}.pd-ds{flex-wrap:nowrap;gap:6px}.pd-d{flex:1 1 0;min-width:0;padding:8px 0 7px;font-size:11.5px}.pd-d .dring{zoom:.85}.pd-b{min-width:16px;height:16px;padding:0 4px}.up-tab{white-space:nowrap}.pd-cx{grid-template-columns:32px minmax(0,1fr)}.pd-cx>.btn{grid-column:2;justify-self:start;min-height:40px}.pd-q{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-r{grid-template-columns:112px minmax(0,1fr) 54px;gap:8px}.pd-n{font-size:12.5px;grid-template-columns:20px minmax(0,1fr)}.pd-n .lic{width:20px;height:20px}.up-tab{padding:0 2px;font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.pd-l i{transition:none}}
 .modal .up-go .btn{min-height:46px}.modal .up-go .btn:only-child{flex:1}.modal .pd-cx>.btn{min-height:40px;padding-inline:14px}
+/* ======================= v195: oyun denemesinde bulunan dokuz düzeltme ======================= */
+.modal.pdm{height:min(780px,calc(100vh - 32px))}.pdm .pd-p{flex:1 0 auto}.pdm .up-tabs{position:sticky;top:-18px;z-index:3;box-shadow:0 0 0 6px var(--panel)}
+.pd-ks{display:flex;flex-wrap:wrap;gap:8px}.pd-k{flex:1 1 120px;display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:12px;background:var(--panel2)}.pd-k small{font-size:12px;color:var(--muted)}.pd-k small.neg{color:var(--bad)}.pd-k small i{font-style:normal}.pd-k b{font-size:20px;white-space:nowrap}.pd-sp svg{display:block;max-width:100%}
+.pd-pr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px;border-radius:12px;background:var(--panel2)}.pd-pr label{display:flex;flex-direction:column;gap:4px}.pd-pr label small{color:var(--muted);font-size:12px}.pd-pr label span{display:flex;align-items:center;gap:6px;font:700 18px var(--f-mono)}.pd-pr input{width:104px;height:44px;font:700 18px var(--f-mono)}.pd-pc{flex:1 1 180px;display:flex;flex-direction:column;gap:6px;min-width:0}.pd-pc>span:last-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.pd-pc small{font-size:12.5px}.pd-pc small:first-child{color:var(--muted)}.pd-pc small u{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:3px;background:var(--muted)}.pd-pb{display:block;height:14px;border-radius:7px;background:var(--ok);overflow:hidden}.pd-pb i{display:block;height:100%;background:var(--muted);border-right:2px solid var(--panel2)}
+.pd-bx{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}.pd-bx.pm>.proj{border:0;padding:0;background:none}.pd-bx.pm>.proj>.row.between:first-child{display:none}.pd-mt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;font-size:13px}.pd-mt>span{color:var(--muted)}.pd-mt b{text-align:right}
+.pd-as{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pd-a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:12px 6px;border:2px solid transparent;border-radius:14px;background:var(--panel2);color:var(--ink);font:600 13px/1.2 var(--f-body);text-align:center}button.pd-a{cursor:pointer}button.pd-a:disabled{opacity:.45;cursor:default}button.pd-a:not(:disabled):hover{border-color:var(--line)}.pd-a .lic{width:26px;height:26px;color:var(--accent)}.pd-a.dn .lic{color:var(--bad)}.pd-a.on{border-color:var(--ok)}.pd-a.on .lic{color:var(--ok)}.pd-a small{font-size:12px;font-weight:400;color:var(--muted)}
+.pd-cf{scroll-margin-bottom:96px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--bad) 10%,var(--panel));font-size:13.5px}.pd-cf .btn{min-height:40px}
+.ev-i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent)}.ev-i .lic{width:26px;height:26px}.ev-h{display:flex;align-items:center;gap:14px}.ev-h h2{margin:0;overflow-wrap:anywhere}.ev-h .eav,.ev-h .ev-i{flex:none;width:56px;height:56px}.ev-b{margin:0;font-size:14px;line-height:1.5}
+.opt.ev-o{gap:8px;padding:12px 14px;border-radius:12px}.ev-c{display:flex;flex-wrap:wrap;gap:6px}.ev-c i{display:inline-block;padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-style:normal;font-size:12.5px;line-height:1.35;color:var(--ink)}.opt.ev-o .ev-c b{font-size:12.5px}.ev-c i.df{display:inline-flex;align-items:center;gap:4px;border-color:var(--warn);background:none;color:var(--muted)}.ev-c .lic,.ibv-d .lic{width:14px;height:14px}
+.ibv{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel2);border:2px solid transparent}.ibv.urgent{border-color:var(--bad)}.ibv-t{display:flex;flex-direction:column;gap:4px;min-width:0}.ibv-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ibv-d{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}.ibv-d .lic{flex:none;color:var(--warn)}.ibv-r{display:flex;align-items:center;gap:10px}.ibv-r .btn{min-height:44px}.ibv-c{display:flex;flex-direction:column;align-items:center}.ibv-c small{font-size:11px;color:var(--muted)}
+.modal.cfm{max-width:980px}.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.opt.cfc{gap:12px;padding:14px;border-radius:16px;border-width:2px;background:color-mix(in srgb,var(--cc) 7%,var(--panel))}.opt.cfc:hover{border-color:var(--cc)}.opt.cfc span{color:var(--ink)}.cfc-h{display:flex;align-items:center;gap:12px}.cfc-h .eav{flex:none}.cfc-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.opt .cfc-n b{font-size:15px;overflow-wrap:anywhere}.cfc-n small{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}.cfc-n .lic{flex:none;width:16px;height:16px;color:var(--cc)}.cfc-e{flex:none;display:flex;flex-direction:column;align-items:center}.cfc small{color:var(--muted)}.cfc-e small{font-size:11px}
+.cfc-s{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.cfc-s .bar i{background:var(--cc)}.cfc-f{display:grid;gap:4px}.cfc-f i{font-style:normal;font-size:13px}.opt .cfc-f b{color:var(--ok);font-size:14px}.cfc-l{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}.cfc-l em{flex-basis:100%;font-style:normal;font-weight:600;font-size:12.5px}.cfc-l i{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:var(--panel);font-style:normal;font-size:12px}.cfc-l .lic{width:13px;height:13px}.cfc-l .up .lic{color:var(--ok)}.cfc-l .dn .lic{color:var(--bad)}.opt.cfs{flex-direction:row;align-items:center;gap:14px;border-radius:14px}.opt.cfs>span:last-child{display:flex;flex-direction:column;gap:2px;color:var(--ink)}.cfs small{color:var(--muted);font-size:12.5px}
+.ofg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.ofc{display:flex;flex-direction:column;min-width:0;border:2px solid transparent;border-radius:16px;background:var(--panel2);overflow:hidden}.ofc.on{border-color:var(--ok)}.ofc.nx{border-color:var(--accent)}.ofc.old .ofa,.ofc.lk .ofa{opacity:.5}.ofa{display:block;width:100%;background:color-mix(in srgb,var(--ch1) 12%,var(--panel))}.ofa .g,.ofa .s,.ofa .r{fill:none;stroke-linecap:round}.ofa .g{stroke:var(--muted);stroke-width:2}.ofa .s{stroke:var(--muted);stroke-width:1.4}.ofa .r{stroke:var(--accent);stroke-width:4;stroke-linejoin:round}.ofa .b{fill:color-mix(in srgb,var(--ch1) 45%,var(--panel))}.ofa .c{fill:color-mix(in srgb,var(--ch1) 28%,var(--panel))}.ofa .d{fill:color-mix(in srgb,var(--ink) 55%,var(--panel))}.ofa .a{fill:var(--accent)}.ofa .t{fill:var(--ok)}.ofa rect.w{fill:var(--panel)}.ofa rect.w.l{fill:var(--warn)}
+.ofc-t{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px}.ofc-t>b{font-size:14.5px}.ofc-k{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.ofc-k span{display:flex;align-items:center;gap:5px}.ofc-k .lic{width:17px;height:17px}.ofc-k b{color:var(--ink)}.ofc-t>.btn,.ofc-t>.chip,.ofc-s{margin-top:auto}.ofc-t>.btn{min-height:44px;justify-content:center}.ofc-t>.chip{align-self:flex-start;white-space:normal}.ofc-s{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}.ofc-s .lic{width:16px;height:16px}
+.ofl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel2)}.ofl-b{display:flex;gap:4px}.ofl-b i{width:26px;height:18px;border-radius:4px;background:var(--soft)}.ofl-b i.on{background:var(--accent)}.ofl .btn{margin-left:auto;min-height:40px}
+.srv{display:flex;align-items:center;gap:18px}.srv>.dring{flex:none}.srv-b{display:flex;flex-direction:column;gap:10px;min-width:0;font-size:13.5px}.srv-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.srv-r span{position:relative;width:26px;height:44px;border-radius:6px;border:2px dashed var(--line);overflow:hidden}.srv-r span.on{border:2px solid var(--muted);background:var(--soft)}.srv-r i{position:absolute;left:0;right:0;bottom:0;opacity:.85}
+@media (max-width:1100px){.ofg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media (max-width:760px){.modal.pdm{height:88vh}.pd-ks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pd-ks>.pd-k:nth-child(3){grid-column:1/-1}.cfg{grid-template-columns:minmax(0,1fr)}.opt.cfc{gap:8px;padding:12px}.cfc-f{grid-template-columns:repeat(2,minmax(0,1fr))}.ibv{grid-template-columns:44px minmax(0,1fr)}.ibv-r{grid-column:1/-1;justify-content:space-between}.ibv-c{flex-direction:row;gap:6px}.ofg{grid-template-columns:minmax(0,1fr);gap:8px}.ofc{flex-direction:row;align-items:center}.ofa{width:118px;flex:none;align-self:stretch;object-fit:cover}.ofc-t{gap:6px;padding:10px 12px}.ofc-k{flex-flow:row wrap;gap:2px 10px}.pdm .up-tab{font-size:12px}}
+@media (max-width:760px){body.has-mcta .grc{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
 </style>
 
 <header class="top" id="top">
@@ -1481,7 +1500,7 @@ button.vl{cursor:pointer}button.vl:hover{background:var(--panel2)}.vl.me{backgro
 <nav class="bnav" aria-label="Ana bölümler"><div id="bnav" role="tablist"></div></nav>
 <div id="modal"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<div class="mcta" id="mcta" hidden><button class="btn primary" type="button"></button></div>
+<div class="mcta" id="mcta" hidden><button class="btn primary" type="button"></button><button class="btn" type="button" data-m="2" hidden></button></div>
 
 <script>
 /* ============================== DATA ============================== */
@@ -2960,13 +2979,14 @@ const EVENTS=[
       else news((LANG_EN?"The update fixed the problem.":'Güncelleme sorunu çözdü.'),'good');}},
 ];
 const EVD=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
+const EV_HW=new Set(['chip','glut','memdrop','battery','quake','strike','typhoon','tariff','incentive','energy','supdown']);
 function rollEvent(){
   if(G.pending||(G.inbox&&G.inbox.length>=5)||G.day<120||Math.random()>(G.mods&&G.mods.ev||0.42))return;
   const pool=EVENTS.filter(e=>!e.cond||e.cond());
   let t=pool.reduce((a,e)=>a+e.w,0)*Math.random();
   const ev=pool.find(e=>(t-=e.w)<0);if(!ev)return;
   if(ev.choice){triggerChoice(ev.id,ev.make());}
-  else ev.run();
+  else if(EV_HW.has(ev.id))hwNews(()=>ev.run());else ev.run();
 }
 
 
@@ -3281,7 +3301,7 @@ function govMonthly(){
     else if(k==='ban'){const r=pick(['asia','na']);g.ban={r,until:G.day+rint(6,12)*30,node:'14'};g.banLic=null;for(const c of liveComps())c.banOk=Math.random()<0.5;
       news((LANG_EN?`Chip wars: exports of 14nm and more advanced processors to ${REGS[r].n} are banned! You can apply for an export license (Finance → Government & regulation).`:`Çip savaşları: ${REGS[r].n}'ya 14nm ve daha ileri işlemcilerin ihracatı yasaklandı! İhracat lisansı başvurusu yapabilirsin (Finans → Devlet ve regülasyon).`),'bad',true);}
     else{g.regs[k]={until:G.day+dur};if(k==='loc')g.regs.loc.r=pick(['eu','asia','latam']);
-      news((LANG_EN?`New regulation: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`:`Yeni düzenleme: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`),'bad',true);}
+      {const say=()=>news((LANG_EN?`New regulation: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`:`Yeni düzenleme: ${REGL[k].n}. ${typeof REGL[k].d==='function'?REGL[k].d(g.regs.loc.r):REGL[k].d}`),'bad',true);if(k==='tariff')hwNews(say);else say();}}
   }
 }
 function resolveAT(a){
@@ -5480,6 +5500,8 @@ function rivalFair(f,taken){const L=liveComps().map(c=>{const ps=G.products.filt
   if(!won)news((LANG_EN?`${f.n} ${y}: ${L.map(x=>`${x.c.name} (${x.p.name})`).join(" and ")} unveiled new products.`:`${f.n} ${y}: ${L.map(x=>`${x.c.name} (${x.p.name})`).join(' ve ')} yeni ürününü tanıttı.`),'mkt',false);
   return won;}
 /* ============================== ERA EVENTS 2015–2030 ============================== */
+/* yalnızca donanım üreteni ilgilendiren çağ olayları */
+const ERA_HW=new Set(['crypto','g5','chipshort','tariff25','ssbat']);
 const ERA=[
   {id:'brexit',y:2016,m:5,d:24,n:(LANG_EN?"Brexit referendum":'Brexit referandumu'),pre:(LANG_EN?"The UK will vote on EU membership in June; markets are tense.":'Birleşik Krallık haziranda AB üyeliğini oylayacak; piyasalar gergin.'),txt:(LANG_EN?"The UK has voted to leave the EU. The euro fell sharply, and demand in Europe is 4% weaker for 6 months.":'Birleşik Krallık AB\'den ayrılma kararı aldı. Euro sert düştü, Avrupa\'da talep 6 ay boyunca %4 zayıf.'),eff:(LANG_EN?"Euro −10%, European demand −4% for 6 mo":'Euro −%10, Avrupa talebi 6 ay −%4'),k:'bad',
     fx(){if(G.fx)G.fx.d.eu=clamp(G.fx.d.eu*0.9,0.4,1.6);G.era.rm.eu={m:0.96,until:G.day+180};}},
@@ -5525,7 +5547,7 @@ const eraReg=r=>{const E=G&&G.era;if(!E)return 1;const x=E.rm[r];return x&&x.unt
 function eraDaily(){const E=G.era;if(!E||!E.on)return;
   for(const e of ERA){if(E.done[e.id]!=null)continue;const at=eraAt(e);
     if(!E.pre[e.id]&&G.day>=at-45&&G.day<at){E.pre[e.id]=1;news((LANG_EN?`In the news: ${e.pre}`:`Gündem: ${e.pre}`),'',false);}
-    if(G.day>=at){E.done[e.id]=G.day;try{e.fx();}catch(err){}E.txt[e.id]=e.txt;news(`${e.n}: ${e.txt}`,e.k||'',true);tl('era',e.n);}}}
+    if(G.day>=at){E.done[e.id]=G.day;try{e.fx();}catch(err){}E.txt[e.id]=e.txt;{const say=()=>news(`${e.n}: ${e.txt}`,e.k||'',true);if(ERA_HW.has(e.id))hwNews(say);else say();}tl('era',e.n);}}}
 function vEra(){const E=G.era;if(!E)return '';const past=ERA.filter(e=>E.done[e.id]>0),next=ERA.find(e=>E.done[e.id]==null),left=ERA.filter(e=>E.done[e.id]==null).length;
   const rows=past.slice().reverse().map(e=>`<li><span class="small muted num" style="min-width:86px">${fmtDate(E.done[e.id])}</span><span><b>${esc(e.n)}</b> <span class="small muted">· ${esc(e.eff)}</span>${E.txt[e.id]?`<div class="small">${esc(E.txt[e.id])}</div>`:''}</span></li>`).join('');
   const nx=next&&E.on?(eraAt(next)-G.day<=365?`<div class="era-next"><span class="eyebrow">Ufukta · ${MONTHS[next.m]} ${next.y}</span><b>${esc(next.n)}</b><span class="small muted">${E.pre[next.id]?esc(next.pre):(LANG_EN?"Analysts aren't saying much on this yet.":'Analistler bu konuda henüz net konuşmuyor.')}</span></div>`:(LANG_EN?`<div class="small muted">No major developments are known on the calendar for the next 12 months.</div>`:`<div class="small muted">Önümüzdeki 12 ayda takvimde bilinen büyük bir gelişme yok.</div>`)):'';
@@ -6171,12 +6193,19 @@ function cofLater(){if(!G||!G.cofW||UI.quiet||UI.modal||G.pending||G.over)return
   const p=G.products.find(x=>x.owner==='P'&&x.active);if(!p||G.day-(p.launch||0)<10||document.getElementById('lmom')||document.getElementById('mscard'))return;UI.cofC=G.cofW;G.cofW=null;UI.cofSp=G.speed;G.speed=0;openModal('cofpick');}
 /* ============================== MOBILE LAYOUT ============================== */
 const isMob=()=>window.matchMedia&&window.matchMedia('(max-width:700px)').matches;
-function mctaSync(){const bar=document.getElementById('mcta');if(!bar)return;const el=isMob()&&!UI.modal?document.querySelector('#main [data-cta]'):null;
-  if(!el){bar.hidden=true;return;}const r=el.getBoundingClientRect(),vh=window.innerHeight,bn=document.querySelector('.bnav'),bh=bn?bn.offsetHeight:0,on=r.bottom<=vh-bh&&r.top>=(document.getElementById('top')||{offsetHeight:0}).offsetHeight;
-  if(on){bar.hidden=true;return;}const b=bar.firstElementChild;const t=(el.textContent||'').trim();if(b.textContent!==t)b.textContent=t;b.disabled=!!el.disabled;bar.hidden=false;}
+function mctaSync(){mctaDraw();const b=document.getElementById('mcta');document.body.classList.toggle('has-mcta',!!b&&!b.hidden);}
+function mctaDraw(){const bar=document.getElementById('mcta');if(!bar)return;const el=isMob()&&!UI.modal?document.querySelector('#main [data-cta]'):null;
+  if(!el){bar.hidden=true;return;}const vh=window.innerHeight,bn=document.querySelector('.bnav'),bh=bn?bn.offsetHeight:0,th=(document.getElementById('top')||{offsetHeight:0}).offsetHeight,nav=el.closest('.dv-nav');
+  /* sihirbaz: telefonda düğmeler yalnızca bu çubukta; sihirbaz ekrandan çıkınca çubuk da gider */
+  if(nav){const r=(nav.closest('.panel')||nav).getBoundingClientRect();if(r.bottom<th+40||r.top>vh-bh-140||!r.height){bar.hidden=true;return;}}
+  else{const r=el.getBoundingClientRect();if(r.bottom<=vh-bh&&r.top>=th){bar.hidden=true;return;}}
+  const [b,b2]=bar.children,s2=nav&&nav.querySelector('[data-cta2]'),set=(x,e)=>{const t=(e.textContent||'').trim();if(x.textContent!==t)x.textContent=t;x.disabled=!!e.disabled;};
+  set(b,el);b2.hidden=!s2;if(s2)set(b2,s2);bar.hidden=false;}
+/* sihirbaz adımı ya da yeni proje: ilgili bölüm baştan görünsün */
+function dvTop(sel){if(UI.quiet)return;requestAnimationFrame(()=>{const e=document.querySelector('#main '+sel),s=e&&(e.closest('.panel')||e),t=document.getElementById('top');if(!s)return;const y=s.getBoundingClientRect().top+window.scrollY-(t?t.offsetHeight:0)-10;window.scrollTo(0,Math.max(0,y));mctaSync();});}
 window.addEventListener('scroll',()=>{if(G)mctaSync();},{passive:true});
 window.addEventListener('resize',()=>{if(G)mctaSync();});
-document.addEventListener('click',e=>{const b=e.target.closest('#mcta button');if(!b)return;const el=document.querySelector('#main [data-cta]');if(el&&!el.disabled){el.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});el.click();}});
+document.addEventListener('click',e=>{const b=e.target.closest('#mcta button');if(!b)return;const el=document.querySelector(b.dataset.m==='2'?'#main [data-cta2]':'#main [data-cta]');if(el&&!el.disabled){if(!el.closest('.dv-nav'))el.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});el.click();}});
 /* alttan açılan pencere: aşağı kaydırınca kapat */
 const SHEET_CLOSE={feed:()=>closeModal(),inbox:()=>closeModal(),adv:()=>closeModal(),help:()=>closeModal(),cmd:()=>closeModal(),event:()=>{if(G.pending&&G.pending.ib)act('evlater',{});},pitch:()=>pitchQuit()};
 (function(){let y0=null,el=null,dy=0;
@@ -7490,7 +7519,7 @@ function vUpdVis(p,why){const T=LANG_EN,V=upvOf(p),k=V.k,v=p.score/S(p.cat),td=t
 /* Üstte halka göstergeler; altında sekmeler: rakiplerle karşılaştırma (1–10 çizgisinde noktalar), müşteri sesi, özellikler, sürümler.
    Yazılı moddaki bütün bilgiler durur: rakip seçilince o rakibin tam alt puanları yazar. Görsel mod kapalıyken eski pencere kullanılır. */
 const PD_IC={bugs:'M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM4 8l4 2M20 8l-4 2M4 18l4-2M20 18l-4-2M3 13h5M16 13h5',wait:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',price:'M4 12V4h8l8 8-8 8zM8 8h.01',x:'M4 5h16v11H9l-5 4z'};
-function pdvOf(p){if(!UI.pdv||UI.pdv.id!==p.id)UI.pdv={id:p.id,tab:'cmp',rv:null};return UI.pdv;}
+function pdvOf(p){if(!UI.pdv||UI.pdv.id!==p.id)UI.pdv={id:p.id,tab:p.owner==='P'?'sale':'cmp',rv:null};return UI.pdv;}
 function pdTrack(p,a,sub,L,sel){const x=v=>((clamp(v,1,10)-1)/9*100).toFixed(1),f=faOf(p)[a]||0,ss=sel?faSub(sel)[a]:null,d=ss==null?0:sub[a]-ss;
   const say=[`${p.name} ${fx(sub[a],1)}`,...L.map(q=>`${q.name} ${fx(faSub(q)[a],1)}`)].join(', ');
   return `<div class="pd-r"><span class="pd-n">${icP(FA_IC[a])}<b>${esc(faName(p.cat,a))}</b>${pips(f,FA_MAX,'')}</span>
@@ -7507,15 +7536,74 @@ function pdFeat(p){const y=ftYear(),T=LANG_EN,miss=ftEff(p.cat,p.feats).miss,ic=
   return h?`<div class="pd-fg">${h}</div>`:`<div class="small muted">${T?'No features.':'Özellik yok.'}</div>`;}
 function pdVoice(p,C){const T=LANG_EN;if(!C.length)return `<div class="small muted">${T?'No notable complaints; users are largely happy.':'Kayda değer bir şikâyet yok; kullanıcılar büyük ölçüde memnun.'}</div>`;const mx=C[0].w||1;
   return `<div class="pd-cs">${C.slice(0,4).map(x=>`<div class="pd-cx"><span class="pd-ci">${icP(PD_IC[x.k]||PD_IC.x)}</span><div><b>“${esc(x.t)}”</b><span class="pd-cb"><i><u style="width:${Math.round(x.w/mx*100)}%"></u></i><em class="num">${pctN(Math.round(x.w*100))}</em></span><small class="muted">${T?`mostly from ${CMP_SEGN[x.seg]} users`:`çoğu ${CMP_SEGN[x.seg]} kullanıcıdan`} · ${esc(x.fix)}</small></div>${cmpFixBtn(p,x)}</div>`).join('')}</div>${p.cmpT?`<p class="small muted">${T?'Clearly reduce the biggest complaint and users will notice: satisfaction +6, brand +0.5.':'En büyük şikâyeti belirgin biçimde azaltırsan kullanıcılar fark eder: memnuniyet +6, marka +0,5.'}</p>`:''}`;}
+const pdVis=()=>visOn()||prodV()==='shelf';
+/* satış sekmesi: kâr, satış, fiyat, fiyat modeli, bakım, reklam ve satıştan çekme */
+const PD_SI={ad:'M4 10v4h3l7 4V6l-7 4zM17.500 9a4 4 0 0 1 0 6',wi:'M4 19l5-6 4 3 7-9M15 7h5v5',out:'M14 4h5v16h-5M4 12h10M10 8l4 4-4 4',box:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9'};
+function pdSale(p,V){const T=LANG_EN,hw=isHW(p),on=p.active,uc=hw?(p.fg>1?p.fgv/p.fg:estUC(p.cat,p.spec,p.plan.site)):p.unitCost,sales=hw?p.sr:p.units,mp=deskProdMp(p),mo=T?'/mo':'/ay',cpu=hw&&p.spec.cpu?prod(p.spec.cpu):null,ad=p.camp>G.day,free=p.cat==='app'&&pmOf(p)!=='paid';
+  const chips=[sbOf(p)?`<span class="chip st-mute">${esc(sbOf(p).n)}</span>`:'',cpu?`<span class="chip st-mute">${esc(cpu.name)}</span>`:'',hw&&p.cat==='cpu'?`<span class="chip st-mute">${p.spec.node}nm · ${p.spec.cores} ${T?'cores':'çekirdek'} · ${fx(p.spec.clk,1)} GHz</span>`:'',!p.spec&&HW.includes(p.cat)?`<span class="chip st-mute">${T?'acquired':'devralındı'}</span>`:'',p.priceLock>G.day?`<span class="chip st-bad">${T?'no price hikes until':'zam yasağı:'} ${fmtDate(p.priceLock)}</span>`:'',p.waitLaunch?`<span class="chip st-warn">${T?'Launch':'Lansman'} ${fmtDate(p.waitLaunch.day)} (${LTIER[p.waitLaunch.t].n.toLocaleLowerCase(LOC)})</span>`:'',!on&&!p.waitLaunch?`<span class="chip st-mute">${T?'Off market':'Piyasada değil'}</span>`:''].join('');
+  const k=(n,v,c='',x='')=>`<div class="pd-k"><small>${n}</small><b class="num ${c}">${v}</b>${x}</div>`;
+  const kp=on||hw?`<div class="pd-ks">${on?k(T?'Monthly profit':'Aylık kâr',money(mp),mp<0?'neg':'pos')+k((T?'Sales':'Satış')+` · <i>${CATS[p.cat].unit}${mo}</i>`,num(sales),'',`<span class="pd-sp">${spark(p.h,110,26,'var(--cc)')}</span>`):''}${hw?k(T?'Inventory':'Stok',num(p.fg),'',p.lost>50?`<small class="neg">−${num(p.lost)}${mo} ${T?'lost':'kaçan'}</small>`:''):''}</div>`:'';
+  /* fiyatın ne kadarı maliyet, ne kadarı kazanç */
+  const cost=p.cat==='app'||p.cat==='os'?null:uc,r=cost!=null&&p.price>0?Math.min(1,cost/p.price):null;
+  const price=on||p.waitLaunch?free?'':`<div class="pd-pr"><label><small>${T?'Price':'Fiyat'}</small><span>$<input type="number" inputmode="decimal" aria-label="${T?'Price':'Fiyat'}" min="0" step="${SUBP(p.cat)?'0.5':'5'}" value="${p.price}" data-price="${p.id}"></span></label>${r==null?'':`<div class="pd-pc"><span class="pd-pb"><i style="width:${(r*100).toFixed(1)}%"></i></span><span><small><u></u>${T?'unit cost':'birim maliyet'} <b class="num">${money(cost)}</b></small><small class="${p.price<cost?'neg':'pos'}">${T?'left to you':'sana kalan'} <b class="num">${money(p.price-cost)}</b></small></span></div>`}</div>`:'';
+  const team=G.emps.filter(e=>e.proj==='m'+p.id),fix=team.reduce((a,e)=>a+e.skill*effMult(e)*0.12,0),bg=Math.round(p.bugs||0),td=Math.round(tdOf(p)),pr=on&&pmKind(p)?vPricing(p.id):'';
+  const care=on?`<div class="pd-bx"><div class="row between"><b>${T?'Maintenance':'Bakım'}</b><span class="fcs">${team.slice(0,6).map(e=>empAvatar(e,30)).join('')}</span></div>
+      <div class="pd-mt"><span>${T?'Open bugs':'Açık hata'}</span><div class="bar"><i style="width:${Math.min(100,bg*2.5)}%;background:${bg>20?'var(--bad)':bg>8?'var(--warn)':'var(--ok)'}"></i></div><b class="num">${bg}${fix?` <small class="pos">−${fx(fix,1)}/${T?'day':'gün'}</small>`:''}</b>
+        <span title="${esc(tdLbl(tdOf(p))[0])}">${T?'Tech debt':'Teknik borç'}</span><div class="bar"><i style="width:${Math.min(100,td)}%;background:${td>=70?'var(--bad)':td>=45?'var(--warn)':'var(--ok)'}"></i></div><b class="num">${td}</b></div>
+      <div class="row between"><span class="small muted">${num(p.tin||0)} ${T?'tickets/day':'talep/gün'} · ${fx(p.wait||0,1)} ${T?'day wait':'gün bekleme'}</span><button class="btn sm" data-act="maint" data-id="${p.id}">${maintRole(p)==='soft'?(T?'Assign developer':'Yazılımcı ata'):(T?'Assign engineer':'Donanımcı ata')}</button></div></div>`:'';
+  const tl=(a,ic,n,s,x='',c='')=>`<button class="pd-a ${c}" data-act="${a}" data-id="${p.id}" ${x}>${icP(ic)}<b>${n}</b><small>${s}</small></button>`;
+  const acts=on?`<div class="pd-as">${ad?`<div class="pd-a on">${icP(PD_SI.ad)}<b>${T?'Ad running':'Reklam yayında'}</b><small>${p.camp-G.day} ${T?'days left':'gün kaldı'}</small></div>`:tl('camp',PD_SI.ad,T?'Advertise':'Reklam ver',`${money(CATS[p.cat].camp*infl())} · ${T?'30 days':'30 gün'}`,`title="${T?'+60% appeal for 30 days':'30 gün boyunca çekicilik +%60'}"`)}${tl('wiopen',PD_SI.wi,T?'What if?':'Ne olur?',free?(T?'try an ad, 60 days':'reklamı 60 gün dene'):T?'try prices, 60 days':'fiyatı 60 gün dene',`data-k="px" ${wiPriceVs(p).length<2?'disabled':''}`)}${tl('pdret',PD_SI.out,T?'Withdraw':'Piyasadan çek',T?'ends sales':'satış biter',`aria-expanded="${!!V.ret}"`,'dn')}</div>${V.ret?`<div class="pd-cf"><span>${T?`Withdraw ${esc(p.name)} for good? You lose ${money(Math.max(0,mp))} profit a month.`:`${esc(p.name)} tamamen satıştan çekilsin mi? Ayda ${money(Math.max(0,mp))} kârdan vazgeçersin.`}</span><span class="row" style="gap:8px"><button class="btn sm danger" data-act="retire" data-id="${p.id}">${T?'Withdraw':'Piyasadan çek'}</button><button class="btn sm ghost" data-act="pdret">${T?'Cancel':'Vazgeç'}</button></span></div>`:''}`
+    :hw&&p.fg>1?`<div class="pd-as">${tl('clear',PD_SI.box,T?'Liquidate stock':'Stoğu tasfiye et',`${num(p.fg)} · +${money(p.fg*p.price*0.35)}`)}</div>`:'';
+  return `<div class="pd-c">${chips?`<div class="row" style="gap:6px;flex-wrap:wrap">${chips}</div>`:''}${kp}${price}${pr?`<div class="pd-bx pm"><b>${T?'Pricing model':'Fiyat modeli'}</b>${pr}</div>`:''}${acts}${care}</div>`;}
 function vPdetVis(p){const T=LANG_EN,mine=p.owner==='P',V=pdvOf(p),v=p.score/S(p.cat),rv=rvOf(p),tn=(x,a,b)=>x>=a?'var(--ok)':x>=b?'var(--warn)':'var(--bad)';
   const dial=(r,c,l,n,ttl)=>`<div class="pd-d" title="${esc(ttl||n)}">${deskRing(r,c,66,l)}<span>${n}</span></div>`,C=mine&&p.active?cmpList(p):[];
   const dials=`<div class="pd-ds">${dial(v,tn(v,1,0.8),pct(v,0),T?'Freshness':'Güncellik')}${dial(rv/10,tn(rv,7,5),fx(rv,1),(T?'Press':'Basın')+(p.review==null?`<small class="muted">${T?'estimated':'tahmini'}</small>`:''),T?'Press score out of 10':'10 üzerinden basın puanı')}${p.sat!=null&&mine?dial(p.sat/100,tn(p.sat,70,50),Math.round(p.sat),T?'Satisfaction':'Memnuniyet'):''}${dial(p.share||0,'var(--ch1)',pct(p.share||0,(p.share||0)<0.1?1:0),T?'Market share':'Pazar payı')}</div>`;
-  const tabs=[['cmp',T?'Rivals':'Rakipler'],...(mine&&p.active?[['voice',T?'Customers':'Müşteriler',C.length||'']]:[]),...(Array.isArray(p.feats)?[['feat',T?'Features':'Özellikler',ftEff(p.cat,p.feats).miss.length?'!':'']]:[]),...(mine?[['log',T?'Versions':'Sürümler']]:[])],tab=tabs.some(x=>x[0]===V.tab)?V.tab:'cmp';
+  const tabs=[...(mine?[['sale',T?'Sales':'Satış']]:[]),['cmp',T?'Rivals':'Rakipler'],...(mine&&p.active?[['voice',T?'Customers':'Müşteriler',C.length||'']]:[]),...(Array.isArray(p.feats)?[['feat',T?'Features':'Özellikler',ftEff(p.cat,p.feats).miss.length?'!':'']]:[]),...(mine?[['log',T?'Versions':'Sürümler']]:[])],tab=tabs.some(x=>x[0]===V.tab)?V.tab:tabs[0][0],upR=mine&&G.projects.find(x=>x.upd&&x.upd.pid===p.id);
   const log=()=>(p.vlog||[]).length?`<ol class="pd-vl">${p.vlog.map(x=>`<li><b class="num">${esc(x.v)}</b><span class="small muted">${fmtDate(x.d)}</span><div class="pd-nt">${x.n.map(n=>`<span>${esc(n)}</span>`).join('')}</div></li>`).join('')}</ol>`:`<div class="small muted">${T?'No release notes recorded for this product.':'Bu ürün için kayıtlı sürüm notu yok.'}</div>`;
-  const pane=tab==='cmp'?pdCmp(p,V):tab==='voice'?pdVoice(p,C):tab==='feat'?pdFeat(p):log();
+  const pane=tab==='sale'?pdSale(p,V):tab==='cmp'?pdCmp(p,V):tab==='voice'?pdVoice(p,C):tab==='feat'?pdFeat(p):log();
   return `<div class="up-h" style="--cc:${deskCC(p.cat)}"><span class="up-i">${CAT_ICON[p.cat]||''}</span><div><div class="eyebrow">${CATS[p.cat].n} · ${mine?(T?'your product':'senin ürünün'):esc(ownerName(p.owner))}</div><h2>${esc(p.name)}</h2></div><span class="up-ver num"><b title="${T?'Price':'Fiyat'}">${money(p.price)}</b><small title="${T?'Version · on the market since':'Sürüm · piyasaya çıkış'}"><span>${verStr(p)}</span><i> · </i><span>${fmtDate(Math.max(0,p.launch||0))}</span></small></span></div>
     ${dials}${tabs.length<2?'':`<div class="up-tabs" role="tablist">${tabs.map(([i,n,c])=>`<button role="tab" class="up-tab${i===tab?' on':''}" aria-selected="${i===tab}" data-act="pdtab" data-k="${i}">${n}${c?` <span class="pd-b${c==='!'?' al':''}">${c}</span>`:''}</button>`).join('')}</div>`}<div class="pd-p" style="--cc:${deskCC(p.cat)}">${pane}</div>
-    <div class="up-go">${mine&&p.active?`<button class="btn primary" data-act="updopen" data-id="${p.id}">${T?'Update':'Güncelle'}</button>`:''}${mine&&aiOn()&&p.review!=null?`<button class="btn" data-act="press" data-id="${p.id}">${T?'Press review':'Basın yazısı'}</button>`:''}<button class="btn" data-act="close">${T?'Close':'Kapat'}</button></div>`;}
+    <div class="up-go">${mine&&p.active?`<button class="btn primary" data-act="updopen" data-id="${p.id}" ${upR?'disabled':''}>${upR?`${T?'Updating':'Güncelleniyor'} · ${pct(projFrac(upR),0)}`:T?'Update':'Güncelle'}</button>`:''}${mine&&aiOn()&&p.review!=null?`<button class="btn" data-act="press" data-id="${p.id}">${T?'Press review':'Basın yazısı'}</button>`:''}<button class="btn" data-act="close">${T?'Close':'Kapat'}</button></div>`;}
+/* ============================== GÖRSEL KARARLAR (v195) ============================== */
+/* Kurucu ortak seçimi, karar kutusu ve karar penceresi: yüz, simge ve kısa etiket. Yazılı modda eski pencereler aynen durur. */
+const EV_IC={money:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M14.5 9c-1-1.5-5-1.500-5 .8 0 2.400 5 1.500 5 4 0 2.200-4 2.200-5 .7M12 6v12',law:'M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v4M12 15.500h.01',board:'M4 20V9l8-5 8 5v11M9 20v-6h6v6',rival:'M5 4l14 14M19 4L5 18M4 15l4 4M20 15l-4 4',q:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 16.500h.01',heart:'M12 20C5 15 3 11 4.500 7.500 6 4.500 10 5 12 8c2-3 6-3.500 7.500-.5C21 11 19 15 12 20z',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M6 6l12 12',me:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20c0-4 3-6 7-6s7 2 7 6',clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'};
+const EV_K={money:['offer','buyout','settle','bargain','mrgev','cofeq'],law:['patent','suitIn','antitrust','unionDrive'],shield:['leak','breach','ransom','crit','recall'],board:['board','coup','activist','htoatk','annrep'],rival:['pricewar','raid','rvcopy','rvcrisis','nemev','ceofeud','ceopart','poach','clash']};
+const evIcon=id=>EV_IC[Object.keys(EV_K).find(k=>EV_K[k].includes(id))||'q'];
+/* kararda adı geçen çalışan varsa yüzü, yoksa konunun simgesi */
+function evFace(id,v,d=48){const s=(v.t||'')+' '+(v.b||''),e=G.emps.find(e=>s.includes(e.name));return e?empAvatar(e,d):`<span class="ev-i">${icP(evIcon(id))}</span>`;}
+/* sayılar kalın; ayrı cümleler ayrı etiket */
+const evNum=s=>String(s||'').split(/([+−-]?%?\$?\d[\d.,]*(?:\s?[KMB]\b|%)?)/).map((x,i)=>i%2?`<b class="num">${esc(x)}</b>`:esc(x)).join('');
+const evBits=s=>String(s||'').split(/;\s+|\.\s+/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean).map(x=>`<i>${evNum(x)}</i>`).join('');
+function vEventVis(){const T=LANG_EN,P=G.pending,v=EVD[P.id].view(P.d),df=P.ib?evDefI(P.id,P.d,v.o.length):-1;
+  return `<div class="ev-h">${evFace(P.id,v,56)}<div><div class="eyebrow">${T?'Decision needed':'Karar gerekiyor'} · ${fmtDate(G.day)}</div><h2>${esc(v.t)}</h2></div></div><p class="ev-b">${evNum(v.b)}</p>
+    <div class="col">${v.o.map((o,i)=>`<button class="opt ev-o" data-act="evpick" data-i="${i}"><b>${esc(o.t)}</b><span class="ev-c">${evBits(o.d)}${i===df?`<i class="df">${icP(EV_IC.clock)}${T?'applies if time runs out':'süre dolarsa bu olur'}</i>`:''}</span></button>`).join('')}</div>${wiEvBlock()}
+    ${P.ib?`<div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small muted">${T?'The game is paused until you decide.':'Oyun sen karar verene kadar duraklatıldı.'}</span><button class="btn sm ghost" data-act="evlater">${T?'Save for later':'Sonraya bırak'}</button></div>`:`<p class="small muted">${T?'Urgent decision: the game is paused until you decide.':'Acil karar: oyun sen karar verene kadar duraklatıldı.'}</p>`}`;}
+/* ---------- karar kutusu ---------- */
+function vInboxVis(){const T=LANG_EN,L=(G.inbox||[]).slice().sort((a,b)=>a.until-b.until),bm=ibBm()?G.bm.cur:null,n=L.length+(bm?1:0),cards=[];
+  const card=(face,t,body,left,tot,df,btn,urg)=>`<div class="ibv${urg?' urgent':''}">${face}<div class="ibv-t"><b>${esc(t)}</b>${body?`<span class="small muted ibv-b" title="${esc(body)}">${evNum(body)}</span>`:''}${df?`<span class="ibv-d" title="${T?'Applied if time runs out':'Süre dolarsa uygulanır'}">${icP(EV_IC.clock)}${esc(df)}</span>`:''}</div>
+    <div class="ibv-r">${left==null?'':`<span class="ibv-c">${deskRing(left/tot,urg?'var(--bad)':left/tot<0.5?'var(--warn)':'var(--ok)',46,left+'')}<small>${T?'days':'gün'}</small></span>`}${btn}</div></div>`;
+  const go=(a,k,t)=>`<button class="btn sm primary" data-act="${a}"${k!=null?` data-k="${k}"`:''}>${t}</button>`;
+  if(G.pending&&!G.pending.ib){let v={t:T?'A decision':'Bir karar',b:''};try{v=EVD[G.pending.id].view(G.pending.d);}catch(e){}cards.push(card(evFace(G.pending.id,v),v.t,T?'Urgent · the game is waiting on this decision':'Acil · oyun bu kararı bekliyor',null,1,'',go('evopen',null,T?'Decide':'Karar ver'),true));}
+  if(bm){const left=Math.max(0,bm.d+14-G.day);cards.push(card(`<span class="ev-i">${icP(EV_IC.board)}</span>`,T?'Board meeting':'Yönetim kurulu toplantısı',T?`${bm.items.length} agenda items`:`${bm.items.length} gündem maddesi`,left,14,T?"you're marked absent, board confidence −6":'katılmamış sayılırsın, kurul güveni −6',go('bmopen',null,T?'Join meeting':'Toplantıya katıl'),left<=3));}
+  for(const it of L){const v=ibView(it);if(!v)continue;const left=Math.max(0,it.until-G.day),i=ibDefI(it);cards.push(card(evFace(it.id,v),v.t,v.b,left,Math.max(1,it.until-it.at),v.o[i]?v.o[i].t:(T?'default':'varsayılan'),go('ibopen',it.key,T?'Decide':'Karar ver'),left<=2));}
+  return `<div class="eyebrow">${T?'Decision inbox':'Karar kutusu'}</div><h2>${n?(T?`${n} decisions pending`:`${n} karar bekliyor`):(T?'No pending decisions':'Bekleyen karar yok')}</h2>
+    <div class="col" style="gap:10px">${cards.join('')||`<div class="small muted">${T?'Nothing needs your decision right now.':'Şu an senden karar bekleyen bir şey yok.'}</div>`}</div>
+    <details class="dmore"><summary>${T?'How does the inbox work?':'Karar kutusu nasıl çalışır?'}</summary><p class="small muted">${ibOn()?(T?'The game keeps running. Only urgent events (ransomware, takeovers, board coups) pause it. When a decision expires, the option next to the clock applies.':'Oyun akmaya devam ediyor. Yalnızca acil olaylar (fidye, devralma, kurul darbesi) oyunu durdurur. Süresi dolan kararda saatin yanında yazan seçenek uygulanır.'):(T?'"Pause on every decision" is on in settings: decisions open as soon as they arrive.':'Ayarlarda "her kararda dur" seçili: kararlar geldiği anda açılır.')}</p></details>
+    <div class="row between" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="decide">${ibOn()?(T?'Pause on every decision':'Her kararda durmak istiyorum'):(T?'Pause only on urgent decisions':'Yalnızca acil kararlarda dur')}</button><button class="btn primary" data-act="close">${T?'Close':'Kapat'}</button></div>`;}
+/* ---------- kurucu ortak ---------- */
+const COF_FX={tech:[[LANG_EN?'+5%':'+%5',LANG_EN?'project score':'proje puanı'],[LANG_EN?'+10%':'+%10',LANG_EN?'research':'araştırma']],biz:[[LANG_EN?'+10%':'+%10',LANG_EN?'funding rounds':'yatırım turu'],[LANG_EN?'+brand':'+marka',LANG_EN?'every month':'her ay']],design:[[LANG_EN?'+3%':'+%3',LANG_EN?'project score':'proje puanı'],[LANG_EN?'+0.4':'+0,4',LANG_EN?'press score':'basın puanı']]};
+/* [sevdikleri],[sevmedikleri] */
+const COF_LK=LANG_EN?{perf:[[],['Overtime','Low press scores']],hust:[['Fast growth','Funding rounds'],['Stagnation']],caut:[[],['Debt','Losses','Shrinking cash']],vis:[['Research','New markets'],['Stalled research']]}:{perf:[[],['Fazla mesai','Düşük basın puanı']],hust:[['Hızlı büyüme','Yatırım turu'],['Durgunluk']],caut:[[],['Borç','Zarar','Azalan nakit']],vis:[['Araştırma','Yeni pazarlar'],['Duran araştırma']]};
+const cofFace=c=>[...c.name].reduce((a,x)=>(a*31+x.charCodeAt(0))%99991,7);
+function vCofVis(){const T=LANG_EN,L=UI.cofC||[];
+  return `<div class="eyebrow">${T?'New company':'Yeni şirket'}</div><h2>${T?'Choose a co-founder':'Kurucu ortak seç'}</h2>
+    <div class="cfg">${L.map((c,i)=>{const role=COF_T[c.t].role,[up,dn]=COF_LK[c.tr];return `<button class="opt cfc" style="--cc:${roleCC(role)}" data-act="cofpick" data-i="${i}" title="${esc(COF_T[c.t].fx+'. '+COF_TR[c.tr].d)}">
+      <span class="cfc-h">${empAvatar({id:cofFace(c),role},64)}<span class="cfc-n"><b>${esc(c.name)}</b><small>${icP(ROLE_ICP[role])}${COF_T[c.t].n}</small></span><span class="cfc-e">${deskRing(c.eq,'var(--warn)',54,pctN(Math.round(c.eq*100)))}<small>${T?'equity':'hisse'}</small></span></span>
+      <span class="cfc-s"><small>${T?'Skill':'Yetenek'}</small><span class="bar"><i style="width:${c.skill*10}%"></i></span><b class="num">${fx(c.skill,1)}</b></span>
+      <span class="cfc-f">${COF_FX[c.t].map(([a,b])=>`<i><b class="num">${a}</b> ${b}</i>`).join('')}</span>
+      <span class="cfc-l"><em>${COF_TR[c.tr].n}</em>${up.map(x=>`<i class="up">${icP(EV_IC.heart)}${x}</i>`).join('')}${dn.map(x=>`<i class="dn">${icP(EV_IC.no)}${x}</i>`).join('')}</span></button>`;}).join('')}</div>
+    <button class="opt cfs" data-act="cofsolo"><span class="ev-i">${icP(EV_IC.me)}</span><span><b>${T?'Go solo':'Tek başına devam et'}</b><small>${T?'You keep all the equity; every decision is yours.':'Hissenin tamamı sende kalır; bütün kararlar senin.'}</small></span></button>
+    <details class="dmore"><summary>${T?'What does a co-founder do?':'Kurucu ortak ne yapar?'}</summary><p class="small muted">${T?'A co-founder brings skills and connections to your company, but takes part of your equity, has their own priorities and may clash with you over time. Their shares vest over 4 years.':'Bir kurucu ortak şirketine yetenek ve bağlantı getirir ama hissenin bir kısmını alır, kendi öncelikleri olur ve zamanla seninle ters düşebilir. Hisseleri 4 yılda hak edilir.'}</p></details>`;}
 /* ============================== OFFICE LIFE: ITEM REQUESTS ============================== */
 /* Çalışanlar kişiliklerine göre kendi katlarına somut bir eşya ister. Eşya o kata konunca istek karşılanır (moral artar);
    süre dolarsa bir süre moral cezası kalır. "Satın al ve yerleştir" eşyayı çalışanın yakınındaki boş bir yere koyar. */
@@ -7776,7 +7864,7 @@ const mineCost=()=>MINE.cost*infl();
 function rawMonthly(){const R=rawOf();
   for(const m of RAW_K){const sh=R.sh[m],tgt=sh&&sh.until>G.day?sh.x:1;let p=R.p[m]*Math.exp(RAW[m].vol*rawN())+(tgt-R.p[m])*0.18;R.p[m]=clamp(p,0.4,3);
     R.h[m].push(R.p[m]);if(R.h[m].length>36)R.h[m].shift();if(sh&&sh.until<=G.day)delete R.sh[m];}
-  if(rawR()<0.05){const s=RAW_SHOCK[Math.floor(rawR()*RAW_SHOCK.length)];if(!R.sh[s.m]){R.sh[s.m]={x:s.x,until:G.day+30*(4+Math.floor(rawR()*6))};news((LANG_EN?`Raw materials market: ${s.t}. ${RAW[s.m].n} prices ${s.x>1?"are rising":"are falling"}.`:`Ham madde piyasası: ${s.t}. ${RAW[s.m].n} fiyatları ${s.x>1?'yükseliyor':'düşüyor'}.`),s.x>1?'bad':'good',true);}}
+  if(rawR()<0.05){const s=RAW_SHOCK[Math.floor(rawR()*RAW_SHOCK.length)];if(!R.sh[s.m]){R.sh[s.m]={x:s.x,until:G.day+30*(4+Math.floor(rawR()*6))};hwNews(()=>news((LANG_EN?`Raw materials market: ${s.t}. ${RAW[s.m].n} prices ${s.x>1?"are rising":"are falling"}.`:`Ham madde piyasası: ${s.t}. ${RAW[s.m].n} fiyatları ${s.x>1?'yükseliyor':'düşüyor'}.`),s.x>1?'bad':'good',true));}}
   // madenler: üretim piyasa fiyatından satılır, gider sabit
   let rev=0,cost=0;for(const m in R.mine){const L=mineLvl(m),x=R.mine[m];cost+=MINE.upk*x.lvl*infl()*(x.ready>G.day?0.3:1);if(L>0){const own=x.route==='own'?Math.min(MINE.capV*L,rawUse(m)):0;x.used=own;const sur=MINE.capV*L-own,take=b2bRawTake(m,sur);rev+=(sur-take)*R.p[m]*infl();}}
   if(cost)spend(cost,'other');if(rev){G.cash+=rev;G.month.rev+=rev;}R.rev=rev-cost;
@@ -8847,7 +8935,10 @@ function apPause(why,go){if(apSkip())return;if(!G.speed&&!UI.apRun)return;
 /* haberler: kötü/iyi önemli haber kuralı; "olaya kadar" modunda her önemli haber durdurur */
 /* aynı türden haber (kategori + renk) için 30 gün bekleme: örneğin art arda gelen transfer teklifleri oyunu her seferinde durdurmasın */
 const AP_CD=30;
-function apNews(n){if(apSkip()||!n||!n.imp)return;const run=!!UI.apRun;
+/* yalnızca parça, fabrika ve ham maddeyi etkileyen haber: donanım işi olmayan şirkette oyunu durdurmaz (haber yine akışa düşer) */
+let AP_HW=0;const hwNews=f=>{AP_HW=1;try{return f();}finally{AP_HW=0;}};
+const hwBiz=()=>G.products.some(p=>p.owner==='P'&&HW.includes(p.cat)&&(p.active||p.waitLaunch||p.fg>1))||G.projects.some(p=>HW.includes(p.cat))||G.factories.length>0||Object.keys(G.plants||{}).length>0||!!(G.raw&&(Object.keys(G.raw.mine||{}).length||Object.keys(G.raw.fut||{}).length));
+function apNews(n){if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
   if(!((n.k==='bad'&&apOn('bad'))||(n.k==='good'&&apOn('good'))||run))return;
   const key=(n.c||newsCat(n))+'|'+n.k,cd=AP.cd||(AP.cd={});if(!run&&cd[key]!=null&&G.day-cd[key]<AP_CD&&AP.g===G)return;
   if(!G.speed&&!UI.apRun)return;cd[key]=G.day;apPause(n.t,n.go||navFind(n.t));}
@@ -12361,7 +12452,7 @@ const CLASH={id:'clash',w:2,choice:true,
   view:d=>{const a=G.emps.find(x=>x.id===d.a),b=G.emps.find(x=>x.id===d.b);
     return {t:(LANG_EN?"Team tension":'Ekipte gerginlik'),b:(LANG_EN?`The argument between ${a?a.name:"An employee"} and ${b?b.name:"a teammate"} is starting to affect the whole ${a?ROLES[a.role].n.toLocaleLowerCase(LOC):''} team.`:`${a?a.name:'Bir çalışan'} ile ${b?b.name:'ekip arkadaşı'} arasındaki tartışma bütün ${a?ROLES[a.role].n.toLocaleLowerCase(LOC):''} ekibini etkilemeye başladı.`),
       o:[{t:(LANG_EN?`Bring in a mediator (${money(15000)})`:`Arabulucu getir (${money(15000)})`),d:(LANG_EN?"Both get a morale boost; the troublemaker calms down for 4 months.":'İkisinin de morali yükselir; kavgacı çalışan 4 ay boyunca sakinleşir.')},
-        {t:`${a?a.name:(LANG_EN?"the troublemaker":'Kavgacı çalışanı')} uyar`,d:(LANG_EN?"Morale drops by 10; 50% chance they stay calm for 3 months.":'Morali 10 düşer; %50 ihtimalle 3 ay sakin kalır.')},
+        {t:LANG_EN?`Warn ${a?a.name:'the troublemaker'}`:`${a?a.name:'Kavgacı çalışanı'} uyar`,d:(LANG_EN?"Morale drops by 10; 50% chance they stay calm for 3 months.":'Morali 10 düşer; %50 ihtimalle 3 ay sakin kalır.')},
         {t:(LANG_EN?"Ignore it":'Görmezden gel'),d:(LANG_EN?"Everyone on the team loses 4 morale.":'Ekipteki herkesin morali 4 düşer.')}]};},
   pick(d,i){const a=G.emps.find(x=>x.id===d.a),b=G.emps.find(x=>x.id===d.b);if(!a)return;
     if(i===0){spend(15000,'other');a.calmed=G.day+120;a.morale=Math.min(100,a.morale+6);if(b)b.morale=Math.min(100,b.morale+6);news((LANG_EN?`${a.name} and ${b?b.name:"a teammate"} settled things with the mediator.`:`${a.name} ve ${b?b.name:'ekip arkadaşı'} arabulucuyla anlaştı.`),'good');}
@@ -13167,14 +13258,14 @@ function act0(a,ds){
       spend(cost,'other');G.teamEventAt=G.day;G.teamEventUntil=G.day+30;for(const e of G.emps){e.morale=Math.min(100,e.morale+10);e.energy=Math.min(100,e.energy+10);}news((LANG_EN?"Team event held. Great vibe at the office.":'Takım etkinliği düzenlendi. Ofiste hava çok iyi.'),'good',true);break;}
     case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
-    case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);break;}
+    case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);dvTop('.dv-steps');break;}
     case 'upsel':upvPick(ds.k);return;
     case 'uptab':{if(UI.upv){UI.upv.tab=ds.k;renderModal();}return;}
     case 'upinfo':{if(UI.upv)UI.upv.info=!UI.upv.info;return;}
     case 'updtip':return updTipGo(ds.k);
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
-    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
+    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'startproj':{
       const d=UI.draft;const r=spec(d,teamAvg(REQ_ROLES[d.cat])||3);
       if(r.err){showToast(r.err,'bad');break;}
@@ -13183,7 +13274,7 @@ function act0(a,ds){
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));
       const pr={id:nid(),cat:d.cat,name:(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
       G.projects.push(pr);if(d.assign)assignIdle(pr);
-      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;break;}
+      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
     case 'ossopen':{const r=RESD[ds.rid];if(!r||!ossOk(r))break;G.dev.oss.push({rid:r.id,since:G.day,stars:0});
       const lost=G.pats.filter(p=>p.src===r.id||p.n===r.n);G.pats=G.pats.filter(p=>!lost.includes(p));G.patPend=G.patPend.filter(p=>p.src!==r.id);G.patFiled[r.id]=true;
       for(const c of liveComps())if((PAT_CAT[r.id]||[]).some(k=>c.focus.includes(k)))c.tech=Math.min(1.45,c.tech+0.01);
@@ -13242,7 +13333,8 @@ function act0(a,ds){
     case 'dfeat':{const d=UI.draft;if(!d)return;d.feats=ftToggle(d.feats||[],ds.k,d.cat);UI.force=true;render();return;}
     case 'ufeat':{if(!UI.uft)return;const p=prod(UI.uft.pid);if(!p)return;const cur=UI.uft.add;if(!(p.feats||[]).includes(ds.k)&&(cur.includes(ds.k)||cur.length<updLim()))UI.uft.add=ftToggle(cur,ds.k,p.cat);renderModal();return;}
     case 'pdet':{const p=prod(id);UI.pdv=null;if(p)openModal('pdet',p.id);return;}
-    case 'pdtab':{if(UI.pdv){UI.pdv.tab=ds.k;renderModal();}return;}
+    case 'pdtab':{if(UI.pdv){UI.pdv.tab=ds.k;UI.pdv.ret=false;{const M=$('#modal .modal'),pn=M&&M.querySelector('.pd-p');if(pn)M.scrollTop=Math.min(M.scrollTop,Math.max(0,pn.offsetTop-M.querySelector('.up-tabs').offsetHeight-30));}renderModal();}return;}
+    case 'pdret':{if(UI.pdv){UI.pdv.ret=!UI.pdv.ret;renderModal();const c=$('#modal .pd-cf');if(c)c.scrollIntoView({block:'nearest'});}return;}
     case 'pdriv':{if(UI.pdv){UI.pdv.rv=id;renderModal();}return;}
     case 'storystart':{storyStart();closeModal();save();UI.tab='dash';break;}
     case 'simplepick':{UI.simplePick=UI.simplePick===false;renderModal();return;}
@@ -13376,8 +13468,8 @@ function act0(a,ds){
     case 'teamview':PREF.teamView=['table','cards','wall'].includes(ds.v)?ds.v:'wall';prefSave();break;
     case 'tmsel':case 'tmfilt':case 'mksel':case 'rvsel':case 'mlall':tmAct(a,ds);break;
     case 'prodview':PREF.prodView=['table','cards','shelf'].includes(ds.v)?ds.v:'shelf';prefSave();break;
-    case 'deskprod':case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':case 'nwk':case 'nwall':case 'tlk':case 'tlall':case 'acsel':opAct(a,ds);break;
-    case 'pssel':case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
+    case 'nmd':case 'mfsel':case 'fcsel':case 'facnew':case 'fdset':case 'prsel':case 'prfilt':case 'pxsel':case 'chsel':case 'sgsel':case 'sgd':case 'scsel':case 'socp':case 'cssel':case 'xsel':case 'xlf':case 'nwk':case 'nwall':case 'tlk':case 'tlall':case 'acsel':opAct(a,ds);break;
+    case 'psfilt':case 'ecosel':case 'pjsel':psAct(a,ds);break;
     case 'suego':{const su=UI.sue,c=su&&comp(su.cid);if(!c||!su.cat||myPat(su.cat)<=0||crossWith(c.id)||G.cases.some(k=>k.cid===c.id))break;
       openCase(c.id,su.cat,'pl',su.firm);news((LANG_EN?`You filed a ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent lawsuit against ${c.name} (${LAW[su.firm].n}).`:`${c.name} aleyhine ${CATS[su.cat].n.toLocaleLowerCase(LOC)} patent davası açtın (${LAW[su.firm].n}).`),'mkt',true);UI.sue=null;break;}
     case 'casedrop':{const k=G.cases.find(x=>x.id===id);if(!k)break;G.cases=G.cases.filter(x=>x!==k);const c=comp(k.cid);if(c)c.rel=clamp(relOf(c)+5,-100,100);news((LANG_EN?"Patent lawsuit withdrawn.":'Patent davası geri çekildi.'));break;}
@@ -13646,7 +13738,7 @@ function act0(a,ds){
     case 'meet':startMeeting(ds.mt,ds.id===''||ds.id==null?null:+ds.id);break;
     case 'meetstop':if(G.meeting){news((LANG_EN?`${MEET[G.meeting.t].n} canceled.`:`${MEET[G.meeting.t].n} iptal edildi.`));G.meeting=null;}break;
   }
-  UI.force=true;if(!UI.quiet)render();
+  UI.force=true;if(!UI.quiet){render();/* ürün penceresindeki işlemler yerinde görünür */if(UI.modal&&UI.modal.kind==='pdet')renderModal();}
 }
 function assignIdle(pr){
   let n=0;for(const e of G.emps)if(idle(e)&&pr.req[e.role]&&pr.prog[e.role]<pr.req[e.role]){e.proj=pr.id;n++;}
@@ -13924,7 +14016,7 @@ function vDash(){
   const al=alerts();
   return (LANG_EN?`${vScnPanel()}<section class="panel"><div class="hero"><div><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${G.bi&&G.bi.lg?biSVG(G.bi.lg,G.name,56,false,G.name+" logo"):''}<div><h1>${esc(G.name)}</h1>${G.bi&&G.bi.slo?`<div class="small muted">“${esc(G.bi.slo)}”</div>`:''}</div></div>
     <p>Grow from a garage into a tech giant making apps, web services, operating systems, processors, phones, and computers. Source parts, build factories, manage crises. Rivals grow, merge, and go under.</p></div>
-    <div class="row">${!G.speed&&!G.over&&!G.pending?"<button class=\"btn primary\" data-act=\"start\">Start game</button>":''}<label class="f" for="coname">Company name<input type="text" id="coname" data-bind="name" value="${esc(G.name)}" maxlength="28"></label></div></div>
+    <div class="row">${!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">${startLbl()}</button>`:''}<label class="f" for="coname">Company name<input type="text" id="coname" data-bind="name" value="${esc(G.name)}" maxlength="28"></label></div></div>
     <div class="kpis">
       <div class="kpi"><span>Monthly revenue</span><b class="pos">${money(m.rev)}</b></div>
       <div class="kpi"><span>Monthly expenses</span><b>${money(m.rev-m.profit)}</b></div>
@@ -13946,7 +14038,7 @@ function vDash(){
     ${vNews()}
   </div>`:`${vScnPanel()}<section class="panel"><div class="hero"><div><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${G.bi&&G.bi.lg?biSVG(G.bi.lg,G.name,56,false,G.name+' logosu'):''}<div><h1>${esc(G.name)}</h1>${G.bi&&G.bi.slo?`<div class="small muted">“${esc(G.bi.slo)}”</div>`:''}</div></div>
     <p>Garajdan başlayıp uygulama, web servisi, işletim sistemi, işlemci, telefon ve bilgisayar yapan bir teknoloji devine dönüş. Parçaları tedarik et, fabrikalar kur, krizleri yönet. Rakipler büyüyor, birleşiyor ve batıyor.</p></div>
-    <div class="row">${!G.speed&&!G.over&&!G.pending?'<button class="btn primary" data-act="start">Oyunu başlat</button>':''}<label class="f" for="coname">Şirket adı<input type="text" id="coname" data-bind="name" value="${esc(G.name)}" maxlength="28"></label></div></div>
+    <div class="row">${!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">${startLbl()}</button>`:''}<label class="f" for="coname">Şirket adı<input type="text" id="coname" data-bind="name" value="${esc(G.name)}" maxlength="28"></label></div></div>
     <div class="kpis">
       <div class="kpi"><span>Aylık gelir</span><b class="pos">${money(m.rev)}</b></div>
       <div class="kpi"><span>Aylık gider</span><b>${money(m.rev-m.profit)}</b></div>
@@ -14232,9 +14324,9 @@ function vDev(){
     fields+=(LANG_EN?`<label class="f" for="d-ap">Development approach<select id="d-ap" data-bind="draft.ap">${Object.entries(TD_AP).map(([k,a])=>`<option value="${k}" ${(d.ap||'bal')===k?'selected':''}>${a.n} · ${a.d}</option>`).join('')}</select></label>`:`<label class="f" for="d-ap">Geliştirme yaklaşımı<select id="d-ap" data-bind="draft.ap">${Object.entries(TD_AP).map(([k,a])=>`<option value="${k}" ${(d.ap||'bal')===k?'selected':''}>${a.n} · ${a.d}</option>`).join('')}</select></label>`);
     const ST=[['1',(LANG_EN?"What you're making":'Ne yapıyorsun')],['2',(LANG_EN?"How":'Nasıl')],['3',(LANG_EN?"Price and team":'Kaça ve kimle')]];
     const steps=(LANG_EN?`<div class="dv-steps" role="tablist" aria-label="Development steps">${ST.map(([n,t])=>`<button class="dv-step${step==n?' on':''}${step>n?' done':''}" role="tab" aria-selected="${step==n}" data-act="devstep" data-k="${n}"><b>${step>n?'✓':n}</b> ${t}</button>`).join('')}</div>`:`<div class="dv-steps" role="tablist" aria-label="Geliştirme adımları">${ST.map(([n,t])=>`<button class="dv-step${step==n?' on':''}${step>n?' done':''}" role="tab" aria-selected="${step==n}" data-act="devstep" data-k="${n}"><b>${step>n?'✓':n}</b> ${t}</button>`).join('')}</div>`);
-    const nav=(LANG_EN?`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Back</button>`:''}${step<3?`<button class="btn primary" data-act="devstep" data-k="${step+1}" data-cta="1">Next ›</button>`:`<button class="btn primary" data-act="startproj" data-cta="1">Start development</button>`}</span>
-      <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?"<button class=\"btn ghost sm\" data-act=\"startproj\" title=\"Start now with recommended settings\">Quick start</button>":''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Assign suitable idle staff</label></span></div>`:`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Geri</button>`:''}${step<3?`<button class="btn primary" data-act="devstep" data-k="${step+1}" data-cta="1">İleri ›</button>`:`<button class="btn primary" data-act="startproj" data-cta="1">Geliştirmeye başla</button>`}</span>
-      <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?'<button class="btn ghost sm" data-act="startproj" title="Önerilen ayarlarla hemen başlat">Hemen başlat</button>':''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Boştaki uygun çalışanları ata</label></span></div>`);
+    const nav=(LANG_EN?`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Back</button>`:''}${step<3?`<button class="btn primary dv-p" data-act="devstep" data-k="${step+1}" data-cta="1">Next ›</button>`:`<button class="btn primary dv-p" data-act="startproj" data-cta="1">Start development</button>`}</span>
+      <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?"<button class=\"btn ghost sm dv-p\" data-cta2=\"1\" data-act=\"startproj\" title=\"Start now with recommended settings\">Quick start</button>":''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Assign suitable idle staff</label></span></div>`:`<div class="row between dv-nav" style="gap:8px;flex-wrap:wrap"><span class="row" style="gap:6px">${step>1?`<button class="btn" data-act="devstep" data-k="${step-1}">‹ Geri</button>`:''}${step<3?`<button class="btn primary dv-p" data-act="devstep" data-k="${step+1}" data-cta="1">İleri ›</button>`:`<button class="btn primary dv-p" data-act="startproj" data-cta="1">Geliştirmeye başla</button>`}</span>
+      <span class="row" style="gap:10px;flex-wrap:wrap">${step<3?'<button class="btn ghost sm dv-p" data-cta2="1" data-act="startproj" title="Önerilen ayarlarla hemen başlat">Hemen başlat</button>':''}<label class="row small" for="d-assign"><input type="checkbox" id="d-assign" data-bind="draft.assign" ${d.assign?'checked':''}> Boştaki uygun çalışanları ata</label></span></div>`);
     const body=step===1?`<div class="cats">${tiles}</div>${locked}`:step===2?`${faEditor(d.cat,d.focus||faDef(d.cat),'d')}${ftPicker(d.cat,d.feats||[],'d')}${visOn()?'':compPreview(d)}<div class="form">${fields||(LANG_EN?"<div class=\"small muted\">No parts to choose in this category; just set the development approach.</div>":'<div class="small muted">Bu kategoride seçilecek parça yok; yalnızca geliştirme yaklaşımını belirle.</div>')}</div>`:`<div class="form">${nameF}${devPrice(d)}</div>`;
     form=`<div class="pb col" style="gap:14px">${steps}
       <div class="row between" style="gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${step===1?(LANG_EN?"What will you build?":'Hangi ürünü yapacaksın?'):step===2?(LANG_EN?`New ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: how will you build it?`:`Yeni ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: nasıl yapılacak?`):(LANG_EN?`${esc(d.name)}: price and team`:`${esc(d.name)}: fiyat ve ekip`)}</h3><span class="small muted">${HW.includes(d.cat)?(LANG_EN?"Parts are pre-ordered automatically when the project reaches 70%":'Proje %70\'e gelince parçalar otomatik ön siparişe girer'):(LANG_EN?"Quality depends on your team's skill":'Kalite ekibin yeteneğine göre belirlenir')}</span></div>
@@ -14242,9 +14334,10 @@ function vDev(){
       ${step>1?(LANG_EN?`<details class="tip"><summary><span class="tip-s">All estimates</span> <b class="tip-m">Show</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`:`<details class="tip"><summary><span class="tip-s">Tüm tahminler</span> <b class="tip-m">Aç</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`):''}
       ${nav}</div>`;
   }
-  return (LANG_EN?`<section class="panel"><div class="ph"><h2>New product</h2><span class="sub">${d?`step ${step}/3 · ${CATS[d.cat].n}`:"pick a category"}</span></div>${d?'':`<div class="pb"><div class="cats">${tiles}</div>${locked}</div>`}${form}</section>
-  <section class="panel"><div class="ph"><h2>Ongoing projects</h2></div><div class="pb">${G.projects.length?visOn()?visProjects():`<div class="grid">${G.projects.map(p=>projCard(p)).join('')}</div>`:"<div class=\"muted\">No projects yet.</div>"}</div></section>${vProdBoard()}${vFreelance()}${vDepot()}`:`<section class="panel"><div class="ph"><h2>Yeni ürün</h2><span class="sub">${d?`adım ${step}/3 · ${CATS[d.cat].n}`:'bir kategori seç'}</span></div>${d?'':`<div class="pb"><div class="cats">${tiles}</div>${locked}</div>`}${form}</section>
-  <section class="panel"><div class="ph"><h2>Devam eden projeler</h2></div><div class="pb">${G.projects.length?visOn()?visProjects():`<div class="grid">${G.projects.map(p=>projCard(p)).join('')}</div>`:'<div class="muted">Henüz proje yok.</div>'}</div></section>${vProdBoard()}${vFreelance()}${vDepot()}`);
+  const T=LANG_EN,wiz=`<section class="panel"><div class="ph"><h2>${T?'New product':'Yeni ürün'}</h2><span class="sub">${d?(T?`step ${step}/3 · ${CATS[d.cat].n}`:`adım ${step}/3 · ${CATS[d.cat].n}`):(T?'pick a category':'bir kategori seç')}</span></div>${d?'':`<div class="pb"><div class="cats">${tiles}</div>${locked}</div>`}${form}</section>`,
+    pjs=`<section class="panel pj-now"><div class="ph"><h2>${T?'Ongoing projects':'Devam eden projeler'}</h2></div><div class="pb">${G.projects.length?visOn()?visProjects():`<div class="grid">${G.projects.map(p=>projCard(p)).join('')}</div>`:`<div class="muted">${T?'No projects yet.':'Henüz proje yok.'}</div>`}</div></section>`;
+  /* süren proje varken önce o görünür */
+  return (G.projects.length?pjs+wiz:wiz+pjs)+vProdBoard()+vFreelance()+vDepot();
 }
 function vPricing(only){
   const ps=myActive().filter(p=>pmKind(p)&&(!only||p.id===only));if(!ps.length)return '';
@@ -14276,7 +14369,7 @@ function vPricing(only){
 function vProd(){
   const mine=G.products.filter(p=>p.owner==='P').sort((a,b)=>(b.active-a.active)||b.launch-a.launch);
   if(!mine.length)return (LANG_EN?`<section class="panel"><div class="ph"><h2>Products</h2></div><div class="empty">You have no products on the market yet. Start a project in Product → Development.</div></section>${vEco()}`:`<section class="panel"><div class="ph"><h2>Ürünler</h2></div><div class="empty">Henüz piyasada ürünün yok. Ürün → Geliştirme bölümünden bir proje başlat.</div></section>${vEco()}`);
-  const shelf=prodV()==='shelf',rows=(shelf?mine.filter(p=>p.id===UI.psSel):mine).map(p=>{
+  const shelf=prodV()==='shelf',rows=(shelf?[]:mine).map(p=>{
     const v=p.score/S(p.cat),hw=isHW(p);
     const uc=hw?(p.fg>1?p.fgv/p.fg:estUC(p.cat,p.spec,p.plan.site)):p.unitCost;
     const sales=hw?p.sr:p.units,mp=sales*((hw?p.price:revPerUser(p))-uc);
@@ -14298,8 +14391,8 @@ function vProd(){
     <td class="r num ${mp>=0?'pos':'neg'} pc-profit" data-l="Aylık kâr">${p.active?money(mp):'—'}</td>
     <td class="r pc-acts">${p.active?`<span class="acts">${aiOn()&&p.review!=null?`<button class="btn sm ghost" data-act="press" data-id="${p.id}" title="Kurgusal dergi incelemesi (Claude)">Basın</button>`:''}${p.camp>G.day?`<span class="chip st-ok">Reklam ${p.camp-G.day}g</span>`:`<button class="btn sm" data-act="camp" data-id="${p.id}" title="30 gün boyunca çekicilik +%60">Reklam ${money(CATS[p.cat].camp*infl())}</button>`}<button class="btn sm ghost" data-act="wiopen" data-k="px" data-id="${p.id}" title="Fiyat ve reklam seçeneklerini 60 gün önizle">Ne olur?</button><button class="btn sm" data-act="updopen" data-id="${p.id}" ${G.projects.some(x=>x.upd&&x.upd.pid===p.id)?'disabled title="Güncelleme sürüyor"':''}>Güncelle</button><button class="btn sm ghost" data-act="retire" data-id="${p.id}" title="Ürünü piyasadan çek">Piyasadan çek</button></span>`:hw&&p.fg>1?`<button class="btn sm" data-act="clear" data-id="${p.id}">Stoğu tasfiye et</button>`:'<span class="small muted">Piyasada değil</span>'}</td></tr>`);}).join('');
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Products</h2><span class="seg pview" role="group" aria-label="View">${[['shelf','Shelf'],['cards','Cards'],['table','Table']].map(([k,n])=>`<button class="btn sm ${prodV()===k?'primary':'ghost'}" data-act="prodview" data-v="${k}" aria-pressed="${prodV()===k}">${n}</button>`).join('')}</span><span class="sub" title="Freshness is the score relative to today's market standard. Products age as technology advances.">freshness = score vs. today's standard</span></div>
-  ${shelf?vShelf(mine,`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Product</th><th>Freshness</th><th class="r">Price</th><th class="r">Sales</th><th>Quality</th><th class="r">Inventory</th><th class="r">Monthly profit</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`):`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Product</th><th>Freshness</th><th class="r">Price</th><th class="r">Sales</th><th>Quality</th><th class="r">Inventory</th><th class="r">Monthly profit</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}</section>${shelf?visProdRest():vVoice()+vDebt()+vPricing()+vSupportPanel()+vEco()}`:`<section class="panel"><div class="ph"><h2>Ürünler</h2><span class="seg pview" role="group" aria-label="Görünüm">${[['shelf','Raf'],['cards','Kart'],['table','Tablo']].map(([k,n])=>`<button class="btn sm ${prodV()===k?'primary':'ghost'}" data-act="prodview" data-v="${k}" aria-pressed="${prodV()===k}">${n}</button>`).join('')}</span><span class="sub" title="Güncellik, puanın bugünkü pazar standardına oranı. Teknoloji ilerledikçe ürünler eskir.">güncellik = bugünkü standarda oran</span></div>
-  ${shelf?vShelf(mine,`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Ürün</th><th>Güncellik</th><th class="r">Fiyat</th><th class="r">Satış</th><th>Kalite</th><th class="r">Stok</th><th class="r">Aylık kâr</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`):`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Ürün</th><th>Güncellik</th><th class="r">Fiyat</th><th class="r">Satış</th><th>Kalite</th><th class="r">Stok</th><th class="r">Aylık kâr</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}</section>${shelf?visProdRest():vVoice()+vDebt()+vPricing()+vSupportPanel()+vEco()}`);
+  ${shelf?vShelf(mine):`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Product</th><th>Freshness</th><th class="r">Price</th><th class="r">Sales</th><th>Quality</th><th class="r">Inventory</th><th class="r">Monthly profit</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}</section>${shelf?visProdRest():vVoice()+vDebt()+vPricing()+vSupportPanel()+vEco()}`:`<section class="panel"><div class="ph"><h2>Ürünler</h2><span class="seg pview" role="group" aria-label="Görünüm">${[['shelf','Raf'],['cards','Kart'],['table','Tablo']].map(([k,n])=>`<button class="btn sm ${prodV()===k?'primary':'ghost'}" data-act="prodview" data-v="${k}" aria-pressed="${prodV()===k}">${n}</button>`).join('')}</span><span class="sub" title="Güncellik, puanın bugünkü pazar standardına oranı. Teknoloji ilerledikçe ürünler eskir.">güncellik = bugünkü standarda oran</span></div>
+  ${shelf?vShelf(mine):`<div class="tw"><table class="ptab${PREF.prodView==='table'?'':' pcards'}"><thead><tr><th>Ürün</th><th>Güncellik</th><th class="r">Fiyat</th><th class="r">Satış</th><th>Kalite</th><th class="r">Stok</th><th class="r">Aylık kâr</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}</section>${shelf?visProdRest():vVoice()+vDebt()+vPricing()+vSupportPanel()+vEco()}`);
 }
 
 /* ---------- supply chain diagram ---------- */
@@ -14613,6 +14706,7 @@ function vInfra(){
   const off=OFFICES[G.office],cap=capacity(),load=G.capLoad||0;
   if(curSub('infra')==='guvenlik')return subBar('infra')+vCyber();
   if(curSub('infra')==='veri')return subBar('infra')+vDC();
+  if(visOn())return subBar('infra')+visInfra();
   return subBar('infra')+(LANG_EN?`<div class="grid"><section class="panel"><div class="ph"><h2>Office</h2><span class="sub">${off.n} · ${officeCap()} people · rent ${money(officeRent())}/mo</span></div>
     <div class="pb col">
     ${OFFICES.map((o,i)=>`<div class="row between" style="${i>G.office+1?'opacity:.5':''}"><span>${i<=G.office?'<b>':''}${o.n}${i<=G.office?'</b>':''} <span class="small muted">· ${o.cap} people/floor · ${money(o.rent)}/mo/floor${o.maxF>1?` · up to ${o.maxF}×`:''}</span></span>${i===G.office?"<span class=\"chip st-ok\">You are here</span>":i===G.office+1?`<button class="btn sm primary" data-act="office">Move ${money(o.cost*infl())}</button>`:''}</div>`).join('')}
@@ -14807,7 +14901,7 @@ function deskGoals(){const sc=G.scn;if(!sc||!sc.end)return '';const S0=SCN[sc.id
   return `<div class="dh-goal"><div class="row between"><b>${LANG_EN?'Goal':'Hedef'} · ${esc(S0.n)}</b><span class="small">${scnStatus()}</span></div><div class="dgoals">${gl}</div>${sc.won==null&&sc.fail==null?deskStarTrack():''}</div>`;}
 function deskHero(kp,intro){const st=deskStage(),es=G.emps;
   const logo=G.bi&&G.bi.lg?biSVG(G.bi.lg,G.name,48,false,G.name+(LANG_EN?' logo':' logosu')):'';
-  const start=!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">▶ ${LANG_EN?'Start game':'Oyunu başlat'}</button>`:'';
+  const start=!G.speed&&!G.over&&!G.pending?`<button class="btn primary" data-act="start">▶ ${startLbl()}</button>`:'';
   const pips=Array.from({length:st.max},(_,k)=>`<i class="${k<=st.i?'on':''}"></i>`).join('');
   return `<section class="panel dhero">
     <div class="dh-scene">
@@ -14830,7 +14924,8 @@ function deskProdCards(mine){if(!mine.length)return '';
    saç biçimi ve gözlük kimlikten, ağız moralden (mutlu / normal / mutsuz), yorgunken göz kapakları düşük. ---- */
 const ROLE_CV={soft:'--pt-soft',design:'--pt-design',hw:'--pt-hw',res:'--pt-res',mkt:'--pt-mkt',ops:'--pt-ops',sup:'--pt-sup',sec:'--pt-sec'};
 const roleCC=r=>`var(${ROLE_CV[r]||'--ch1'})`;
-function empAvatar(e,d=44){const id=Math.abs(+e.id||0),skin=SKINS[id%SKINS.length],hair=HAIRS[(id*7)%HAIRS.length],st=id%4,gl=id%5===2,cc=roleCC(e.role);
+const startLbl=()=>G.day>0?(LANG_EN?'Resume':'Devam et'):(LANG_EN?'Start game':'Oyunu başlat');
+function empAvatar(e,d=44){const id=Math.abs(+(e.cof?cofFace(e):e.id)||0),skin=SKINS[id%SKINS.length],hair=HAIRS[(id*7)%HAIRS.length],st=id%4,gl=id%5===2,cc=roleCC(e.role);
   const mo=e.morale==null?70:e.morale,tired=(e.energy==null?80:e.energy)<35;
   const mouth=mo>=65?'M19 31q5 4 10 0':mo>=40?'M19.5 31.5h9':'M19 33q5-4 10 0';
   const hairP=st===0?'M14 21c0-7 4-11 10-11s10 4 10 11c-2-3-5-5-10-5s-8 2-10 5z':st===1?'M13 23c0-9 5-13 11-13s11 4 11 13v8c-1-3-1-6-2-9-3 0-8-2-10-5-2 3-5 5-8 5-1 3-1 6-2 9z':st===2?'M14 21c0-7 4-11 10-11s10 4 10 11c-2-3-5-5-10-5s-8 2-10 5zM20 9a4 4 0 1 1 8 0 4 4 0 1 1-8 0z':'M15 19c1-5 4-8 9-8s8 3 9 8c-3-2-6-2-9-2s-6 0-9 2z';
@@ -14938,7 +15033,7 @@ function tmAct(a,ds){if(a==='tmsel'){const id=ds.id==null?null:+ds.id;UI.tmSel=U
   else if(a==='rvsel')UI.rvSel=UI.rvSel===ds.id?null:ds.id;
   else if(a==='mlall')UI.mlAll=!UI.mlAll;}
 /* ============================== GÖRSEL ÜRÜNLER VE GELİŞTİRME (v182) ==============================
-   Ürünler: raf görünümü. Ürüne dokununca ona ait her şey (kart, şikâyetler, bakım, fiyat modeli) tek yerde açılır; eskiden aynı ürün
+   Ürünler: raf görünümü. Ürüne dokununca ona ait her şey (satış, müşteriler, bakım, fiyat modeli) ürün penceresinde açılır; eskiden aynı ürün
    dört ayrı listede tekrarlanıyordu. Kart ve Tablo görünümlerinde eski sayfa aynen durur. */
 const prodV=()=>PREF.prodView||(visOn()?'shelf':'cards');
 const PS_IC={old:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',stock:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',bug:'M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM8 11H4M8 15H4M16 11h4M16 15h4M9 6L7 3M15 6l2-3',sad:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 16c2-2.5 5-2.5 7 0M9 9.5h.01M15 9.5h.01',loss:'M3 7l6 6 4-4 8 8M21 12v5h-5'};
@@ -14946,27 +15041,17 @@ const psFresh=p=>p.score/S(p.cat);
 const PS_F={old:p=>psFresh(p)<0.8,stock:p=>isHW(p)&&p.lost>50,bug:p=>(p.bugs||0)>8,sad:p=>p.sat!=null&&p.sat<50,loss:p=>deskProdMp(p)<0};
 const psN=()=>LANG_EN?{old:'Aging',stock:'Out of stock',bug:'Buggy',sad:'Unhappy users',loss:'Losing money'}:{old:'Eskiyor',stock:'Stok yetmiyor',bug:'Hatalı',sad:'Müşteri mutsuz',loss:'Zarar ediyor'};
 const psOk=(k,p)=>{try{return PS_F[k](p);}catch(e){return false;}};
-function psTile(p,f){const v=psFresh(p),mp=p.active?deskProdMp(p):0,on=UI.psSel===p.id,fc=v>=1?'var(--ok)':v>=0.8?'var(--warn)':'var(--bad)',C=2*Math.PI*44,N=psN(),iss=p.active?Object.keys(PS_F).filter(k=>k!=='loss'&&psOk(k,p)):[];
+function psTile(p,f){const v=psFresh(p),mp=p.active?deskProdMp(p):0,fc=v>=1?'var(--ok)':v>=0.8?'var(--warn)':'var(--bad)',C=2*Math.PI*44,N=psN(),iss=p.active?Object.keys(PS_F).filter(k=>k!=='loss'&&psOk(k,p)):[];
   const upd=G.projects.some(x=>x.upd&&x.upd.pid===p.id);
-  return `<button class="pst${on?' on':''}${p.active?'':' off'}${f&&!psOk(f,p)?' dim':''}" style="--cc:${deskCC(p.cat)}" data-act="pssel" data-id="${p.id}" aria-pressed="${on}" title="${esc(p.name)} · ${CATS[p.cat].n}">
+  return `<button class="pst${p.active?'':' off'}${f&&!psOk(f,p)?' dim':''}" style="--cc:${deskCC(p.cat)}" data-act="pdet" data-id="${p.id}" title="${esc(p.name)} · ${CATS[p.cat].n}">
     <span class="pst-a"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="${fc}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,v)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><i>${CAT_ICON[p.cat]||''}</i>${p.review!=null?`<em class="${p.review>=7?'hi':p.review<5?'lo':''}" title="${LANG_EN?'Press score':'Basın puanı'}">${fx(p.review,1)}</em>`:''}${upd?`<u title="${LANG_EN?'Update in progress':'Güncelleniyor'}">${icP(LEAF_IC.refurb)}</u>`:p.camp>G.day?`<u class="ad" title="${LANG_EN?'Ad campaign running':'Reklamda'}">${icP(ROLE_ICP.mkt)}</u>`:''}</span>
     <b class="pst-n">${esc(p.name)}</b>${p.active?`<span class="num pst-m ${mp<0?'neg':'pos'}">${mp<0?'':'+'}${money(mp)}</span><span class="pst-s">${spark(p.h,90,20,'var(--cc)')}</span>`:`<span class="small muted">${LANG_EN?'Off market':'Piyasada değil'}</span>`}
     <span class="pst-w">${iss.map(k=>`<i class="k-${k}" title="${N[k]}">${icP(PS_IC[k])}</i>`).join('')}</span></button>`;}
-/* seçili ürünün şikâyetleri, bakımı ve fiyat modeli */
-function psExtra(p){if(!p.active)return '';const T=LANG_EN,C=p.sat!=null?cmpList(p).slice(0,3):[],team=G.emps.filter(e=>e.proj==='m'+p.id),fix=team.reduce((a,e)=>a+e.skill*effMult(e)*0.12,0),ss=satState(p.sat??75);
-  const pr=pmKind(p)?vPricing(p.id):'';
-  return `<div class="psx"><div class="row between"><b>${T?'Customers':'Müşteriler'}</b><span class="chip ${ss[1]}">${ss[0]} · ${Math.round(p.sat??75)}</span></div>
-      ${C.length?C.map(x=>`<div class="psc"><span class="num">${pctN(Math.round(x.w*100))}</span><div class="bar"><i style="width:${Math.round(x.w*100)}%"></i></div><span>${esc(x.t)}</span></div>`).join('')+`<div>${cmpFixBtn(p,C[0])}</div>`:`<span class="small pos">${T?'No complaints':'Şikâyet yok'}</span>`}</div>
-    <div class="psx"><div class="row between"><b>${T?'Maintenance':'Bakım'}</b><span class="small num ${(p.bugs||0)>20?'neg':(p.bugs||0)>8?'warn':''}">${Math.round(p.bugs||0)} ${T?'bugs':'hata'}${fix?` · −${fx(fix,1)}/${T?'day':'gün'}`:''}</span></div>
-      <div class="row between"><span class="fcs">${team.length?team.slice(0,6).map(e=>empAvatar(e,30)).join(''):`<span class="small muted">${T?'Nobody assigned':'Kimse yok'}</span>`}</span><button class="btn sm" data-act="maint" data-id="${p.id}">${maintRole(p)==='soft'?(T?'Assign developer':'Yazılımcı ata'):(T?'Assign engineer':'Donanımcı ata')}</button></div>
-      <span class="small muted">${num(p.tin||0)} ${T?'tickets/day':'talep/gün'} · ${fx(p.wait||0,1)} ${T?'day wait':'gün bekleme'}</span></div>
-    ${pr?`<div class="psx pm"><b>${T?'Pricing model':'Fiyat modeli'}</b>${pr}</div>`:''}`;}
-function vShelf(mine,detail){const act=mine.filter(p=>p.active||p.waitLaunch).sort((a,b)=>deskProdMp(b)-deskProdMp(a)),off=mine.filter(p=>!act.includes(p)),f=PS_F[UI.psF]?UI.psF:null,N=psN(),sel=mine.find(p=>p.id===UI.psSel);
+function vShelf(mine){const act=mine.filter(p=>p.active||p.waitLaunch).sort((a,b)=>deskProdMp(b)-deskProdMp(a)),off=mine.filter(p=>!act.includes(p)),f=PS_F[UI.psF]?UI.psF:null,N=psN();
   const chips=Object.keys(PS_F).map(k=>{const n=act.filter(p=>p.active&&psOk(k,p)).length;return `<button class="tmf k-${k}${f===k?' on':''}${n?'':' z'}" data-act="psfilt" data-k="${k}" aria-pressed="${f===k}" ${n?'':'disabled'}>${icP(PS_IC[k])}<b class="num">${n}</b><span>${N[k]}</span></button>`;}).join('');
-  return `<div class="tmw psw${sel?' has':''}"><div class="tmw-m"><div class="tmf-r">${chips}</div><div class="pst-g">${act.map(p=>psTile(p,f)).join('')}</div>
-    ${off.length?`<details class="dmore" ${sel&&off.includes(sel)?'open':''}><summary>${LANG_EN?`${off.length} retired products`:`Piyasadan çekilen ${off.length} ürün`}</summary><div class="pst-g">${off.map(p=>psTile(p,f)).join('')}</div></details>`:''}
-    <div class="tmw-l small muted"><span><i class="lg-r"></i>${LANG_EN?'ring: freshness':'halka: güncellik'}</span><span>${LANG_EN?'green number: monthly profit':'alttaki tutar: aylık kâr'}</span></div></div>
-    ${sel?`<aside class="tmw-d"><button class="btn sm ghost tmw-x" data-act="pssel" aria-label="${LANG_EN?'Close':'Kapat'}">✕</button>${detail}${psExtra(sel)}</aside>`:''}</div>`;}
+  return `<div class="tmw psw"><div class="tmw-m"><div class="tmf-r">${chips}</div><div class="pst-g">${act.map(p=>psTile(p,f)).join('')}</div>
+    ${off.length?`<details class="dmore"><summary>${LANG_EN?`${off.length} retired products`:`Piyasadan çekilen ${off.length} ürün`}</summary><div class="pst-g">${off.map(p=>psTile(p,f)).join('')}</div></details>`:''}
+    <div class="tmw-l small muted"><span><i class="lg-r"></i>${LANG_EN?'ring: freshness':'halka: güncellik'}</span><span>${LANG_EN?'green number: monthly profit':'alttaki tutar: aylık kâr'}</span></div></div></div>`;}
 /* raf görünümünde sayfanın geri kalanı: destek, teknik borç, ekosistem */
 function visProdRest(){const T=LANG_EN,mine=myActive();if(!mine.length)return visEco();const st=G.supStat||{in:0,cap:0,res:0,back:0},sups=G.emps.filter(e=>e.role==='sup'),avg=mine.reduce((a,p)=>a+(p.sat??75),0)/mine.length,ss=satState(avg),mx=Math.max(1,st.in,st.cap),
     d=mine.reduce((a,p)=>a+tdOf(p),0)/mine.length,[dl,dc]=tdLbl(d),crit=mine.filter(p=>tdOf(p)>=70).length;
@@ -14994,7 +15079,7 @@ function visFl(o,live,full){const T=LANG_EN,F=flTot(o),left=live?o.due-G.day:o.d
     <div class="row" style="gap:6px">${live?`<button class="btn sm primary" data-act="handson" data-id="${o.id}" ${why?'disabled':''} title="${esc(why||'')}">${T?'Do it yourself':'Kendin çalış'}${why?` · ${esc(why)}`:''}</button><button class="btn sm ghost" data-act="flquit" data-id="${o.id}">${T?'Back out':'Vazgeç'}</button>`:`<button class="btn sm primary" data-act="flacc" data-id="${o.id}" ${full?'disabled':''}>${T?'Accept':'Kabul et'}</button><button class="btn sm ghost" data-act="flrej" data-id="${o.id}">${T?'Decline':'Reddet'}</button><span class="small muted" style="margin-left:auto">${esc(o.cl)} · ${Math.max(0,o.exp-G.day)}${T?'d':'g'}</span>`}</div></div>`;}
 /* görsel modda başta kapalı duran ileri düzey paneller */
 const VIS_COL=['Üretim panosu','Production board','Bileşen deposu','Component depot','Tedarik zinciri','Supply chain'];
-function psAct(a,ds){const t=k=>v=>UI[k]=UI[k]===v?null:v;if(a==='pssel')t('psSel')(ds.id==null?null:+ds.id);else if(a==='psfilt')t('psF')(ds.k);else if(a==='ecosel')t('ecoSel')(+ds.k);else if(a==='pjsel')t('pjSel')(+ds.id);}
+function psAct(a,ds){const t=k=>v=>UI[k]=UI[k]===v?null:v;if(a==='psfilt')t('psF')(ds.k);else if(a==='ecosel')t('ecoSel')(+ds.k);else if(a==='pjsel')t('pjSel')(+ds.id);}
 /* ============================== GÖRSEL CEO MASASI, ÜRETİM VE SATIN ALMA (v183) ==============================
    Aynı ilke: önce resim, ayrıntı dokununca. Hiçbir eylem ya da bilgi silinmedi; tam metin görünümünde eski sayfalar aynen durur. */
 const PRT_IC={screen:'M6 3h12v18H6zM9 6h6v9H9zM11 18h2',camera:'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7',battery:'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2',wbat:'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2',ram:'M3 8h18v8H3zM7 8v4M11 8v4M15 8v4M6 16v2M10 16v2M14 16v2M18 16v2',memory:'M3 8h18v8H3zM7 8v4M11 8v4M15 8v4M6 16v2M10 16v2M14 16v2M18 16v2',storage:'M5 3h14v18H5zM12 6a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9M12 10.500h.01M8 18h3',
@@ -15017,7 +15102,7 @@ function visDesk(D){const T=LANG_EN,{kp,intro,mine,revBy,revT,nw}=D,Q=G.quest,R=
   const news=n=>{const g=n.go||navFind(n.t),in_=`<i class="nwr-i ${n.k||''}">${leafIc(opLeaf(nwLeaf(n,g)))}</i><span class="nwr-t${n.imp?' imp':''}">${esc(n.t)}</span><time>${opAgo(n.d)}</time>`;return g?`<button class="nwr" data-act="tab" data-tab="${g}">${in_}</button>`:`<div class="nwr">${in_}</div>`;};
   return `${deskHero(kp,intro)}${vNextMove()}${quests}
     <section class="panel"><div class="ph"><h2>${T?'In progress':'Devam eden işler'}</h2><button class="btn sm" data-act="tab" data-tab="dev">${T?'New product':'Yeni ürün'}</button></div><div class="pb">${work?`<div class="pjg">${work}</div>`:`<div class="opz">${icP(TM_IC.idle)}<b>${T?"Your team is idle":'Ekibin boşta'}</b><button class="btn primary" data-act="tab" data-tab="dev">${T?'Start a product':'Ürüne başla'}</button></div>`}</div></section>
-    ${mine.length?`<section class="panel"><div class="ph"><h2>${T?'Your products':'Ürünlerin'}</h2><button class="btn sm ghost" data-act="tab" data-tab="prod">${T?'All':'Tümü'} (${mine.length})</button></div><div class="pb"><div class="pst-g dsk">${top.map(p=>psTile(p,null).replace('data-act="pssel"','data-act="deskprod"').replace(/ aria-pressed="\w+"/,'').replace('class="pst on"','class="pst"')).join('')}</div></div></section>`:''}
+    ${mine.length?`<section class="panel"><div class="ph"><h2>${T?'Your products':'Ürünlerin'}</h2><button class="btn sm ghost" data-act="tab" data-tab="prod">${T?'All':'Tümü'} (${mine.length})</button></div><div class="pb"><div class="pst-g dsk">${top.map(p=>psTile(p,null)).join('')}</div></div></section>`:''}
     <div class="grid">${revT>0?`<section class="panel"><div class="ph"><h2>${T?'Revenue sources':'Gelir kaynakları'}</h2><span class="sub num">${money(revT)}${T?'/mo':'/ay'}</span></div><div class="pb rvb">${rv.map(([c,r])=>`<div style="--cc:${deskCC(c)}"><i>${CAT_ICON[c]||''}</i><span>${CATS[c].n}</span><div class="bar"><i style="width:${(r/mx*100).toFixed(1)}%"></i></div><b class="num">${money(r)}</b></div>`).join('')}</div></section>`:''}
     <section class="panel"><div class="ph"><h2>${T?'Latest news':'Son haberler'}</h2><button class="btn sm ghost" data-act="tab" data-tab="stats:haber">${T?'Archive':'Arşiv'}</button></div><div class="pb nwl">${nw.length?nw.slice(0,4).map(news).join('')+(nw.length>4?`<details class="dmore"><summary>${nw.length-4} ${T?'more':'haber daha'}</summary>${nw.slice(4).map(news).join('')}</details>`:''):`<div class="empty">${T?'No news yet.':'Henüz haber yok.'}</div>`}</div></section></div>`;}
 
@@ -15089,8 +15174,7 @@ function visSupply(D){const T=LANG_EN,{keys,tf}=D,rank=k=>{const d=prDays(k);ret
 
 /* yalnızca görünümü değiştiren eylemler */
 function opAct(a,ds){const t=(k,v)=>UI[k]=UI[k]===v?null:v;
-  if(a==='deskprod'){UI.psSel=+ds.id;act('tab',{tab:'prod'});}
-  else if(a==='nmd')t('nmd',ds.k);
+  if(a==='nmd')t('nmd',ds.k);
   else if(a==='mfsel')t('mfSel',ds.id==null?null:+ds.id);
   else if(a==='fcsel'){const f=G.factories.find(x=>String(x.id)===ds.k);if(f)t('fcSel',f.id);}
   else if(a==='facnew')UI.facNew=!UI.facNew;
@@ -15371,6 +15455,30 @@ function visReport(D){const T=LANG_EN,A=G.ar,{cy,live,y,r,cl,cc,days,rm}=D,col=c
     <p class="small muted" style="margin:0;padding:0 16px 14px">${esc(AR_DES[A.des].d)} ${A.auto?(T?`Published every January with a ${AR_TONE[A.autoT||0].n.toLowerCase()} letter.`:`Her ocakta ${AR_TONE[A.autoT||0].n.toLowerCase()} mektupla yayımlanır.`):T?"You choose the letter's tone every January.":'Her ocakta mektubun tonunu sen seçersin.'} ${T?`A transparent letter boosts credibility; spinning a bad year optimistically props up ${G.pub?'the share price':'investor interest'} in the short term but erodes trust. Credibility affects funding round valuations and board confidence.`:`Şeffaf mektup güvenilirliği artırır; kötü bir yılı iyimser anlatmak kısa vadede ${G.pub?'hisseyi':'yatırımcı ilgisini'} destekler ama güveni sarsar. Güvenilirlik yatırım turlarının değerlemesini ve yönetim kurulunun güvenini etkiler.`}</p>
     ${r?arBars(A.reps,live,y)+`<div class="tmw-l small muted ary-l"><span><i style="background:var(--ch1)"></i>${T?'revenue':'gelir'}</span><span><i style="background:var(--ok)"></i>${T?'profit':'kâr'}</span><span><i style="background:var(--bad)"></i>${T?'loss':'zarar'}</span></div>`:`<div class="empty">${T?'Your first report will be prepared at year end.':'İlk raporun yıl sonunda hazırlanacak.'}</div>`}</section>
     ${r?visArDoc(r,y==='live'):''}`;}
+/* ============================== GÖRSEL OFİS VE SUNUCULAR (v195) ============================== */
+/* Taşınma sayfası: her ofis küçük bir çizim; kişi, kira ve kat simgeyle. Yazılı modda eski liste durur. */
+const INF_IC={ppl:'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 0 1 0 5.500M17.500 14.300c2.200.6 3.500 2.300 3.500 4.700',rent:'M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6 12h.01M18 12h.01',fl:'M4 20h16M6 20v-5h12v5M6 15v-5h12v5M6 10V5h12v5',ok:'M5 12.500l4.500 4.500L19 7.500',lock:'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3'};
+function offArt(i){const W=(x,y,w,h,nx,ny)=>{let s='';const cw=w/(nx*1.6+0.6),ch=h/(ny*1.6+0.6);for(let a=0;a<nx;a++)for(let b=0;b<ny;b++)s+=`<rect x="${(x+cw*(0.6+a*1.6)).toFixed(1)}" y="${(y+ch*(0.6+b*1.6)).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx=".8" class="w${(a*3+b*5+i)%4===0?' l':''}"/>`;return s;},
+    B=(x,y,w,h,nx,ny,c='b')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" class="${c}"/>${W(x,y,w,h,nx,ny)}`,tree=(x,y)=>`<path d="M${x} ${y}v8" class="s"/><circle cx="${x}" cy="${y-2}" r="6" class="t"/>`;
+  const A=[`<path d="M32 40L60 24l28 16v34H32z" class="b"/><path d="M28 42L60 23l32 19" class="r"/><rect x="42" y="48" width="36" height="26" class="d"/><path d="M42 54h36M42 60h36M42 66h36" class="s"/>${tree(102,66)}`,
+    `${B(34,38,52,36,4,2)}<rect x="54" y="62" width="12" height="12" class="d"/><rect x="30" y="34" width="60" height="5" rx="2" class="a"/>${tree(100,66)}${tree(20,66)}`,
+    `${B(26,20,68,54,6,4)}<rect x="26" y="46" width="68" height="4" class="a"/><rect x="54" y="63" width="12" height="11" class="d"/>${tree(106,66)}`,
+    `${B(40,6,40,68,4,8)}${B(18,44,22,30,2,3,'c')}${B(80,36,22,38,2,4,'c')}<rect x="54" y="64" width="12" height="10" class="d"/><path d="M60 6V0" class="s"/>`,
+    `${B(8,34,34,40,3,4,'c')}${B(46,14,30,60,3,6)}${B(80,28,32,46,3,4,'c')}<path d="M42 50h4M76 46h4" class="r"/>${tree(44,68)}${tree(78,68)}`];
+  return `<svg class="ofa" viewBox="0 0 120 82" aria-hidden="true"><path d="M4 74.500h112" class="g"/>${A[i]||A[0]}</svg>`;}
+function visInfra(){const T=LANG_EN,off=OFFICES[G.office],cap=capacity(),load=G.capLoad||0,n=G.emps.length,oc=officeCap(),mo=T?'/mo':'/ay';
+  const card=(o,i)=>{const st=i<G.office?'old':i===G.office?'on':i===G.office+1?'nx':'lk';
+    return `<div class="ofc ${st}">${offArt(i)}<div class="ofc-t"><b>${o.n}</b><div class="ofc-k"><span title="${T?'people per floor':'kat başına kişi'}">${icP(INF_IC.ppl)}<b class="num">${o.cap}</b></span><span title="${T?'monthly rent per floor':'kat başına aylık kira'}">${icP(INF_IC.rent)}<b class="num">${money(o.rent)}</b>${mo}</span>${o.maxF>1?`<span title="${T?'most floors':'en fazla kat'}">${icP(INF_IC.fl)}<b class="num">${o.maxF}</b> ${T?'floors':'kat'}</span>`:''}</div>
+      ${st==='on'?`<span class="chip st-ok">${T?'You are here':'Buradasın'} · ${n}/${oc}</span><div class="bar"><i style="width:${Math.min(100,n/oc*100)}%;background:${n>=oc?'var(--bad)':n/oc>0.8?'var(--warn)':'var(--ok)'}"></i></div>`:st==='nx'?`<button class="btn primary" data-act="office">${T?'Move':'Taşın'} ${money(o.cost*infl())}</button>`:`<span class="ofc-s">${icP(INF_IC[st==='old'?'ok':'lock'])}${st==='old'?(T?'Moved on':'Geride kaldı'):(T?'Later':'Sonra')}</span>`}</div></div>`;};
+  const floors=off.maxF>1?`<div class="ofl"><b>${T?'Floors':'Katlar'}</b><span class="ofl-b">${Array.from({length:off.maxF},(_,k)=>`<i class="${k<G.floors?'on':''}"></i>`).join('')}</span><b class="num">${G.floors}/${off.maxF}</b>${G.floors<off.maxF?`<button class="btn sm primary" data-act="addfloor">${T?'Add floor':'Kat ekle'} ${money(off.floorCost*infl())}</button>`:`<span class="chip st-mute">${T?'Building full':'Bina dolu'}</span>`}</div>`:'';
+  const u=cap?Math.min(1,load/cap):load?1:0,col=G.capFull||u>=1?'var(--bad)':u>0.8?'var(--warn)':'var(--ok)',R=Math.min(12,Math.max(G.racks,4));
+  return `<section class="panel"><div class="ph"><h2>${T?'Office':'Ofis'}</h2><span class="sub">${off.n} · ${oc} ${T?'people':'kişi'} · ${T?'rent':'kira'} ${money(officeRent())}${mo}</span></div><div class="pb col"><div class="ofg">${OFFICES.map(card).join('')}</div>${floors}
+      <details class="dmore"><summary>${T?'What does a bigger office change?':'Büyük ofis neyi değiştirir?'}</summary><p class="small muted">${T?'A bigger office attracts more talented candidates. From the Office floor tier up, you can add floors to the building; each floor has its own desks, furniture and meeting room.':'Büyük ofis daha yetenekli adayları çeker. Ofis Katı ve üstünde binaya yeni kat ekleyebilirsin; her kat kendi masalarını, mobilyasını ve toplantı odasını taşır.'}</p></details></div></section>
+    <section class="panel"><div class="ph"><h2>${T?'Servers':'Sunucular'}</h2><span class="sub">${G.racks} ${T?'racks':'raf'} · ${num(rackCap())} ${T?'units/rack':'birim/raf'}${(G.dcs||[]).length?` · ${T?'data centers':'veri merkezleri'} +${num(dcCapTotal())}`:''}</span></div>
+      <div class="pb col"><div class="srv">${deskRing(u,col,92,pct(u,0))}<div class="srv-b"><div class="srv-r">${Array.from({length:R},(_,k)=>{const x=k<G.racks,f=x?clamp(u*G.racks-k,0,1):0;return `<span class="${x?'on':''}"><i style="height:${(f*100).toFixed(0)}%;background:${col}"></i></span>`;}).join('')}${G.racks>12?`<b class="num">+${G.racks-12}</b>`:''}</div>
+        <span>${T?'Usage':'Kullanım'} <b class="num ${G.capFull?'neg':''}">${num(load)}</b> / <span class="num">${num(cap)}</span> ${T?'units':'birim'}${G.capFull?` <span class="chip st-bad">${T?'Capacity full':'Kapasite dolu'}</span>`:''}</span></div></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="rack">${T?'Add rack':'Raf ekle'} ${money(rackCost())}</button><button class="btn ghost" data-act="unrack" ${G.racks?'':'disabled'}>${T?'Remove rack':'Raf kapat'}</button><span class="small muted">${T?'Upkeep':'Bakım'} ${money(rackUpkeep())}${mo}${T?'/rack':'/raf'}</span></div>
+        <details class="dmore"><summary>${T?'What are servers for?':'Sunucular ne işe yarar?'}</summary><p class="small muted">${T?`Each web service subscriber uses 1 unit of server power and each AI service subscriber uses ${AI_LOAD}; when capacity is full you can't take on new subscribers. ${has('cloud')?'Cloud infrastructure active (2× capacity).':'Cloud Infrastructure research doubles capacity.'} ${srvOk()?'Servers with your own processor active: cheaper and +50% capacity.':has('srv')?'Server Design ready; to activate it you need your own processor on the market.':'Server Design research lets you build servers with your own processor.'}`:`Web servisinin her abonesi 1 birim, yapay zekâ hizmetinin her abonesi ${AI_LOAD} birim sunucu gücü kullanır; kapasite dolarsa yeni abone alamazsın. ${has('cloud')?'Bulut altyapısı aktif (2× kapasite).':'Bulut Altyapısı araştırması kapasiteyi 2 katına çıkarır.'} ${srvOk()?'Kendi işlemcinle sunucular aktif: daha ucuz ve +%50 kapasite.':has('srv')?'Sunucu Tasarımı hazır; aktif için piyasada kendi işlemcin olmalı.':'Sunucu Tasarımı araştırmasıyla kendi işlemcinle sunucu kurabilirsin.'}`}</p></details></div></section>`;}
 /* ============================== OFFICE VIEW ============================== */
 const OFF_LAYOUT=[{W:7,H:6,f:'concrete'},{W:10,H:10,f:'wood'},{W:13,H:13,f:'wood'},{W:16,H:14,f:'carpet'},{W:18,H:14,f:'tile'}];
 const ROLE_ORDER=['soft','design','hw','res','mkt','ops','sup','sec'];
@@ -16393,7 +16501,7 @@ function vOwnOffice(){
     return `<tr><td><span class="chip r-${r}">${ROLES[r].n}</span></td><td class="r num">${es.length}</td><td class="r num">${w}</td><td class="r num ${es.length-w?'warn':''}">${es.length-w}</td><td>${meter(am,moraleState(am))}</td><td>${meter(ae,energyState(ae))}</td><td class="small">${(()=>{const di=deptInfo(r);return di.m?(LANG_EN?`${esc(di.m.name)} <span class="pos">+${Math.round(di.bonus*100)}%</span>`:`${esc(di.m.name)} <span class="pos">+%${Math.round(di.bonus*100)}</span>`):di.pen?(LANG_EN?`<span class="neg">none · −${Math.round(di.pen*100)}%</span>`:`<span class="neg">yok · −%${Math.round(di.pen*100)}</span>`):(LANG_EN?"<span class=\"muted\">none</span>":'<span class="muted">yok</span>');})()}</td><td class="small muted">${o}${G.furn.some(f=>f.t==='r_'+r)?` · <span class="r-${r}">${FURN['r_'+r].n}</span>`:''}</td></tr>`;}).join('');
   const al=alerts().slice(0,3);
   return (LANG_EN?`<div class="of-layout"><section class="panel"><div class="ph"><h2>${off.n}</h2><span class="row"><span class="sub">${Math.min(emps.length,OV.cap)}/${OV.cap} desks filled · ${working} working · ${idleN} idle${extra?` · ${extra} people ${G.wpol&&G.wpol!=='office'?"working from home":"on other floors"}`:''}</span>
-      ${!G.speed&&!G.over&&!G.pending?"<button class=\"btn sm primary\" data-act=\"start\">Start the game</button>":''}
+      ${!G.speed&&!G.over&&!G.pending?`<button class="btn sm primary" data-act="start">${startLbl()}</button>`:''}
       <button class="btn sm" data-act="phopen" title="Create a shareable photo card of your office">Photo mode</button>
       <button class="btn sm ${UI.edit?'primary':''}" data-act="edit" aria-pressed="${!!UI.edit}">${UI.edit?"Finish editing":"Edit"}</button>
       ${G.office<OFFICES.length-1?`<button class="btn sm" data-act="tab" data-tab="infra">Move to a bigger office</button>`:''}</span></div>
@@ -16406,7 +16514,7 @@ function vOwnOffice(){
   </aside></div>
   <section class="panel"><div class="ph"><h2>Departments</h2><button class="btn sm" data-act="tab" data-tab="team">Hire</button></div>
     ${deps?`<div class="tw"><table><thead><tr><th>Role</th><th class="r">People</th><th class="r">Working</th><th class="r">Idle</th><th>Morale</th><th>Energy</th><th>Manager</th><th>Output</th></tr></thead><tbody>${deps}${G.aiw&&aiwTot()?(()=>{const tot=aiwTot(),eff=Object.keys(AIW_R).reduce((a,t)=>a+aiwEff(t),0);return `<tr><td><span class="chip" style="background:rgba(21,170,191,.15);color:#0C8599">AI agents</span></td><td class="r num">${tot}</td><td class="r num">${eff}</td><td class="r num ${tot-eff?'warn':''}">${tot-eff}</td><td class="muted">—</td><td class="muted">—</td><td class="small muted">max ${AIW_PER} per employee</td><td class="small"><button class="btn sm ghost" data-act="tab" data-tab="team:yz">Agents</button></td></tr>`;})():''}</tbody></table></div>`:''}</section>`:`<div class="of-layout"><section class="panel"><div class="ph"><h2>${off.n}</h2><span class="row"><span class="sub">${Math.min(emps.length,OV.cap)}/${OV.cap} masa dolu · ${working} çalışıyor · ${idleN} boşta${extra?` · ${extra} kişi ${G.wpol&&G.wpol!=='office'?'evden çalışıyor':'diğer katlarda'}`:''}</span>
-      ${!G.speed&&!G.over&&!G.pending?'<button class="btn sm primary" data-act="start">Oyunu başlat</button>':''}
+      ${!G.speed&&!G.over&&!G.pending?`<button class="btn sm primary" data-act="start">${startLbl()}</button>`:''}
       <button class="btn sm" data-act="phopen" title="Ofisinden paylaşılabilir bir fotoğraf kartı hazırla">Fotoğraf modu</button>
       <button class="btn sm ${UI.edit?'primary':''}" data-act="edit" aria-pressed="${!!UI.edit}">${UI.edit?'Düzenlemeyi bitir':'Düzenle'}</button>
       ${G.office<OFFICES.length-1?`<button class="btn sm" data-act="tab" data-tab="infra">Büyük ofise taşın</button>`:''}</span></div>
@@ -16448,7 +16556,7 @@ function renderModal(){
   if(m.kind==='ask')body=vAskModal();
   if(m.kind==='whatif')body=vWhatIf();
   if(m.kind==='cdesk')body=vCdesk();
-  if(m.kind==='pdet'){const p=prod(m.id);body=p&&visOn()?vPdetVis(p):vPdet(p);}
+  if(m.kind==='pdet'){const p=prod(m.id);body=p&&pdVis()?vPdetVis(p):vPdet(p);}
   if(m.kind==='press')body=vPressModal();
   if(m.kind==='paper')body=vPaperModal();
   if(m.kind==='report')body=(LANG_EN?`<div class="eyebrow">${G.over?"Final report card":"Interim report card"}</div><h2>${esc(G.name)}</h2>${repHTML()}<div class="row"><button class="btn primary" data-act="close">Close</button>${G.over?"<button class=\"btn\" data-act=\"newgame\">Start a new company</button>":''}</div>`:`<div class="eyebrow">${G.over?'Oyun sonu karnesi':'Ara karne'}</div><h2>${esc(G.name)}</h2>${repHTML()}<div class="row"><button class="btn primary" data-act="close">Kapat</button>${G.over?'<button class="btn" data-act="newgame">Yeni şirket kur</button>':''}</div>`);
@@ -16492,7 +16600,7 @@ function renderModal(){
       <div class="row"><button class="btn primary" data-act="awclose">Devam et</button><button class="btn" data-act="tab" data-tab="stats:odul">Ödül dolabı</button></div>`);}
   if(m.kind==='adv'){body=vAdvModal();}
   if(m.kind==='feed'){body=vFeed();}
-  if(m.kind==='inbox'){body=vInbox();}
+  if(m.kind==='inbox'){body=visOn()?vInboxVis():vInbox();}
   if(m.kind==='photo'){if(!UI.ph){closeModal();return;}body=vPhoto();}
   if(m.kind==='bm'){if(!G.bm||!G.bm.cur){closeModal();return;}body=vBmModal();}
   if(m.kind==='pitch'){if(!UI.pitch){closeModal();return;}body=vPitchModal();}
@@ -16514,7 +16622,8 @@ function renderModal(){
     body=(LANG_EN?`<h2>${esc(c.name)}</h2><p>Buy the company for ${money(price)}. Its ${ps.length} products (${ps.map(p=>esc(p.name)).join(', ')||'yok'}) become yours, your brand gets stronger and the rival leaves the market. Acquired hardware products keep selling through the rival's existing manufacturing setup. Afterwards you can bring key employees onto your team, keep the remaining workforce as a division, or let them go.</p>${acqBlock(c)?`<p class="small neg">${esc(acqBlockTxt(c,acqBlock(c)))}</p>`:''}<div class="row"><button class="btn primary" data-act="buyok" data-id="${c.id}" ${G.cash<price||acqBlock(c)?'disabled':''}>Buy</button><button class="btn" data-act="close">Cancel</button></div>`:`<h2>${esc(c.name)}</h2><p>${money(price)} karşılığında şirketi satın al. ${ps.length} ürünü (${ps.map(p=>esc(p.name)).join(', ')||'yok'}) sana geçer, markan güçlenir ve rakip piyasadan çekilir. Devralınan donanım ürünleri rakibin mevcut üretim düzeniyle satılmaya devam eder. Ardından kilit çalışanlarını kadroya alabilir, kalan iş gücünü bölüm olarak tutabilir ya da çıkarabilirsin.</p>${acqBlock(c)?`<p class="small neg">${esc(acqBlockTxt(c,acqBlock(c)))}</p>`:''}<div class="row"><button class="btn primary" data-act="buyok" data-id="${c.id}" ${G.cash<price||acqBlock(c)?'disabled':''}>Satın al</button><button class="btn" data-act="close">Vazgeç</button></div>`);}
   if(m.kind==='sellfac'){const f=fac(m.id);if(!f){closeModal();return;}
     body=(LANG_EN?`<h2>${esc(f.name)}</h2><p>Sell the facility for ${money(f.cost*0.35)}. Products made here switch to contract manufacturing.</p><div class="row"><button class="btn danger" data-act="sellfacok" data-id="${f.id}">Sell</button><button class="btn" data-act="close">Cancel</button></div>`:`<h2>${esc(f.name)}</h2><p>Tesisi ${money(f.cost*0.35)} karşılığında sat. Burada üretilen ürünler fason üretime geçer.</p><div class="row"><button class="btn danger" data-act="sellfacok" data-id="${f.id}">Sat</button><button class="btn" data-act="close">Vazgeç</button></div>`);}
-  if(m.kind==='event'&&G.pending){const ev=EVD[G.pending.id];const v=ev.view(G.pending.d);
+  if(m.kind==='event'&&G.pending&&visOn())body=vEventVis();
+  else if(m.kind==='event'&&G.pending){const ev=EVD[G.pending.id];const v=ev.view(G.pending.d);
     body=(LANG_EN?`<div class="eyebrow">Decision needed · ${fmtDate(G.day)}</div><h2>${esc(v.t)}</h2><p>${esc(v.b)}</p><div class="col">${v.o.map((o,i)=>`<button class="opt" data-act="evpick" data-i="${i}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>${wiEvBlock()}${G.pending.ib?`<div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small muted">The game is paused until you decide.</span><button class="btn sm ghost" data-act="evlater">Save for later</button></div>`:"<p class=\"small muted\">Urgent decision: the game is paused until you decide.</p>"}`:`<div class="eyebrow">Karar gerekiyor · ${fmtDate(G.day)}</div><h2>${esc(v.t)}</h2><p>${esc(v.b)}</p><div class="col">${v.o.map((o,i)=>`<button class="opt" data-act="evpick" data-i="${i}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>${wiEvBlock()}${G.pending.ib?`<div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small muted">Oyun sen karar verene kadar duraklatıldı.</span><button class="btn sm ghost" data-act="evlater">Sonraya bırak</button></div>`:'<p class="small muted">Acil karar: oyun sen karar verene kadar duraklatıldı.</p>'}`);}
   if(m.kind==='exit'&&G.exited){const x=G.exited;
     body=x.fired?(LANG_EN?`<div class="eyebrow">Game over · ${fmtDate(x.day)}</div><h2>${x.resigned?"You resigned":"You were removed"}</h2><p>${esc(x.why||'')} ${esc(G.name)} is now run by a new CEO. You kept your shares.</p>
@@ -16529,7 +16638,8 @@ function renderModal(){
   if(m.kind==='over'){const best=G.hist.reduce((a,h)=>Math.max(a,h.cash),0);
     body=(LANG_EN?`<h2>Bankruptcy</h2><p>${esc(G.name)} closed three months in a row with negative cash. The doors shut on ${fmtDate(G.day)}.</p><p class="small muted">Peak cash: ${money(best)} · products launched: ${G.products.filter(p=>p.owner==='P').length} · factories built: ${G.factories.length}</p><p class="small">Your personal wealth (${money(G.wealth||0)}) stays with your career; you can found your next company as a serial entrepreneur.</p>${diagPostmortem()}<div class="row"><button class="btn primary" data-act="newgame">Start over</button><button class="btn" data-act="report">Final report card</button></div>`:`<h2>İflas</h2><p>${esc(G.name)} üç ay üst üste eksi nakitle kapandı. ${fmtDate(G.day)} tarihinde kapılar kapandı.</p><p class="small muted">En yüksek nakit: ${money(best)} · piyasaya çıkan ürün: ${G.products.filter(p=>p.owner==='P').length} · kurulan fabrika: ${G.factories.length}</p><p class="small">Kişisel servetin (${money(G.wealth||0)}) kariyerinde duruyor; yeni şirketini seri girişimci olarak kurabilirsin.</p>${diagPostmortem()}<div class="row"><button class="btn primary" data-act="newgame">Yeniden başla</button><button class="btn" data-act="report">Oyun sonu karnesi</button></div>`);}
   if(m.kind==='scenario')body=vScnPicker(m.id==='first');
-  if(m.kind==='cofpick'){const L=UI.cofC||[];body=(LANG_EN?`<div class="eyebrow">New company</div><h2>Choose a co-founder</h2><p class="small muted">A co-founder brings skills and connections to your company, but takes part of your equity, has their own priorities and may clash with you over time. Their shares vest over 4 years.</p>
+  if(m.kind==='cofpick'&&visOn())body=vCofVis();
+  else if(m.kind==='cofpick'){const L=UI.cofC||[];body=(LANG_EN?`<div class="eyebrow">New company</div><h2>Choose a co-founder</h2><p class="small muted">A co-founder brings skills and connections to your company, but takes part of your equity, has their own priorities and may clash with you over time. Their shares vest over 4 years.</p>
     <div class="col">${L.map((c,i)=>`<button class="opt" data-act="cofpick" data-i="${i}"><b>${esc(c.name)} · ${COF_T[c.t].n}</b><span>Skill ${fx(c.skill,1)} · ${COF_TR[c.tr].n.toLocaleLowerCase(LOC)} · wants <b>${Math.round(c.eq*100)}%</b> of the company</span><span>${COF_T[c.t].fx}. ${COF_TR[c.tr].d}</span></button>`).join('')}
     <button class="opt" data-act="cofsolo"><b>Go solo</b><span>You keep all the equity; every decision is yours.</span></button></div>`:`<div class="eyebrow">Yeni şirket</div><h2>Kurucu ortak seç</h2><p class="small muted">Bir kurucu ortak şirketine yetenek ve bağlantı getirir ama hissenin bir kısmını alır, kendi öncelikleri olur ve zamanla seninle ters düşebilir. Hisseleri 4 yılda hak edilir.</p>
     <div class="col">${L.map((c,i)=>`<button class="opt" data-act="cofpick" data-i="${i}"><b>${esc(c.name)} · ${COF_T[c.t].n}</b><span>Yetenek ${fx(c.skill,1)} · ${COF_TR[c.tr].n.toLocaleLowerCase(LOC)} · şirketin <b>%${Math.round(c.eq*100)}</b> hissesini istiyor</span><span>${COF_T[c.t].fx}. ${COF_TR[c.tr].d}</span></button>`).join('')}
@@ -16553,10 +16663,16 @@ function renderModal(){
   if(m.kind==='scnend'&&G.scn){const sc=G.scn,S0=SCN[sc.id];
     body=sc.won!=null?(LANG_EN?`<div class="eyebrow">Scenario complete · ${fmtDate(sc.won)}</div><h2>${esc(S0.n)}</h2><div>${starHtml(sc.stars)}</div><p>You reached every goal in ${fmtLeft(sc.won)}. ${sc.stars===3?"Flawless management.":sc.stars===2?"Great job.":"You made it, even if at the last minute."}</p><div class="col">${scnGoalList()}</div><p class="small muted">${sc.stars<3?`For 3 stars, you needed to finish within ${fmtLeft(sc.end*0.5)}. `:''}If you like, you can keep growing your company in free play.</p><div class="row"><button class="btn primary" data-act="scnok">Continue</button><button class="btn" data-act="newgame">New scenario</button></div>`:`<div class="eyebrow">Senaryo tamamlandı · ${fmtDate(sc.won)}</div><h2>${esc(S0.n)}</h2><div>${starHtml(sc.stars)}</div><p>Tüm hedeflere ${fmtLeft(sc.won)} içinde ulaştın. ${sc.stars===3?'Kusursuz bir yönetim.':sc.stars===2?'Çok iyi iş çıkardın.':'Son dakikada da olsa başardın.'}</p><div class="col">${scnGoalList()}</div><p class="small muted">${sc.stars<3?`3 yıldız için ${fmtLeft(sc.end*0.5)} içinde bitirmen gerekirdi. `:''}İstersen şirketini serbest oyunda büyütmeye devam edebilirsin.</p><div class="row"><button class="btn primary" data-act="scnok">Devam et</button><button class="btn" data-act="newgame">Yeni senaryo</button></div>`)
       :(LANG_EN?`<div class="eyebrow">Time's up · ${fmtDate(sc.fail)}</div><h2>${esc(S0.n)}</h2><p>You didn't reach every goal in time.</p><div class="col">${scnGoalList()}</div><p class="small muted">Your company is still standing; you can continue in free play or retry the scenario.</p><div class="row"><button class="btn primary" data-act="scnok">Continue in free play</button><button class="btn" data-act="newgame">New scenario</button></div>`:`<div class="eyebrow">Süre doldu · ${fmtDate(sc.fail)}</div><h2>${esc(S0.n)}</h2><p>Hedeflerin hepsine zamanında ulaşamadın.</p><div class="col">${scnGoalList()}</div><p class="small muted">Şirketin ayakta; serbest oyunda devam edebilir ya da senaryoyu yeniden deneyebilirsin.</p><div class="row"><button class="btn primary" data-act="scnok">Serbest devam et</button><button class="btn" data-act="newgame">Yeni senaryo</button></div>`);}
-  const html=`<div class="modal-bg"><div class="modal${m.kind==='scenario'||m.kind==='help'||m.kind==='photo'||m.kind==='report'||m.kind==='ask'||m.kind==='pdet'?' wide':''}${m.kind==='wrap'?' wrapm':''}${m.kind==='bm'?' bmm':''}${m.kind==='pitch'?' ptm':''}" role="dialog" aria-modal="true"${m.kind==='help'?' aria-label="Ansiklopedi"':m.kind==='wrap'?(LANG_EN?" aria-label=\"Year in review\"":' aria-label="Yıl sonu özeti"'):''}>${body}</div></div>`;
+  const html=`<div class="modal-bg"><div class="modal${m.kind==='scenario'||m.kind==='help'||m.kind==='photo'||m.kind==='report'||m.kind==='ask'||m.kind==='pdet'?' wide':''}${m.kind==='pdet'&&pdVis()&&(prod(m.id)||{}).owner==='P'?' pdm':''}${m.kind==='cofpick'&&visOn()?' cfm':''}${m.kind==='wrap'?' wrapm':''}${m.kind==='bm'?' bmm':''}${m.kind==='pitch'?' ptm':''}" role="dialog" aria-modal="true"${m.kind==='help'?' aria-label="Ansiklopedi"':m.kind==='wrap'?(LANG_EN?" aria-label=\"Year in review\"":' aria-label="Yıl sonu özeti"'):''}>${body}</div></div>`;
   if(el._h!==html){/* güncelleme ve ürün detayı pencereleri seçimlerde yerinde yenilenir: kaydırma, odak ve açılış canlandırması korunur */
     const key=m.kind==='upd'||m.kind==='pdet'?m.kind+m.id:'',M0=key&&el._k===key?el.querySelector('.modal'):null,sc=M0?M0.scrollTop:0,ae=M0&&el.contains(document.activeElement)?document.activeElement.dataset:null,fs=ae&&ae.act?['act','k','a','d','id'].filter(x=>ae[x]!=null).map(x=>`[data-${x}="${CSS.escape(ae[x])}"]`).join(''):'';
-    el.innerHTML=html;el._h=html;el._k=key;if(M0){const M1=el.querySelector('.modal');M1.classList.add('still');M1.scrollTop=sc;const f=fs&&M1.querySelector(fs);if(f&&!f.disabled)f.focus({preventScroll:true});}}
+    const mh=M0?M0.offsetHeight:0;
+    if(M0&&hasMorph()){const t=document.createElement('div');t.innerHTML=html;const N=t.querySelector('.modal');N.classList.add('still');window.morphdom(M0,N,{onBeforeElUpdated:(a,b)=>{if(a===document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox')return false;if(a.tagName==='DETAILS')b.open=a.open;return !a.isEqualNode(b);}});}
+    else el.innerHTML=html;
+    el._h=html;el._k=key;if(M0){const M1=el.querySelector('.modal');M1.classList.add('still');
+      /* pencere boyu ve sekmelerin yeri sabit kalır */
+      if(!M1.classList.contains('pdm'))M1.style.minHeight=mh+'px';M1.scrollTop=sc;const pn=M1.querySelector('.pd-p,.up-p');if(pn&&M1.scrollTop<sc-1){pn.style.minHeight=pn.offsetHeight+sc-M1.scrollTop+'px';M1.scrollTop=sc;}
+      const f=fs&&M1.querySelector(fs);if(f&&!f.disabled&&f!==document.activeElement)f.focus({preventScroll:true});}}
   if(m.kind==='photo')phPaint();
 }
 
@@ -16642,6 +16758,8 @@ $((LANG_EN?"#main":'#main')).addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.bind){setBind(el.dataset.bind,el);if(el.type!=='text'||hasMorph()){UI.force=true;render();}}
 });
+function setPrice(el){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${fmtDate(p.priceLock)}'e kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
+$('#modal').addEventListener('change',e=>{if(e.target.dataset.price){setPrice(e.target);UI.force=true;render();renderModal();}});
 $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.bind){setBind(el.dataset.bind,el);UI.force=true;render();return;}
@@ -16649,7 +16767,7 @@ $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   if(el.dataset.shopcity){(UI.shopCity=UI.shopCity||{})[el.dataset.shopcity]=el.value;}
   if(el.dataset.deppick){const D=depOf(),t=el.dataset.deppick;if(D.pick[t]!=null){D.pick[t]=el.value;D.w[t].c=null;}}
   if(el.dataset.assign){const e2=G.emps.find(x=>x.id===+el.dataset.assign);if(e2)e2.proj=el.value?(el.value[0]==='m'?el.value:+el.value):null;}
-  if(el.dataset.price){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${fmtDate(p.priceLock)}'e kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
+  if(el.dataset.price)setPrice(el);
   if(el.dataset.fairp){(UI.fairP=UI.fairP||{})[el.dataset.fairp]=el.value;}
   if(el.dataset.planSite){const p=prod(+el.dataset.planSite);if(p)p.plan.site=el.value;}
   if(el.dataset.planMode){const p=prod(+el.dataset.planMode);if(p){p.plan.mode=el.value;if(el.value==='manual')p.plan.rate=Math.round(p.planRate||p.units/30);}}
@@ -16682,7 +16800,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v194',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v195',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){
