@@ -248,7 +248,9 @@ function act0(a,ds){
     case 'setspec':case 'setmentor':case 'retain':teamAct(a,id,ds);break;
     case 'dfeat':{const d=UI.draft;if(!d)return;d.feats=ftToggle(d.feats||[],ds.k,d.cat);UI.force=true;render();return;}
     case 'ufeat':{if(!UI.uft)return;const p=prod(UI.uft.pid);if(!p)return;const cur=UI.uft.add;if(!(p.feats||[]).includes(ds.k)&&(cur.includes(ds.k)||cur.length<updLim()))UI.uft.add=ftToggle(cur,ds.k,p.cat);renderModal();return;}
-    case 'pdet':{const p=prod(id);if(p)openModal('pdet',p.id);return;}
+    case 'pdet':{const p=prod(id);UI.pdv=null;if(p)openModal('pdet',p.id);return;}
+    case 'pdtab':{if(UI.pdv){UI.pdv.tab=ds.k;renderModal();}return;}
+    case 'pdriv':{if(UI.pdv){UI.pdv.rv=id;renderModal();}return;}
     case 'storystart':{storyStart();closeModal();save();UI.tab='dash';break;}
     case 'simplepick':{UI.simplePick=UI.simplePick===false;renderModal();return;}
     case 'apgo':case 'apx':case 'runev':case 'apoff':case 'aprule':apAct(a,ds);break;
