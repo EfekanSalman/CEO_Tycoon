@@ -6,20 +6,19 @@ const UP_IC={minor:'M12 19V6M6 11l6-6 6 6',major:'M12 3c4 3 5 7 5 11l-5 3-5-3c0-
 const UP_LIM={minor:1,major:2,refac:0,rewrite:0};
 const updLim=()=>visOn()&&UI.upv?UP_LIM[UI.upv.k]:2;
 /* sihirbazdaki süreyle aynı hız hesabı: verim, tempo, teknik borç payı */
-function updEta(p,req,kind){const T={};for(const e of G.emps)if(REQ_ROLES[p.cat].includes(e.role))T[e.role]=(T[e.role]||0)+e.skill*effMult(e)*aiwM(e.role);
-  const kr=projMult({})*(kind==='refac'||kind==='rewrite'?1:1-(G.tdPol||0))*(1-(G.sideT||0));let eta=0;for(const t in req)eta=Math.max(eta,T[t]?req[t]/(T[t]*kr):Infinity);return eta;}
+function updEta(p,req,kind,pl){const pr={cat:p.cat,d:pl&&pl.d,upd:{kind},req,prog:{}};return workEta(projLeft(pr),workRate(freeTeam(p.cat).T,pr));}
 function upvOf(p){if(!UI.upv||UI.upv.pid!==p.id){UI.upv={pid:p.id,k:p.score/S(p.cat)<0.92&&!updPlan(p,'major').err?'major':'minor',tab:'',sel:{}};}return UI.upv;}
 function upvPick(k){const p=UI.modal&&UI.modal.kind==='upd'?prod(UI.modal.id):null;if(!p||!UPD[k])return;const V=upvOf(p);if(V.k===k)return;V.sel[V.k]={f:UI.uf.f,add:UI.uft.add};V.k=k;const s=V.sel[k]||{f:{...faOf(p)},add:[]};UI.uf.f=s.f;UI.uft.add=s.add;V.tab='';renderModal();}
 function vUpdVis(p,why){const T=LANG_EN,V=upvOf(p),k=V.k,v=p.score/S(p.cat),td=tdOf(p),add=ftAddFor(p,k),mv=dtMv(UI.uf.f,UI.uf.b);
   const PL={},plan=x=>PL[x]=PL[x]||updPlan(p,x,x===k?add:(x==='minor'||x==='major')&&V.sel[x]?V.sel[x].add:[]);
   const day=e=>e===Infinity?(T?'missing role':'eksik rol'):`~${Math.ceil(e)} ${T?'days':'gün'}`,ver=x=>x==='minor'?verStr({ver:Math.round(((p.ver||1)+0.1)*10)/10}):x==='refac'?verStr(p):Math.floor(p.ver||1)+1+'.0';
   const kinds=['minor','major',...(td>=10||k==='refac'||k==='rewrite'?['refac','rewrite']:[])];
-  const cards=kinds.map(x=>{const pl=plan(x);return `<button class="up-k${x===k?' on':''}" data-act="upsel" data-k="${x}" aria-pressed="${x===k}" title="${esc(UPD[x].d)}">${icP(UP_IC[x])}<b>${UPD[x].n}</b><small>${pl.err?`<span class="neg">${esc(pl.err)}</span>`:day(updEta(p,pl.req,x))}</small></button>`;}).join('');
+  const cards=kinds.map(x=>{const pl=plan(x);return `<button class="up-k${x===k?' on':''}" data-act="upsel" data-k="${x}" aria-pressed="${x===k}" title="${esc(UPD[x].d)}">${icP(UP_IC[x])}<b>${UPD[x].n}</b><small>${pl.err?`<span class="neg">${esc(pl.err)}</span>`:day(updEta(p,pl.req,x,pl))}</small></button>`;}).join('');
   const pl=plan(k),R=k==='major'&&!pl.err?updRev(p,UI.uf.f,UI.uft.add):null,ok=R&&!R.err,af=(ok?R.after:pl.after)/S(p.cat),b=p.bugs||0,ba=Math.round(b*{minor:0.5,major:0.3,refac:0.5,rewrite:0}[k]),da=Math.round(k==='refac'?td*0.4:k==='rewrite'?0:k==='minor'?clamp(td+6,0,100):td*0.7);
   const rc=x=>x>=7.5?'pos':x>=6?'warn':'neg',tile=(ic,n,a,z,cls,ttl)=>`<div class="up-t" title="${esc(ttl||n)}"><span class="up-tn">${icP(UP_IC[ic])}${n}</span>${z==null?`<span class="up-tv"><b class="muted">${a}</b></span><small class="muted">${T?'no change':'değişmez'}</small>`:`<span class="up-tv"><i>${a}</i><em aria-hidden="true">→</em><b class="${cls||''}">${z}</b></span>`}</div>`;
   const cmp=(x,y,up)=>Math.abs(x-y)<0.005?'':(y>x)===up?'pos':'neg';
   const res=`<div class="up-r" aria-live="polite">${tile('fresh',T?'Freshness':'Güncellik',pct(v,0),af>v*1.001?pct(af,0):null,cmp(v,af,true))}${tile('press',T?'Press':'Basın',p.review!=null?fx(p.review,1):'—',ok?`${fx(R.rev[0],1)}–${fx(R.rev[1],1)}`:null,ok?rc(R.mid):'')}${tile('bugs',T?'Bugs':'Hata',Math.round(b),ba!==Math.round(b)?ba:null,'pos')}${tile('debt',T?'Tech debt':'Teknik borç',Math.round(td),da!==Math.round(td)?da:null,cmp(td,da,false),`${T?'Tech debt':'Teknik borç'}: ${tdLbl(td)[0]}`)}</div>`;
-  const W=Object.entries(pl.req),wm=Math.max(1,...W.map(x=>x[1])),eta=updEta(p,pl.req,k);
+  const W=Object.entries(pl.req),wm=Math.max(1,...W.map(x=>x[1])),eta=updEta(p,pl.req,k,pl);
   const work=`<div class="up-w">${W.map(([t,x])=>`<div><span>${PT_NAME[t]}</span><i><u style="width:${Math.max(4,x/wm*100).toFixed(0)}%;background:var(--pt-${t})"></u></i><b>${num(x)}</b></div>`).join('')}${pl.tool?`<div class="up-c ${G.cash<pl.tool?'neg':''}"><span>${T?'Tooling':'Kalıp'}</span><b>${money(pl.tool)}</b></div>`:''}</div>`;
   const lim=UP_LIM[k],hasF=ftList(p.cat).length>0,tabs=lim?[...(k==='major'?[['tip',T?'Tips':'İpuçları','']]:[]),...(hasF?[['feat',T?'Features':'Özellikler',`${UI.uft.add.length}/${lim}`]]:[]),['focus',T?'Focus':'Odak',`${mv}/${lim}`]]:[],tab=tabs.some(x=>x[0]===V.tab)?V.tab:tabs.length?tabs[0][0]:'';
   const pane=!tab?'':tab==='tip'?updTipBox(p):tab==='feat'?ftPicker(p.cat,UI.uft.add,'u',p.feats||[],lim):faEditor(p.cat,UI.uf.f,'u',UI.uf.b);

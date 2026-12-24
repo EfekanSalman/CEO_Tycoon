@@ -29,8 +29,16 @@ const LTIER={
 function lpOptions(cat){const d=dateOf(G.day),out=[{v:-1,l:(LANG_EN?"When the project is done":'Proje tamamlanınca'),day:null}];
   for(let k=1;k<=9;k++){const dt=new Date(d.getFullYear(),d.getMonth()+k,15),day=dayOfDate(dt);out.push({v:k,l:`15 ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`,day,sm:seasonMult(cat,day)});}
   return out;}
-function projEta(pr){const team=G.emps.filter(e=>e.proj===pr.id&&!e.leave),rate={};for(const e of team)rate[e.role]=(rate[e.role]||0)+e.skill*effMult(e)*aiwM(e.role);
-  let eta=0;for(const t in pr.req){const left=pr.req[t]-pr.prog[t];if(left>0)eta=Math.max(eta,rate[t]?left/rate[t]:Infinity);}return eta;}
+/* günlük ilerleme (rol başına), oyun adımındaki hızla aynı çarpanlar: verim, çalışma düzeni, ekip uyumu, uzmanlık, mentorluk, teknik borç ve yan proje payı */
+function workRate(T,pr){const ch=1+chemCalc(T).v,cl=pr.upd&&(pr.upd.kind==='refac'||pr.upd.kind==='rewrite')?1:1-(G.tdPol||0),k=projMult(pr)*ch*cl*(1-(G.sideT||0))*(hasTool('devx')?1.05:1),o={};
+  for(const e of T)o[e.role]=(o[e.role]||0)+e.skill*effMult(e)*wProd(e)*specMult(e,pr)*(1-0.03*menteesOf(e).length)*aiwM(e.role)*k;return o;}
+/* yeni işe geçebilecek ekip: rolde boşta kimse yoksa o rolün tamamı (busy: şu an başka işte olan roller) */
+function freeTeam(cat){const L=G.emps.filter(e=>REQ_ROLES[cat].includes(e.role)),T=[],busy=[];for(const t of new Set(L.map(e=>e.role))){const A=L.filter(e=>e.role===t),F=A.filter(idle);if(F.length)T.push(...F);else{T.push(...A);busy.push(t);}}return {T,busy};}
+const workEta=(left,rate)=>{let eta=0;for(const t in left)if(left[t]>0)eta=Math.max(eta,rate[t]?left[t]/rate[t]:Infinity);return eta;};
+/* kalan iş: yarım parça ve depoda hazır bekleyen parçalar düşülür (öndeki projeler depodan önce alır) */
+function projLeft(pr){const inv=G.dep&&bdGive()?{...G.dep.inv}:{},left=q=>{const R=q.cr||recipeFor(q.cat,q.req,prFocus(q),0,q.d&&q.d.feats),o={};for(const t in q.req){let l=Math.max(0,q.req[t]-(q.prog[t]||0)-(q.cw&&q.cw[t]?q.cw[t].p:0));for(const x of R[t]||[]){const k=Math.min(inv[x.c]||0,Math.max(0,x.n-x.got),Math.floor(l/x.cost+1e-6));if(k>0){inv[x.c]-=k;l-=k*x.cost;}}o[t]=Math.max(0,l);}return o;};
+  for(const q of G.projects){if(q===pr)break;left(q);}return left(pr);}
+function projEta(pr){return workEta(projLeft(pr),workRate(G.emps.filter(e=>e.proj===pr.id&&!e.leave),pr));}
 function doLaunch(p,ev){
   if(ev.t!=='press'&&!ev.stage&&!ev.auto&&!PREF.stageAuto){stStart(p,ev);return;}
   ceoXP(10+(ev.stage?ev.stage.H/5:0),`${LTIER[ev.t].n}: ${p.name}`);

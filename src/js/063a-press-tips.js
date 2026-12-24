@@ -7,7 +7,7 @@ const DT_RES=['fw','ml','sec1','adas','llm','ai'];
 const DT_IC={fo:'M12 3v18M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5',ft:'M12 5v14M5 12h14',pt:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',pr:'M12 3v18M16 7c-1-2-8-2-8 1.500S16 11 16 15s-7 3.500-8 1',hr:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-9 14-9 14 0M19 8v6M16 11h6',rs:'M9 3h6M10 3v6l-6 11h16L14 9V3'};
 /* projenin beklenen yeteneği: gerçekte puanı düz ortalama değil, işi kimin yaptığı belirler (yetenekli çalışan daha çok iş çıkarır).
    Rol payı ürünün iş yükünden, rol içi pay yetenek × verimden gelir. ad: denenecek ek çalışan */
-function devSk(d,ad){const q=spec(d,3).req,w={},s={};for(const e of ad?[...G.emps,ad]:G.emps){if(q[e.role]==null)continue;const k=e.skill*(e===ad?1:effMult(e));w[e.role]=(w[e.role]||0)+k;s[e.role]=(s[e.role]||0)+k*e.skill;}
+function devSk(d,ad){const q=spec(d,3).req,w={},s={};const F=freeTeam(d.cat).T;for(const e of ad?[...F,ad]:F){if(q[e.role]==null)continue;const k=e.skill*(e===ad?1:effMult(e));w[e.role]=(w[e.role]||0)+k;s[e.role]=(s[e.role]||0)+k*e.skill;}
   let a=0,b=0;for(const t in q)if(w[t]){a+=q[t]*s[t]/w[t];b+=q[t];}return b?a/b:3;}
 /* basın puanının beklenen değeri (rastgelelik ve hoşgörü hariç); finishProject ile aynı terimler */
 function devRev(d,avg){const r=spec(d,avg||3);if(r.err)return {r,err:r.err};const price=d.cat==='app'?CATS.app.arpu:(d.price>0?d.price:r.fair),ref=CATS[d.cat].ref,fairP=ref?ref*Math.pow(r.v,1.2)/Math.max(price,0.01):1;
@@ -39,10 +39,11 @@ function dtLabel(d,k){const [t,a,b,n]=k.split('|');
 const DT_SEG={eco:LANG_EN?'budget buyers':'fiyat odaklı alıcı',main:LANG_EN?'mainstream buyers':'ana akım alıcı',pro:LANG_EN?'discerning buyers':'seçici alıcı'};
 function dtSeg(cat,f0,f1){if(!f1)return '';const a=faFx(cat,f0).seg,b=faFx(cat,f1).seg;let k='',m=-0.01;for(const s in b){const x=b[s]/a[s]-1;if(x<m){m=x;k=s;}}return k?`${DT_SEG[k]} −${pctN(Math.round(-m*100))}`:'';}
 /* bedel: uzayan süre, düşen birim kâr, artan hata riski, düşen talep */
+const dtLess=x=>LANG_EN?`unit profit drops by ${money(x)}`:`birim kâr ${money(x)} azalır`;
 function dtCost(d,x,E0,E){const o=[];const dd=isFinite(E.eta)&&isFinite(E0.eta)?Math.ceil(E.eta)-Math.ceil(E0.eta):0;
   const wk=r=>Object.values(r.req).reduce((a,b)=>a+b,0),wq=wk(E.r)/Math.max(1,wk(E0.r))-1;
   if(dd>0)o.push(`+${dd} ${LANG_EN?(dd===1?'day':'days'):'gün'}`);else if(!isFinite(E0.eta)&&wq>0.004)o.push(`${LANG_EN?'work':'iş'} +${pctN(Math.max(1,Math.round(wq*100)))}`);
-  if(d.cat!=='app'){const u0=E0.price-E0.r.uc,u1=E.price-E.r.uc;if(u1<u0-Math.max(0.01,Math.abs(u0)*0.01))o.push(`${LANG_EN?'unit profit':'birim kâr'} −${money(u0-u1)}`);else if(E.r.uc>E0.r.uc*1.01)o.push(`${LANG_EN?'unit cost':'birim maliyet'} +${money(E.r.uc-E0.r.uc)}`);}
+  if(d.cat!=='app'){const u0=E0.price-E0.r.uc,u1=E.price-E.r.uc;if(u1<u0-Math.max(0.01,Math.abs(u0)*0.01))o.push(dtLess(u0-u1));else if(E.r.uc>E0.r.uc*1.01)o.push(`${LANG_EN?'unit cost':'birim maliyet'} +${money(E.r.uc-E0.r.uc)}`);}
   const r0=d.focus?faFx(d.cat,d.focus).risk:1,r1=x.focus?faFx(x.cat,x.focus).risk:1;if(r1>r0+0.005)o.push(`${LANG_EN?'bug risk':'hata riski'} +${pctN(Math.round((r1/r0-1)*100))}`);
   const q=E.units/Math.max(1,E0.units)-1;if(q<-0.01)o.push(`${LANG_EN?'demand':'talep'} −${pctN(Math.round(-q*100))}`);
   const sg=dtSeg(d.cat,d.focus,x.focus);if(sg)o.push(sg);return o.slice(0,2).join(' · ');}
@@ -91,7 +92,7 @@ function updTips(p){const [f1,add]=updSel(p),f=f1||{...faOf(p)},b=faOf(p),roles=
   const L=Object.values(T).sort((a,b)=>b.R.mid-a.R.mid).slice(0,3),wk=r=>Object.values(r).reduce((a,b)=>a+b,0),w0=wk(updPlan(p,'major',add).req);
   for(const o of L){const a=o.k.split('|')[1];
     if(o.t==='hr'||o.t==='rs')dtGoTxt(o,a);
-    else if(o.t==='pr'){o.n=dtLabel(B.d,o.k);o.s=`${LANG_EN?'unit profit':'birim kâr'} −${money(p.price-o.q)}`;}
+    else if(o.t==='pr'){o.n=dtLabel(B.d,o.k);o.s=dtLess(p.price-o.q);}
     else{o.n=dtLabel(B.d,o.k);const c=[];if(o.t==='ft'){const w=wk(updPlan(p,'major',o.add).req)/Math.max(1,w0)-1;if(w>0.004)c.push(`${LANG_EN?'work':'iş'} +${pctN(Math.max(1,Math.round(w*100)))}`);}
       if(HW.includes(p.cat)&&o.R.r.uc>B.r.uc*1.01)c.push(`${LANG_EN?'unit cost':'birim maliyet'} +${money(o.R.r.uc-B.r.uc)}`);
       if(o.f){const s=dtSeg(p.cat,f,o.f);if(s)c.push(s);}o.s=c.slice(0,2).join(' · ')||(LANG_EN?'no extra cost':'ek bedeli yok');}}

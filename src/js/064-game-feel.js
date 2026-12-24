@@ -1,5 +1,7 @@
 /* ============================== GAME FEEL ============================== */
 const feelOn=()=>!PREF.feelOff&&document.visibilityState==='visible'&&G&&G.speed>0;
+/* lansman kutlaması ya da kilometre taşı kartı ekrandayken takvim bekler */
+const feelHold=()=>!!(document.getElementById('lmom')||document.getElementById('mscard'));
 function cashDisp(){return UI.cashDisp==null?G.cash:UI.cashDisp;}
 (function cashTick(){if(G){const t=G.cash,c=UI.cashDisp;if(c==null||reduceMotion()||PREF.feelOff||Math.abs(t-c)<Math.max(1,Math.abs(t)*0.002))UI.cashDisp=t;else{UI.cashDisp=c+(t-c)*0.16;const el=document.querySelector('#stats .stat b');if(el)el.textContent=money(UI.cashDisp);}}requestAnimationFrame(cashTick);})();
 function feelMonth(rev,profit){try{msCheck();}catch(e){}try{feelPulse(profit);}catch(e){}if(!feelOn())return;const s=document.querySelector('#stats .stat');if(!s)return;const r=s.getBoundingClientRect(),el=document.createElement('div');el.className='fly '+(profit>=0?'pos':'neg');

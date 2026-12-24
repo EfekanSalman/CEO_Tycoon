@@ -31,6 +31,14 @@ function bmProb(m,it,cur){const P=BM_PROP[it.k],L=G.life,st=it.st;let p=P.like[m
   if(st)p+=st*(0.04+(L.conf-50)/400+(m.rel-50)/400+(cur.lob===m.id?0.25:0)+(m.t==='cof'&&G.cof?(G.cof.mood-50)/150:0));
   return clamp(p,0.03,0.97);}
 const bmVotesMe=()=>founderSafe()?1:0;
+/* toplantılar dışarıdan ortak varsa (yatırım, halka arz, satılmış pay) ya da ekip 10 kişiye ulaşınca başlar; kurul bölümü menüde yeni açıldıysa 30 gün beklenir */
+const BM_EMP=10,BM_WAIT=30;
+const bmOutside=()=>{const C=G.cof,in0=C?(C.st==='left'?C.kept||0:C.eq||0):0;return Object.keys(G.rounds||{}).length>0||!!G.pub||1-G.equity-in0>0.08;};
+const bmBase=()=>bmOutside()||G.emps.length>=BM_EMP||!!(G.bm&&G.bm.hist.length);
+function bmReady(){if(!bmBase())return false;if(!gradOn()||G.bm.hist.length)return true;const u=navState().un['fin:kurul'];return u!=null&&G.day-u>=BM_WAIT;}
+/* ilk kaçırılan toplantının cezası yoktur */
+const bmPen=()=>G.bm&&G.bm.hist.length?6:0;
+const bmMissTxt=()=>bmPen()?(LANG_EN?"you're marked absent, board confidence −6":'katılmamış sayılırsın, kurul güveni −6'):(LANG_EN?'the board decides without you (no penalty the first time)':'kurul sensiz karar verir (ilk seferde ceza yok)');
 function bmOpen(){const B=G.bm;bmSync();const ks=Object.keys(BM_PROP).filter(k=>BM_PROP[k].ok());B.next=G.day+90;if(!ks.length||!B.mem.length)return;
   for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}
   const used=new Set(),sc=(m,P)=>P.like[m.p]-(used.has(m.id)?0.35:0)+rnd(-0.1,0.1);const items=ks.slice(0,Math.min(3,ks.length)).map(k=>{const P=BM_PROP[k],best=B.mem.map(m=>[m,sc(m,P)]).sort((a,b)=>b[1]-a[1])[0][0];used.add(best.id);return {k,by:best.id,st:0};});
@@ -39,8 +47,9 @@ function bmDaily(){const B=G.bm;if(!B||!G.life||G.over)return;if(!boardOn()){if(
   if(!B.mem.length||G.day%30===0)bmSync();
   for(const m of B.mem)m.rel+=(50-m.rel)*0.008;
   if(B.cur){if(B.cur.res){B.cur=null;return;}if(G.day-B.cur.d>=14){bmVote(true);B.cur=null;return;}if(!ibOn()&&!UI.modal&&!G.pending&&!tutBusy()){if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}return;}
+  if(!bmBase()){B.next=null;return;}
   if(B.next==null)B.next=G.day+45;
-  if(G.day>=B.next&&!G.pending&&!UI.modal&&!tutBusy()&&!G.stage)bmOpen();}
+  if(G.day>=B.next&&bmReady()&&!G.pending&&!UI.modal&&!tutBusy()&&!G.stage)bmOpen();}
 function bmVote(absent){const B=G.bm,C=B.cur,L=G.life;if(!C||C.res)return;if(absent)for(const it of C.items)it.st=0;
   const res=C.items.map(it=>{const votes=B.mem.map(m=>({id:m.id,y:Math.random()<bmProb(m,it,C)}));let y=votes.filter(v=>v.y).length,n=votes.length-y;
     if(it.st>0)y+=bmVotesMe();else if(it.st<0)n+=bmVotesMe();const pass=y>n;
@@ -48,11 +57,11 @@ function bmVote(absent){const B=G.bm,C=B.cur,L=G.life;if(!C||C.res)return;if(abs
     if(it.st){const win=pass===(it.st>0);L.conf=clamp(L.conf+(win?1.5:-2),0,100);if(win)B.won++;else B.lost++;
       for(const v of votes){const m=B.mem.find(x=>x.id===v.id);if(!m)continue;if(v.y===(it.st>0))m.rel=clamp(m.rel+1,0,100);else if(it.by===m.id&&win)m.rel=clamp(m.rel-5,0,100);}}
     return {k:it.k,by:it.by,st:it.st,pass,y,n,votes};});
-  if(absent)L.conf=clamp(L.conf-6,0,100);
+  const pen=absent?bmPen():0;if(pen)L.conf=clamp(L.conf-pen,0,100);
   C.res=res;const np=res.filter(r=>r.pass).length;
   B.hist.unshift({d:C.d,items:res.map(r=>({k:r.k,n:BM_PROP[r.k].n,by:(B.mem.find(m=>m.id===r.by)||{}).n||'',pass:r.pass,y:r.y,no:r.n,st:r.st})),abs:!!absent});if(B.hist.length>12)B.hist.pop();
   (G.flags=G.flags||{}).bmWin=Math.max(G.flags.bmWin||0,B.won);
-  news(absent?(LANG_EN?`You skipped the board meeting. The board made ${np}/${res.length} decisions without you; confidence −6.`:`Yönetim kurulu toplantısına katılmadın. Kurul ${np}/${res.length} kararı sensiz aldı; güven −6.`):(LANG_EN?`Board meeting over: ${np} of ${res.length} agenda items passed.`:`Yönetim kurulu toplantısı bitti: ${res.length} gündem maddesinden ${np} tanesi kabul edildi.`),absent?'bad':'',true);
+  news(absent?(LANG_EN?`You skipped the board meeting. The board made ${np}/${res.length} decisions without you${pen?'; confidence −6':'; no penalty the first time'}.`:`Yönetim kurulu toplantısına katılmadın. Kurul ${np}/${res.length} kararı sensiz aldı${pen?'; güven −6':'; ilk seferde ceza yok'}.`):(LANG_EN?`Board meeting over: ${np} of ${res.length} agenda items passed.`:`Yönetim kurulu toplantısı bitti: ${res.length} gündem maddesinden ${np} tanesi kabul edildi.`),absent?'bad':'',true);
   if(!absent)ceoXP(15,(LANG_EN?"Board meeting":'Kurul toplantısı'));}
 function bmClose(){const B=G.bm;if(B&&B.cur&&B.cur.res)B.cur=null;closeModal();if(G.prevSpeed&&!G.over&&!G.pending)G.speed=G.prevSpeed;}
 function bmAva(m,s=36){const h=strHash(m.n)%360,ini=m.n.split(' ').map(w=>w[0]).slice(0,2).join('');return `<span class="bm-ava" style="--h:${h};width:${s}px;height:${s}px;font-size:${Math.round(s*0.38)}px" aria-hidden="true">${esc(ini)}</span>`;}
@@ -82,11 +91,11 @@ function vBmModal(){const B=G.bm,C=B.cur,L=G.life;if(!C)return '';const mem=B.me
     <p class="small muted">Choose your position on each item. Members vote by their own priorities; if confidence is high and you get along with a member, they listen to you. ${founderSafe()?"Since you hold a majority of shares, <b>you also get a vote</b>.":"Your stake is below 50%: <b>you have no vote</b>, you can only persuade members."} Ties mean the item is rejected. Every vote you win raises confidence; every vote you lose lowers it.</p>
     <div class="bm-mems">${ms}</div>${C.lob?'':`<div class="small muted">You can meet one member before the meeting (${money(lobC)}, once per meeting).</div>`}
     <div class="col" style="gap:10px">${its}</div>
-    <div class="row"><button class="btn primary" data-act="bmvote">Go to vote</button><button class="btn ghost" data-act="bmabs" title="The board decides without you; confidence −6">Skip</button></div>`:`<div class="row between" style="gap:10px;align-items:flex-start"><div><div class="eyebrow">Yönetim kurulu · ${q}. çeyrek toplantısı · ${fmtDate(C.d)}</div><h2 style="margin:2px 0 0">Gündem: ${C.items.length} karar</h2></div><span class="chip ${L.conf>=55?'st-ok':L.conf>=30?'st-warn':'st-bad'}">Kurul güveni ${Math.round(L.conf)}</span></div>
+    <div class="row"><button class="btn primary" data-act="bmvote">Go to vote</button><button class="btn ghost" data-act="bmabs" title="The board decides without you; ${bmPen()?'confidence −6':'no penalty the first time'}">Skip</button></div>`:`<div class="row between" style="gap:10px;align-items:flex-start"><div><div class="eyebrow">Yönetim kurulu · ${q}. çeyrek toplantısı · ${fmtDate(C.d)}</div><h2 style="margin:2px 0 0">Gündem: ${C.items.length} karar</h2></div><span class="chip ${L.conf>=55?'st-ok':L.conf>=30?'st-warn':'st-bad'}">Kurul güveni ${Math.round(L.conf)}</span></div>
     <p class="small muted">Her madde için tutumunu seç. Üyeler kendi önceliklerine göre oy verir; güven yüksekse ve üyeyle aran iyiyse seni dinlerler. ${founderSafe()?'Hisse çoğunluğun olduğu için <b>senin de bir oyun var</b>.':'Hissen %50\'nin altında: <b>oy hakkın yok</b>, yalnızca üyeleri ikna edebilirsin.'} Eşitlikte madde reddedilir. Kazandığın her oylama güveni artırır, kaybettiğin düşürür.</p>
     <div class="bm-mems">${ms}</div>${C.lob?'':`<div class="small muted">Bir üyeyle toplantı öncesi görüşebilirsin (${money(lobC)}, toplantı başına bir kez).</div>`}
     <div class="col" style="gap:10px">${its}</div>
-    <div class="row"><button class="btn primary" data-act="bmvote">Oylamaya geç</button><button class="btn ghost" data-act="bmabs" title="Kurul kararları sensiz alır; güven −6">Katılma</button></div>`);}
+    <div class="row"><button class="btn primary" data-act="bmvote">Oylamaya geç</button><button class="btn ghost" data-act="bmabs" title="Kurul kararları sensiz alır; ${bmPen()?'güven −6':'ilk seferde ceza yok'}">Katılma</button></div>`);}
 function vBoard(){const B=G.bm,L=G.life;
   if(!B||!L||!boardOn())return (LANG_EN?`<section class="panel"><div class="ph"><h2>Board${helpBtn('board')}</h2></div><div class="pb"><p class="small muted">You own the whole company, so you don't have a board yet. Once you take your first funding round or add a co-founder, a board is formed and meets every quarter.</p></div></section>`:`<section class="panel"><div class="ph"><h2>Yönetim kurulu${helpBtn('board')}</h2></div><div class="pb"><p class="small muted">Şirketin tamamı sende olduğu için henüz bir yönetim kurulun yok. İlk yatırım turunu aldığında ya da kurucu ortak eklediğinde kurul kurulur ve her çeyrek toplanır.</p></div></section>`);
   const fxL=[B.fx.rnd>G.day?(LANG_EN?`R&D budget: research +15% (until ${fmtDate(B.fx.rnd)})`:`Ar-Ge bütçesi: araştırma +%15 (${fmtDate(B.fx.rnd)}'e kadar)`):'',B.fx.mkt>G.day?(LANG_EN?`Marketing push: appeal +5% (until ${fmtDate(B.fx.mkt)})`:`Pazarlama atağı: cazibe +%5 (${fmtDate(B.fx.mkt)}'e kadar)`):''].filter(Boolean);
@@ -95,13 +104,13 @@ function vBoard(){const B=G.bm,L=G.life;
     <div class="row" style="gap:6px;align-items:center"><span class="small muted">İlişki</span><div class="bar" style="flex:1"><i style="width:${m.rel}%;background:${m.rel>=55?'var(--ok)':m.rel>=40?'var(--warn)':'var(--bad)'}"></i></div><span class="small num">${Math.round(m.rel)}</span></div></div></div>`)).join('');
   const hist=B.hist.flatMap(h=>h.items.map((it,i)=>`<tr><td class="num">${i?'':fmtDate(h.d)}</td><td>${esc(it.n)}${it.by?`<div class="small muted">${esc(it.by)}</div>`:''}</td><td><span class="chip ${it.pass?'st-ok':'st-bad'}">${it.pass?(LANG_EN?"Passed":'Kabul'):(LANG_EN?"Rejected":'Ret')}</span></td><td class="r num">${it.y}–${it.no}</td><td>${h.abs?(LANG_EN?"<span class=\"muted\">didn't attend</span>":'<span class="muted">katılmadın</span>'):it.st>0?(LANG_EN?"For":'Destek'):it.st<0?(LANG_EN?"Against":'Karşı'):(LANG_EN?"Abstain":'Çekimser')}</td></tr>`)).join('');
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Board${helpBtn('board')}</h2><span class="sub">${B.mem.length} members · meets every quarter</span></div>
-    <div class="kpis" style="border-top:0"><div class="kpi"><span>Board confidence</span><b class="${L.conf>=55?'pos':L.conf>=30?'warn':'neg'}">${Math.round(L.conf)}</b></div><div class="kpi"><span>Next meeting</span><b>${B.cur?"Now":fmtDate(Math.max(G.day,B.next||G.day))}</b></div><div class="kpi"><span>Votes won</span><b>${B.won}</b></div><div class="kpi"><span>Lost</span><b>${B.lost}</b></div><div class="kpi"><span>Your vote</span><b>${bmVotesMe()?"Yes":"No"}</b></div></div>
+    <div class="kpis" style="border-top:0"><div class="kpi"><span>Board confidence</span><b class="${L.conf>=55?'pos':L.conf>=30?'warn':'neg'}">${Math.round(L.conf)}</b></div><div class="kpi"><span>Next meeting</span><b>${B.cur?"Now":B.next==null?'—':fmtDate(Math.max(G.day,B.next))}</b></div><div class="kpi"><span>Votes won</span><b>${B.won}</b></div><div class="kpi"><span>Lost</span><b>${B.lost}</b></div><div class="kpi"><span>Your vote</span><b>${bmVotesMe()?"Yes":"No"}</b></div></div>
     <div class="pb col">${B.cur&&!B.cur.res?`<div class="row between"><b>A board meeting awaits you.</b><button class="btn primary sm" data-act="bmopen">Go to meeting</button></div>`:''}
       <div class="grid3">${ms}</div>
       ${fxL.length?`<div class="small"><b>Active board decisions:</b> ${fxL.join(' · ')}</div>`:''}
       <p class="small muted">Members' priorities drive their votes: growth hawks like R&D and new markets, cash hawks like dividends and salary discipline, and the cautious like paying down debt. Your relationship strengthens with members who vote the same way you do on items you support. ${founderSafe()?"Since you hold more than 50% of the shares, you also get a vote.":"Since your stake is below 50%, you have no vote; you can only persuade."} Tied votes mean the item is rejected.</p></div></section>
     ${hist?`<section class="panel"><div class="ph"><h2>Board decisions</h2><span class="sub">Last ${B.hist.length} meetings</span></div><div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Item</th><th>Result</th><th class="r">Votes</th><th>Your position</th></tr></thead><tbody>${hist}</tbody></table></div></section>`:''}`:`<section class="panel"><div class="ph"><h2>Yönetim kurulu${helpBtn('board')}</h2><span class="sub">${B.mem.length} üye · her çeyrek toplanır</span></div>
-    <div class="kpis" style="border-top:0"><div class="kpi"><span>Kurul güveni</span><b class="${L.conf>=55?'pos':L.conf>=30?'warn':'neg'}">${Math.round(L.conf)}</b></div><div class="kpi"><span>Sonraki toplantı</span><b>${B.cur?'Şimdi':fmtDate(Math.max(G.day,B.next||G.day))}</b></div><div class="kpi"><span>Kazanılan oylama</span><b>${B.won}</b></div><div class="kpi"><span>Kaybedilen</span><b>${B.lost}</b></div><div class="kpi"><span>Oy hakkın</span><b>${bmVotesMe()?'Var':'Yok'}</b></div></div>
+    <div class="kpis" style="border-top:0"><div class="kpi"><span>Kurul güveni</span><b class="${L.conf>=55?'pos':L.conf>=30?'warn':'neg'}">${Math.round(L.conf)}</b></div><div class="kpi"><span>Sonraki toplantı</span><b>${B.cur?'Şimdi':B.next==null?'—':fmtDate(Math.max(G.day,B.next))}</b></div><div class="kpi"><span>Kazanılan oylama</span><b>${B.won}</b></div><div class="kpi"><span>Kaybedilen</span><b>${B.lost}</b></div><div class="kpi"><span>Oy hakkın</span><b>${bmVotesMe()?'Var':'Yok'}</b></div></div>
     <div class="pb col">${B.cur&&!B.cur.res?`<div class="row between"><b>Kurul toplantısı seni bekliyor.</b><button class="btn primary sm" data-act="bmopen">Toplantıya git</button></div>`:''}
       <div class="grid3">${ms}</div>
       ${fxL.length?`<div class="small"><b>Süren kurul kararları:</b> ${fxL.join(' · ')}</div>`:''}

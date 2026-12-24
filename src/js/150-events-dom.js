@@ -64,6 +64,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='pitch'){pitchQuit();return;}
   if(e.key==='Escape'&&UI.modal&&(UI.modal.kind==='feed'||UI.modal.kind==='inbox')){closeModal();return;}
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='help'){closeModal();return;}
+  if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='presser'&&(!UI.ps||UI.ps.i>=UI.ps.qs.length)){act('psend',{});return;}
   if(UI.edit&&UI.tab==='office'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
     if(e.key==='r'||e.key==='R'){UI.rot=UI.rot?0:1;OV.ghostKey=null;UI.force=true;render();return;}
     if(e.key==='Escape'){if(UI.placing)UI.placing=null;else UI.edit=false;UI.selFurn=null;UI.force=true;render();return;}

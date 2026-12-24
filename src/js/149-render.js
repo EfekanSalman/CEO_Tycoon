@@ -10,6 +10,7 @@ function patch(el,html,fx){
       if(from===document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(from.tagName)&&from.type!=='checkbox')return false;
       if(from.tagName==='CANVAS')return false;
       if(from.classList&&from.classList.contains('hov'))return false;
+      if(to.tagName==='SELECT'&&!to.multiple&&to.options.length&&!to.querySelector('option[selected]')){/* seçili işareti olmayan liste boş görünmesin */const o=[...to.options].find(o=>o.value===from.value)||to.options[0];o.setAttribute('selected','');}
       if(from.tagName==='DETAILS')to.open=from.open;
       return !from.isEqualNode(to);}});
   }else if(el._h!==html){el.innerHTML=html;if(fx)try{fx(el);}catch(e){}}

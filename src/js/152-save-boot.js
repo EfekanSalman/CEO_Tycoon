@@ -30,12 +30,13 @@ const saveNow=()=>{SAVE_Q=0;if(G)save();};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SAVE_Q)saveNow();});
 
 const SPEEDS=[0,1000,350,90];
-let acc=0,lastT=performance.now();
+let acc=0,lastT=performance.now(),holdP=false;
 function loop(now){
   const dt=Math.min(1000,now-lastT);lastT=now;dnUpdate(dt);
-  if(G&&G.speed&&!G.over&&!G.pending){
+  const hold=feelHold();if(hold!==holdP){holdP=hold;if(G){UI.force=true;try{render();}catch(e){errCatch((LANG_EN?"render":'çizim'),e,false);}}}
+  if(G&&G.speed&&!G.over&&!G.pending&&!hold){
     acc+=dt;const per=SPEEDS[G.speed];let n=0;
-    try{while(acc>=per&&n<20&&G.speed){acc-=per;step();n++;}}catch(e){acc=0;errCatch((LANG_EN?"day":'gün'),e);}
+    try{while(acc>=per&&n<20&&G.speed){acc-=per;step();n++;if(feelHold()){acc=0;break;}}}catch(e){acc=0;errCatch((LANG_EN?"day":'gün'),e);}
     if(n>=20)acc=0;
     if(n&&now-lastRender>200){lastRender=now;try{render();}catch(e){errCatch((LANG_EN?"render":'çizim'),e,false);}}
   }

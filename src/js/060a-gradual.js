@@ -10,7 +10,7 @@ const gEmp=n=>()=>G.emps.length>=n,gProd=n=>()=>G.products.filter(p=>p.owner==='
 /* [bölümler, en erken gün, ek koşul]; sıra = öncelik */
 const GRAD=[
   [['market:pazarlama'],30,gProd(1)],[['infra:ofis'],45,gEmp(3)],[['quest'],60],[['skill'],60],[['map'],90],[['team:ortam'],90,gEmp(4)],
-  [['mfg','supply:satin'],0],[['fin:hissedar','fin:kurul'],0,()=>Object.keys(G.rounds||{}).length>0||!!G.pub||G.day>=365],[['res:sokum'],150],[['fin:tablo'],180],[['team:egitim'],180],
+  [['mfg','supply:satin'],0],[['fin:hissedar','fin:kurul'],0,()=>bmBase()],[['res:sokum'],150],[['fin:tablo'],180],[['team:egitim'],180],
   [['stats:grafik','stats:rakip','stats:zaman','stats:haber','stats:odul','stats:basarim','stats:lider','stats:karne'],240],
   [['market:marka'],240,gProd(2)],[['market:bolge'],300,gProd(2)],[['team:yonetim','team:ust'],300,gEmp(8)],[['market:sosyal'],330],[['infra:guvenlik'],330,gEmp(8)],
   [['market:fuar'],360],[['team:kultur'],400,gEmp(10)],[['dpol'],420],[['res:patent'],450],[['market:hi'],480],[['fin:ekonomi'],480],[['res:acik'],540],[['team:yetenek'],540],
@@ -44,7 +44,7 @@ function gradAll(){const N=navState();G.grad.on=false;for(const k of gradLeaves(
 const firstS=t=>{const m=String(t).match(/^.*?[.!?;:](\s|$)/);return (m?m[0]:String(t)).trim().replace(/[;:]$/,'.');};
 const gradLine=k=>TIPS[k]?firstS(TIPS[k][1]):'';
 /* köşe kartı: yeni açılan bölüm; bakılana ya da kapatılana kadar durur */
-function vGradCard(){if(!gradOn()||UI.modal||G.over||!G.grad.last||document.getElementById('lmom')||tutBusy()||(tutTab()&&leafIs(tutTab())))return '';const L=G.grad.last,k=L.k,more=L.ks.length-1;
+function vGradCard(){if(!gradOn()||UI.modal||G.over||!G.grad.last||feelHold()||tutBusy()||(tutTab()&&leafIs(tutTab())))return '';const L=G.grad.last,k=L.k,more=L.ks.length-1;
   return `<div class="grc" role="status"><span class="grc-ic">${leafIc(k)}</span><div class="grc-b"><span class="eyebrow">${LANG_EN?'New feature':'Yeni özellik'}</span><b>${esc(leafName(k))}${more>0?` <small class="muted">+${more}</small>`:''}</b><span class="small">${esc(gradLine(k))}</span>
     <span class="row"><button class="btn sm primary" data-act="tab" data-tab="${k}">${LANG_EN?'Take a look':'Göster'}</button><button class="btn sm ghost" data-act="gradlater">${LANG_EN?'Later':'Sonra'}</button></span></div></div>`;}
 /* "yakında" listesi: kapalı bölümler simge olarak, sıradaki üçü belirgin */

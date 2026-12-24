@@ -25,14 +25,15 @@ function msReached(){const out=[],h=G.hist[G.hist.length-1]||{},I=infl(),v=valua
   const np=myActive().length;for(const t of MS_PROD)if(np>=t)out.push({id:'prod'+t,k:'prods',big:false,t:LANG_EN?`${t} products on the market`:`Piyasada ${t} ürün`,s:LANG_EN?'Your portfolio keeps growing.':'Portföyün büyüyor.'});
   const sc=G.scn;if(sc&&sc.got){const gs=scnGoals();for(const i in sc.got)if(sc.got[i]!=null&&gs[i])out.push({id:`goal${sc.id}_${i}`,k:'goal',big:true,t:LANG_EN?'Scenario goal reached':'Senaryo hedefi tamam',s:gs[i].n});}
   return out;}
-function msCheck(){if(!G)return;const first=!G.ms||(!G.ms._&&!Object.keys(G.ms).length&&G.hist.length<=1);G.ms=G.ms||{};G.ms._=1;const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;if(!first)nw.push(m);}
+function msCheck(){if(!G)return;const first=!G.ms||(!G.ms._&&!Object.keys(G.ms).length&&G.hist.length<=1);G.ms=G.ms||{};G.ms._=1;const nw=[];for(const m of msReached())if(!G.ms[m.id]){G.ms[m.id]=G.day;m.d=G.day;if(!first)nw.push(m);}
   if(!nw.length)return;UI.msQ=(UI.msQ||[]).concat(nw).slice(-4);msShow();}
 function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))return;
-  if(!feelOn()||UI.modal){if(!UI.msWait){UI.msWait=setTimeout(()=>{UI.msWait=null;msShow();},1500);}return;}
-  if(document.getElementById('lmom')){setTimeout(msShow,1200);return;}
+  if(!feelOn()||UI.modal||document.getElementById('lmom')){if(!UI.msWait){UI.msWait=setTimeout(()=>{UI.msWait=null;msShow();},300);}return;}
   const m=UI.msQ.shift(),el=document.createElement('div');el.id='mscard';el._m=m;el.className='mscard'+(m.big?' big':'');el.setAttribute('role','status');
-  el.innerHTML=`<div class="ms-in"><span class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MS_IC[m.k]||MS_IC.goal}</svg></span><span class="eyebrow">${LANG_EN?'Milestone':'Kilometre taşı'}</span><b class="ms-t">${esc(m.t)}</b><span class="ms-s">${esc(m.s)}</span></div>`;
-  document.body.appendChild(el);el.addEventListener('click',()=>el.remove());try{sfx('ach');}catch(e){}
+  el.innerHTML=`<div class="ms-in"><span class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MS_IC[m.k]||MS_IC.goal}</svg></span><span class="eyebrow">${LANG_EN?'Milestone':'Kilometre taşı'}${m.d!=null&&G.day-m.d>20?' · '+fmtDate(m.d):''}</span><b class="ms-t">${esc(m.t)}</b><span class="ms-s">${esc(m.s)}</span></div>`;
+  document.body.appendChild(el);el.addEventListener('click',()=>el.remove());
+  /* öğretici şeridini örtmesin */{const c=document.querySelector('.coach'),r=c&&c.getBoundingClientRect(),q=el.getBoundingClientRect();if(r&&r.height&&r.bottom>q.top&&r.top<q.bottom)el.style.top=Math.min(window.innerHeight-q.height-90,Math.round(r.bottom+12))+'px';}
+ try{sfx('ach');}catch(e){}
   if(m.big&&!m.cf){m.cf=1;feelConfetti(90);}
   setTimeout(()=>{if(el.isConnected){el.classList.add('out');setTimeout(()=>{el.remove();msShow();},300);}else msShow();},m.big?3400:2600);}
 /* pencere açılırken ekrandaki kart sıraya geri döner, pencere kapanınca gösterilir (kararın üstünü örtmesin) */

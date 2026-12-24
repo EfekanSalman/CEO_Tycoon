@@ -20,7 +20,8 @@ const mentorCands=e=>(e.level||0)>=2||e.founder||e.intern?[]:G.emps.filter(m=>m!
 // takım kimyası
 const CHEM={key:'',m:{}};
 function chemOf(pr){const k=tdKey();if(CHEM.key!==k){CHEM.key=k;CHEM.m={};}if(CHEM.m[pr.id])return CHEM.m[pr.id];
-  const T=G.emps.filter(e=>e.proj===pr.id&&!e.leave),why=[];let v=0;
+  return CHEM.m[pr.id]=chemCalc(G.emps.filter(e=>e.proj===pr.id&&!e.leave));}
+function chemCalc(T){const why=[];let v=0;
   if(T.length>=2){const n=t=>T.filter(e=>hasT(e,t)).length,tox=T.filter(isToxic).length;
     if(n('helper')){const x=Math.min(0.04,0.02*n('helper'));v+=x;why.push([(LANG_EN?"Helpful team members":'Yardımsever ekip üyeleri'),x]);}
     if(n('leader')){v+=0.03;why.push([(LANG_EN?"Has a natural leader":'Lider ruhlu biri var'),0.03]);}
@@ -31,7 +32,7 @@ function chemOf(pr){const k=tdKey();if(CHEM.key!==k){CHEM.key=k;CHEM.m={};}if(CH
     if(n('fast')&&n('lazy')){v-=0.02;why.push([(LANG_EN?"Friction between hard worker and slacker":'Çalışkan ile tembel arasında sürtüşme'),-0.02]);}
     if(n('perf')&&n('careless')){v-=0.02;why.push([(LANG_EN?"Perfectionist and sloppy don't get along":'Mükemmeliyetçi ile dağınık anlaşamıyor'),-0.02]);}
     if(T.length>10){const x=-Math.min(0.05,0.01*(T.length-10));v+=x;why.push([(LANG_EN?"Crowded team, hard to coordinate":'Kalabalık ekip, koordinasyon zor'),x]);}}
-  return CHEM.m[pr.id]={v:clamp(v,-0.1,0.1),why,n:T.length};}
+  return {v:clamp(v,-0.1,0.1),why,n:T.length};}
 function teamMult(e,pr){return specMult(e,pr)*(1+chemOf(pr).v)*(1-0.03*menteesOf(e).length);}
 function chemTag(pr){const c=chemOf(pr);if(c.n<2||!c.why.length)return '';const p=Math.round(c.v*100);
   return (LANG_EN?` · <span class="${p>0?'pos':p<0?'neg':'muted'}" title="${esc(c.why.map(([t,x])=>`${t} ${x>0?'+':'−'}${pctN(Math.abs(Math.round(x*100)))}`).join(' · '))}">chemistry ${p>0?'+':p<0?'−':''}${pctN(Math.abs(p))}</span>`:` · <span class="${p>0?'pos':p<0?'neg':'muted'}" title="${esc(c.why.map(([t,x])=>`${t} ${x>0?'+':'−'}${pctN(Math.abs(Math.round(x*100)))}`).join(' · '))}">uyum ${p>0?'+':p<0?'−':''}${pctN(Math.abs(p))}</span>`);}
