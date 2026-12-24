@@ -23,8 +23,16 @@ const ibCount=()=>G?(G.inbox||[]).length+(ibBm()?1:0)+prOwed().length+(G.pending
 function ibAdd(id,d){if(!G.inbox)G.inbox=[];if(G.inbox.some(x=>x.id===id))return;const c=ibCfg(id);let days=c.days||10;if(id==='mrgev'&&G.mrg&&G.mrg.cur)days=Math.max(3,G.mrg.cur.at-G.day-1);
   G.ibN=(G.ibN||0)+1;const it={key:G.ibN,id,d,at:G.day,until:G.day+days};G.inbox.push(it);const v=ibView(it);tkPush({t:(LANG_EN?`Decision pending: ${v?v.t:"new decision"} (${days} days)`:`Karar bekliyor: ${v?v.t:'yeni karar'} (${days} gün)`),k:'dec'});sfx('bad');}
 function triggerChoice(id,d,now){if(G&&G.simple&&SIMPLE_EV.includes(id)&&!ibCfg(id).u&&simpleAutoDecide(id,d))return;if(G&&ibOn()&&!now&&!ibCfg(id).u){ibAdd(id,d);return;}G.pending={id,d};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
-function ibOpen(key){const it=(G.inbox||[]).find(x=>x.key===key);if(!it||G.pending)return;if(!ibView(it)){G.inbox=G.inbox.filter(x=>x!==it);return;}G.pending={id:it.id,d:it.d,ib:it.key};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
-function ibDaily(){if(!G.inbox||!G.inbox.length)return;for(const it of G.inbox.slice()){if(G.pending&&G.pending.ib===it.key)continue;const E=EVD[it.id];if(!E){G.inbox=G.inbox.filter(x=>x!==it);continue;}
+/* karar kutusu açıkken takvim bekler: okurken süre dolmasın */
+const ibHold=()=>!!UI.modal&&UI.modal.kind==='inbox';
+/* konusu ortadan kalkan karar (ürün, çalışan ya da rakip artık yok) kutudan düşer */
+function ibDrop(it){G.inbox=G.inbox.filter(x=>x!==it);news(LANG_EN?'A pending decision no longer applies and was removed.':'Bekleyen bir karar geçerliliğini yitirdi, kutudan çıkarıldı.','',true);}
+/* karar açılamıyorsa nedenini söyler; başka bekleyen varsa kutu yeniden açılır */
+function ibGone(t){showToast(t,'bad');if(ibCount())openModal('inbox');}
+function ibOpen(key){if(G.pending){openModal('event');return;}const it=(G.inbox||[]).find(x=>x.key===key);
+  if(!it){ibGone(LANG_EN?'This decision has already expired; see News for the result.':'Bu kararın süresi doldu; sonucu Haberler\'de.');return;}
+  if(!ibView(it)){ibDrop(it);ibGone(LANG_EN?'This decision no longer applies.':'Bu karar artık geçerli değil.');return;}G.pending={id:it.id,d:it.d,ib:it.key};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
+function ibDaily(){if(!G.inbox||!G.inbox.length)return;for(const it of G.inbox.slice()){if(G.pending&&G.pending.ib===it.key)continue;const E=EVD[it.id];if(!E){G.inbox=G.inbox.filter(x=>x!==it);continue;}if(!ibView(it)){ibDrop(it);continue;}
   if(G.day>=it.until){G.inbox=G.inbox.filter(x=>x!==it);const v=ibView(it),i=ibDefI(it);try{E.pick(it.d,i);}catch(e){}news((LANG_EN?`Decision expired: ${v?v.t:'karar'} → ${v&&v.o[i]?v.o[i].t:"default option"}.`:`Süresi dolan karar: ${v?v.t:'karar'} → ${v&&v.o[i]?v.o[i].t:'varsayılan seçenek'}.`),'',true);}}}
 function runToCheck(){if(G.runTo!=null&&G.day>=G.runTo){G.runTo=null;G.prevSpeed=G.speed||G.prevSpeed;G.speed=0;showToast((LANG_EN?"Month end: game paused.":'Ay sonu: oyun duraklatıldı.'));}}
 /* telafi sözü kartı */
@@ -39,10 +47,10 @@ function vInbox(){const L=(G.inbox||[]).slice().sort((a,b)=>a.until-b.until),bm=
   for(const it of L){const v=ibView(it);if(!v)continue;const left=Math.max(0,it.until-G.day),i=ibDefI(it),tot=Math.max(1,it.until-it.at);
     cards.push(card(v.t,(LANG_EN?`${left} days left · if time runs out: ${v.o[i]?v.o[i].t:"default"}`:`${left} gün kaldı · süre dolarsa: ${v.o[i]?v.o[i].t:'varsayılan'}`),v.b&&v.b.length>170?v.b.slice(0,168)+'…':v.b,(LANG_EN?`<button class="btn sm primary" data-act="ibopen" data-k="${it.key}">Decide</button>`:`<button class="btn sm primary" data-act="ibopen" data-k="${it.key}">Karar ver</button>`),(G.day-it.at)/tot,left<=2));}
   return (LANG_EN?`<div class="eyebrow">Decision inbox</div><h2>${n?`${n} decisions pending`:"No pending decisions"}</h2>
-    <p class="small muted">${ibOn()?"The game keeps running. Only urgent events (ransomware, takeovers, board coups) and a decision about to expire pause it. When a decision expires, the listed default option applies.":"\"Pause on every decision\" is on in settings: decisions open as soon as they arrive."}</p>
+    <p class="small muted">${ibOn()?"The calendar waits while this window is open. Outside it the game keeps running; only urgent events (ransomware, takeovers, board coups) and a decision about to expire pause it. When a decision expires, the listed default option applies.":"\"Pause on every decision\" is on in settings: decisions open as soon as they arrive."}</p>
     <div class="col" style="gap:8px">${cards.join('')||"<div class=\"small muted\">Nothing needs your decision right now.</div>"}</div>
     <div class="row between" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="decide">${ibOn()?"Pause on every decision":"Pause only on urgent decisions"}</button><button class="btn primary" data-act="close">Close</button></div>`:`<div class="eyebrow">Karar kutusu</div><h2>${n?`${n} karar bekliyor`:'Bekleyen karar yok'}</h2>
-    <p class="small muted">${ibOn()?'Oyun akmaya devam ediyor. Yalnızca acil olaylar (fidye, devralma, kurul darbesi) ve süresi dolmak üzere olan karar oyunu durdurur. Süresi dolan kararda yazılı varsayılan seçenek uygulanır.':'Ayarlarda "her kararda dur" seçili: kararlar geldiği anda açılır.'}</p>
+    <p class="small muted">${ibOn()?'Bu pencere açıkken takvim bekler. Kapatınca oyun akar; yalnızca acil olaylar (fidye, devralma, kurul darbesi) ve süresi dolmak üzere olan karar oyunu durdurur. Süresi dolan kararda yazılı varsayılan seçenek uygulanır.':'Ayarlarda "her kararda dur" seçili: kararlar geldiği anda açılır.'}</p>
     <div class="col" style="gap:8px">${cards.join('')||'<div class="small muted">Şu an senden karar bekleyen bir şey yok.</div>'}</div>
     <div class="row between" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="decide">${ibOn()?'Her kararda durmak istiyorum':'Yalnızca acil kararlarda dur'}</button><button class="btn primary" data-act="close">Kapat</button></div>`);}
 
