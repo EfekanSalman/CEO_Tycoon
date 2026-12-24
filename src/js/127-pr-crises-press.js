@@ -63,8 +63,25 @@ function prDaily(){
   for(const l of P.lies.filter(l=>G.day>=l.due)){P.lies=P.lies.filter(x=>x!==l);if(Math.random()<0.55)prStart('lie',{heat:15*l.sev,b:(LANG_EN?`Journalists documented that your statement that ${l.why} was false.`:`Gazeteciler ${l.why} yönündeki açıklamanın doğru olmadığını belgeledi.`)});}
   for(const pr of P.prom.filter(x=>G.day>=x.due||PROM[x.k].done(x))){P.prom=P.prom.filter(x=>x!==pr);
     if(PROM[pr.k].done(pr)){news((LANG_EN?`You kept your promise to the press: ${pr.txt}.`:`Basına verdiğin sözü tuttun: ${pr.txt}.`),'good');G.brand=clamp(G.brand+1,0,100);}
+    /* eski kayıtlar: söz krizinde verilmiş söz yeni bir söz krizi doğurmaz */
+    else if(P.cr.some(c=>c.id===pr.cid&&c.t==='promise')){G.brand=clamp(G.brand-1,0,100);news((LANG_EN?`You broke your promise again: ${pr.txt}. Brand −1.`:`Sözünü yine tutmadın: ${pr.txt}. Marka −1.`),'bad');}
     else prStart('promise',{heat:-8,b:(LANG_EN?`At the press conference you said "${pr.txt}"; the promise wasn't kept.`:`Basın toplantısında "${pr.txt}" demiştin; söz tutulmadı.`)});}
 }
+/* telafi: krizi en çok soğutan yanıt; telafi sözünü de tutar */
+const prCompCost=c=>PR_TYPES[c.t].comp.cost(c);
+function prCompDo(c){const T=PR_TYPES[c.t],k=prCompCost(c);if(c.resp.comp)return false;
+  if(G.cash<k){showToast((LANG_EN?"Not enough cash for compensation.":'Telafi için yeterli nakit yok.'),'bad');return false;}
+  spend(k,'other');prCool(c,'comp',-35);G.brand=clamp(G.brand+1,0,100);if(c.t==='labor')for(const e of G.emps)e.morale=clamp(e.morale+6,0,100);
+  news((LANG_EN?`${T.comp.n} started (${money(k)}). The public reacted positively.`:`${T.comp.n} başladı (${money(k)}). Kamuoyu olumlu karşıladı.`),'good');return true;}
+/* tutulmayı bekleyen telafi sözleri: karar kutusunda kart olarak durur */
+const prOwed=()=>!G||!G.prc?[]:G.prc.prom.filter(x=>x.k==='comp').map(x=>({x,c:G.prc.cr.find(c=>c.id===x.cid&&!c.end&&!c.resp.comp)})).filter(o=>o.c).sort((a,b)=>a.x.due-b.x.due);
+/* basın toplantısı cevabının altındaki kısa not: verdiğin sözün bedeli */
+function prNote(o,c){const T=LANG_EN,f=o.fx||{};
+  if(f.comp)return c.resp.comp?'':(T?`Paid now: ${money(prCompCost(c))}`:`Şimdi ödenir: ${money(prCompCost(c))}`);
+  if(f.prom==='comp')return T?`Promise: pay ${money(prCompCost(c))} within 30 days`:`Söz: 30 gün içinde ${money(prCompCost(c))} ödemen gerekir`;
+  if(f.prom==='launch')return T?'Promise: a product must launch within 90 days':'Söz: 90 gün içinde bir ürün çıkmalı';
+  if(f.prom==='green')return T?'Promise: offset half your emissions within 180 days':'Söz: 180 gün içinde emisyonun yarısı dengelenmeli';
+  if(f.prom==='nolay')return T?'Promise: no layoffs for 180 days':'Söz: 180 gün işten çıkarma yok';return '';}
 const PROM={
   comp:{done:x=>{const c=G.prc.cr.find(y=>y.id===x.cid);return !!(c&&c.resp.comp);}},
   launch:{done:x=>G.products.some(p=>p.owner==='P'&&p.launch>x.d&&!p.acqId)},
@@ -87,8 +104,8 @@ const PQ_CRISIS=[
     {t:(LANG_EN?"We made a mistake, and we take responsibility.":'Hata yaptık, sorumluluğu alıyoruz.'),fx:{h:c.fault?-14:-5,b:c.fault?0.5:-0.5},r:c.fault?(LANG_EN?"Journalists appreciated your honesty.":'Gazeteciler dürüstlüğünü takdir etti.'):(LANG_EN?"An unnecessary apology: some read it as an admission of guilt.":'Gereksiz bir özür: bazıları bunu suç itirafı gibi yorumladı.')},
     {t:(LANG_EN?"The claims are completely unfounded.":'İddialar tamamen asılsız.'),fx:{h:c.fault?-12:-16,lie:c.fault?2:0},r:c.fault?(LANG_EN?"The room went quiet. They're convinced, for now.":'Salon sessizleşti. Şimdilik ikna oldular.'):(LANG_EN?"Your evidence convinced the room.":'Elindeki kanıtlar salonu ikna etti.'),lieWhy:(LANG_EN?"the claims were unfounded":'iddiaların asılsız olduğu')},
     {t:(LANG_EN?"An internal investigation is underway; we'll share the results.":'İç soruşturma sürüyor, sonuçları paylaşacağız.'),fx:{h:-6},r:(LANG_EN?"A cautious answer; not very newsworthy.":'Temkinli bir cevap; haber değeri düşük.')}]}),
-  c=>({q:(LANG_EN?"What will you do for affected customers and employees?":'Etkilenen müşteriler ve çalışanlar için ne yapacaksınız?'),o:[
-    {t:(LANG_EN?"We'll compensate everyone affected within 30 days.":'Etkilenen herkese telafi edeceğiz, 30 gün içinde.'),fx:{h:-12,prom:'comp'},r:(LANG_EN?"A concrete promise. Journalists noted the timeline.":'Somut bir söz. Gazeteciler takvimi not aldı.')},
+  c=>({q:c.t==='promise'?(LANG_EN?"You didn't keep your last promise. What will you do now?":'Son verdiğiniz söz tutulmadı. Şimdi ne yapacaksınız?'):(LANG_EN?"What will you do for affected customers and employees?":'Etkilenen müşteriler ve çalışanlar için ne yapacaksınız?'),o:[
+    ...(c.t==='promise'?[{t:(LANG_EN?"No more dates: we're starting compensation today.":'Yeni tarih yok: telafiyi bugün başlatıyoruz.'),fx:{comp:true},r:(LANG_EN?"Action instead of a promise. The room was convinced.":'Söz yerine iş. Salon ikna oldu.')}]:[{t:(LANG_EN?"We'll compensate everyone affected within 30 days.":'Etkilenen herkese telafi edeceğiz, 30 gün içinde.'),fx:{h:-12,prom:'comp'},r:(LANG_EN?"A concrete promise. Journalists noted the timeline.":'Somut bir söz. Gazeteciler takvimi not aldı.')}]),
     {t:(LANG_EN?"We're reviewing our processes from the ground up.":'Süreçlerimizi baştan gözden geçiriyoruz.'),fx:{h:-6},r:(LANG_EN?"Seen as reasonable but vague.":'Makul ama belirsiz bulundu.')},
     {t:(LANG_EN?"There's nothing we need to do.":'Yapmamız gereken bir şey yok.'),fx:{h:c.fault?10:-2,b:c.fault?-1:0},r:c.fault?(LANG_EN?"Seen as arrogant; it made the headlines.":'Kibirli bulundu; manşetlere taşındı.'):(LANG_EN?"A firm stance; the crisis didn't grow.":'Kararlı bir duruş; kriz büyümedi.')}]}),
   c=>({q:(LANG_EN?"Who in management is responsible for this? Will you resign?":'Yönetim olarak bundan kim sorumlu? İstifa edecek misiniz?'),o:[
@@ -145,6 +162,7 @@ function prConfStart(cid){
 function prAnswer(i){
   const S2=UI.ps;if(!S2)return;const q=S2.qs[S2.i],o=q&&q.o[i];if(!o)return;const f={...o.fx};let r=o.r;
   const c=S2.cid?G.prc.cr.find(x=>x.id===S2.cid):null;
+  if(f.comp&&c&&!c.resp.comp){const h0=c.heat;if(!prCompDo(c))return;S2.h+=c.heat-h0;S2.b+=1;}
   if(f.gamble){if(Math.random()<0.4){f.h=-12;f.b=1;r=(LANG_EN?"Your answer went viral; people loved your confidence.":'Cevabın viral oldu; insanlar özgüvenini sevdi.');}else{f.h=12;f.b=-1.5;r=(LANG_EN?"Seen as arrogant; the video is being shared everywhere.":'Kibirli bulundu; video her yerde paylaşılıyor.');}if(!c)f.h=0;}
   const mk=G.emps.filter(e=>e.role==='mkt'&&!e.leave).reduce((a,e)=>a+e.skill,0),sk=1+Math.min(0.3,mk/150);
   if(c&&f.h){const dh=f.h<0?f.h*sk:f.h;prCool(c,'conf',dh);S2.h+=dh;}
@@ -194,7 +212,7 @@ function vPR(){
     <div class="proj col" style="gap:6px"><b>Press conference</b><div class="small muted">Answer three questions from journalists. If it goes well, your brand gets stronger and your products stay more appealing for a month. Promises you make are tracked.</div>
       <button class="btn sm primary" data-act="prconf" ${cd>0||G.cash<cc?'disabled':''}>${cd>0?`In ${cd} days`:"Host · "+money(cc)}</button></div>
     <div class="proj col" style="gap:6px"><b>PR agency</b><div class="small muted">Lowers the chance of crises, slows their growth in the first weeks, and boosts the effect of your responses.</div>
-      <div class="row" style="gap:4px;flex-wrap:wrap">${PR_AG.map((a,i)=>`<button class="btn sm ${P.ag===i?'primary':'ghost'}" data-act="prag" data-i="${i}">${a.n}${a.c?' · '+money(a.c*infl())+'/ay':''}</button>`).join('')}</div></div>
+      <div class="row" style="gap:4px;flex-wrap:wrap">${PR_AG.map((a,i)=>`<button class="btn sm ${P.ag===i?'primary':'ghost'}" data-act="prag" data-i="${i}">${a.n}${a.c?' · '+money(a.c*infl())+'/mo':''}</button>`).join('')}</div></div>
     <div class="proj col" style="gap:6px"><b>Your promises</b>${proms?`<ul class="small" style="margin:0;padding-left:18px">${proms}</ul>`:"<div class=\"small muted\">You have no promises being tracked.</div>"}</div>
   </div></div></section>
   ${log?`<section class="panel"><div class="ph"><h2>Past crises</h2></div><div class="tw"><table><thead><tr><th>Crisis</th><th>Started</th><th class="r">Duration</th><th class="r">Peak</th><th class="r">Brand</th><th>Your response</th></tr></thead><tbody>${log}</tbody></table></div></section>`:''}`:`<section class="panel"><div class="ph"><h2>Halkla ilişkiler${helpBtn('pr')}</h2><span class="sub">${act.length?act.length+' aktif kriz':'Gündem sakin'}</span></div>

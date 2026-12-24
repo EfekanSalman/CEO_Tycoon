@@ -16,10 +16,10 @@ function evDefI(id,d,n){const est=optEst(id,d);if(est&&typeof rvnBestOpt==='func
 function ibDefI(it){const v=ibView(it),n=v?v.o.length:1;return evDefI(it.id,it.d,n);}
 const ibBm=()=>!!(G&&G.bm&&G.bm.cur&&!G.bm.cur.res&&boardOn());
 /* bekleyen kararların en yakın bitişine kalan gün (acil karar 0) */
-const ibLeft=()=>{if(!G)return null;const L=(G.inbox||[]).map(x=>x.until-G.day);if(ibBm())L.push(G.bm.cur.d+14-G.day);if(G.pending&&!G.pending.ib)L.push(0);return L.length?Math.max(0,Math.min(...L)):null;};
+const ibLeft=()=>{if(!G)return null;const L=(G.inbox||[]).map(x=>x.until-G.day);if(ibBm())L.push(G.bm.cur.d+14-G.day);for(const o of prOwed())L.push(o.x.due-G.day);if(G.pending&&!G.pending.ib)L.push(0);return L.length?Math.max(0,Math.min(...L)):null;};
 /* tek bekleyen kararın adı (dar ekranda düğmede yazar) */
-function ibName(){const it=G.pending&&!G.pending.ib?G.pending:(G.inbox||[])[0],v=it?ibView(it):null;return v?v.t:ibBm()?(LANG_EN?'Board meeting':'Kurul toplantısı'):'';}
-const ibCount=()=>G?(G.inbox||[]).length+(ibBm()?1:0)+(G.pending&&!G.pending.ib?1:0):0;
+function ibName(){const it=G.pending&&!G.pending.ib?G.pending:(G.inbox||[])[0],v=it?ibView(it):null;return v?v.t:ibBm()?(LANG_EN?'Board meeting':'Kurul toplantısı'):prOwed().length?(LANG_EN?'Compensation promise':'Telafi sözü'):'';}
+const ibCount=()=>G?(G.inbox||[]).length+(ibBm()?1:0)+prOwed().length+(G.pending&&!G.pending.ib?1:0):0;
 function ibAdd(id,d){if(!G.inbox)G.inbox=[];if(G.inbox.some(x=>x.id===id))return;const c=ibCfg(id);let days=c.days||10;if(id==='mrgev'&&G.mrg&&G.mrg.cur)days=Math.max(3,G.mrg.cur.at-G.day-1);
   G.ibN=(G.ibN||0)+1;const it={key:G.ibN,id,d,at:G.day,until:G.day+days};G.inbox.push(it);const v=ibView(it);tkPush({t:(LANG_EN?`Decision pending: ${v?v.t:"new decision"} (${days} days)`:`Karar bekliyor: ${v?v.t:'yeni karar'} (${days} gün)`),k:'dec'});sfx('bad');}
 function triggerChoice(id,d,now){if(G&&G.simple&&SIMPLE_EV.includes(id)&&!ibCfg(id).u&&simpleAutoDecide(id,d))return;if(G&&ibOn()&&!now&&!ibCfg(id).u){ibAdd(id,d);return;}G.pending={id,d};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
@@ -27,11 +27,15 @@ function ibOpen(key){const it=(G.inbox||[]).find(x=>x.key===key);if(!it||G.pendi
 function ibDaily(){if(!G.inbox||!G.inbox.length)return;for(const it of G.inbox.slice()){if(G.pending&&G.pending.ib===it.key)continue;const E=EVD[it.id];if(!E){G.inbox=G.inbox.filter(x=>x!==it);continue;}
   if(G.day>=it.until){G.inbox=G.inbox.filter(x=>x!==it);const v=ibView(it),i=ibDefI(it);try{E.pick(it.d,i);}catch(e){}news((LANG_EN?`Decision expired: ${v?v.t:'karar'} → ${v&&v.o[i]?v.o[i].t:"default option"}.`:`Süresi dolan karar: ${v?v.t:'karar'} → ${v&&v.o[i]?v.o[i].t:'varsayılan seçenek'}.`),'',true);}}}
 function runToCheck(){if(G.runTo!=null&&G.day>=G.runTo){G.runTo=null;G.prevSpeed=G.speed||G.prevSpeed;G.speed=0;showToast((LANG_EN?"Month end: game paused.":'Ay sonu: oyun duraklatıldı.'));}}
-function vInbox(){const L=(G.inbox||[]).slice().sort((a,b)=>a.until-b.until),bm=ibBm()?G.bm.cur:null,n=L.length+(bm?1:0);
+/* telafi sözü kartı */
+const prOwT=()=>LANG_EN?'Compensation promise':'Telafi sözü',prOwB=o=>LANG_EN?`You promised the press compensation for "${o.c.n}". Paying keeps the promise.`:`"${o.c.n}" için basına telafi sözü verdin. Ödersen söz tutulur.`,prOwMiss=()=>LANG_EN?'the promise is broken and a new crisis starts':'söz tutulmamış olur, yeni kriz çıkar',
+  prOwBtn=o=>{const k=prCompCost(o.c),no=G.cash<k;return `<button class="btn sm primary" data-act="prcomp" data-id="${o.c.id}" ${no?`disabled title="${LANG_EN?'Not enough cash':'Nakit yetmiyor'}"`:''}>${LANG_EN?'Pay':'Öde'} · ${money(k)}</button>`;};
+function vInbox(){const L=(G.inbox||[]).slice().sort((a,b)=>a.until-b.until),bm=ibBm()?G.bm.cur:null,ow=prOwed(),n=L.length+(bm?1:0)+ow.length;
   const card=(t,sub,body,btn,frac,urgent)=>`<div class="ib-card${urgent?' urgent':''}"><div class="col" style="gap:3px;min-width:0"><b>${esc(t)}</b><span class="small muted">${sub}</span>${body?`<span class="small">${esc(body)}</span>`:''}</div>${btn}<div class="ib-bar" aria-hidden="true"><i style="width:${Math.round(clamp(frac,0,1)*100)}%"></i></div></div>`;
   const cards=[];
   if(G.pending&&!G.pending.ib){let t=(LANG_EN?"A decision":'Bir karar');try{t=EVD[G.pending.id].view(G.pending.d).t;}catch(e){}cards.push(card(t,(LANG_EN?"Urgent · the game is waiting on this decision":'Acil · oyun bu kararı bekliyor'),'',(LANG_EN?"<button class=\"btn sm primary\" data-act=\"evopen\">Decide</button>":'<button class="btn sm primary" data-act="evopen">Karar ver</button>'),1,true));}
   if(bm){const left=Math.max(0,bm.d+14-G.day);cards.push(card((LANG_EN?"Board meeting":'Yönetim kurulu toplantısı'),(LANG_EN?`${bm.items.length} agenda items · ${left} days left · if time runs out: ${bmMissTxt()}`:`${bm.items.length} gündem maddesi · ${left} gün kaldı · süre dolarsa: ${bmMissTxt()}`),'',(LANG_EN?"<button class=\"btn sm primary\" data-act=\"bmopen\">Join meeting</button>":'<button class="btn sm primary" data-act="bmopen">Toplantıya katıl</button>'),(G.day-bm.d)/14,left<=3));}
+  for(const o of ow){const left=Math.max(0,o.x.due-G.day);cards.push(card(prOwT(),(LANG_EN?`${left} days left · if time runs out: ${prOwMiss()}`:`${left} gün kaldı · süre dolarsa: ${prOwMiss()}`),prOwB(o),prOwBtn(o),(G.day-o.x.d)/Math.max(1,o.x.due-o.x.d),left<=3));}
   for(const it of L){const v=ibView(it);if(!v)continue;const left=Math.max(0,it.until-G.day),i=ibDefI(it),tot=Math.max(1,it.until-it.at);
     cards.push(card(v.t,(LANG_EN?`${left} days left · if time runs out: ${v.o[i]?v.o[i].t:"default"}`:`${left} gün kaldı · süre dolarsa: ${v.o[i]?v.o[i].t:'varsayılan'}`),v.b&&v.b.length>170?v.b.slice(0,168)+'…':v.b,(LANG_EN?`<button class="btn sm primary" data-act="ibopen" data-k="${it.key}">Decide</button>`:`<button class="btn sm primary" data-act="ibopen" data-k="${it.key}">Karar ver</button>`),(G.day-it.at)/tot,left<=2));}
   return (LANG_EN?`<div class="eyebrow">Decision inbox</div><h2>${n?`${n} decisions pending`:"No pending decisions"}</h2>

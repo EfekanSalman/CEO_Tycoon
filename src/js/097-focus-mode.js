@@ -6,7 +6,7 @@ const FOCUS_AGE=365;
 const FOCUS_KEEP=['dash','office','dev','prod','team:ekip','res:arastirma','market:pay','market:pazarlama','fin:genel','fin:kayit','quest'];
 const FOCUS_USE={
   'mfg':()=>G.factories.length>0,'supply:satin':()=>myActive().some(p=>isHW(p)),'supply:ham':()=>!!G.raw&&Object.keys(G.raw.mine||{}).some(m=>mineLvl(m)>0),
-  'market:medya':()=>mdOn(),'fin:portfoy':()=>!!G.pf&&Object.keys(G.pf.h).length>0,'market:magaza':()=>!!G.shops&&G.shops.list.length>0,
+  'market:hi':()=>prAct().length>0,'market:medya':()=>mdOn(),'fin:portfoy':()=>!!G.pf&&Object.keys(G.pf.h).length>0,'market:magaza':()=>!!G.shops&&G.shops.list.length>0,
   'market:sehir':()=>!!G.cm&&G.cm.re.length>0,'infra:veri':()=>(G.dcs||[]).length>0,'space':()=>spAlive()>0,'bundle':()=>!!(G.bun&&G.bun.on),
   'mega':()=>!!G.mega&&G.mega.act.length>0,'market:altmarka':()=>!!G.sb&&G.sb.list.length>0,'fin:kurul':()=>boardOn()&&(Object.keys(G.rounds||{}).length>0||!!G.pub||!!(G.bm&&(G.bm.cur||G.bm.hist.length))),
   'team:devralma':()=>(G.acqs||[]).length>0,'fin:dusmanca':()=>!!(G.hto&&G.hto.mine),'team:sendika':()=>!!G.union&&G.union.st!=='none',
