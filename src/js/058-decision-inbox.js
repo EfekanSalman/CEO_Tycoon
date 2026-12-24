@@ -23,8 +23,8 @@ const ibCount=()=>G?(G.inbox||[]).length+(ibBm()?1:0)+prOwed().length+(G.pending
 function ibAdd(id,d){if(!G.inbox)G.inbox=[];if(G.inbox.some(x=>x.id===id))return;const c=ibCfg(id);let days=c.days||10;if(id==='mrgev'&&G.mrg&&G.mrg.cur)days=Math.max(3,G.mrg.cur.at-G.day-1);
   G.ibN=(G.ibN||0)+1;const it={key:G.ibN,id,d,at:G.day,until:G.day+days};G.inbox.push(it);const v=ibView(it);tkPush({t:(LANG_EN?`Decision pending: ${v?v.t:"new decision"} (${days} days)`:`Karar bekliyor: ${v?v.t:'yeni karar'} (${days} gün)`),k:'dec'});sfx('bad');}
 function triggerChoice(id,d,now){if(G&&G.simple&&SIMPLE_EV.includes(id)&&!ibCfg(id).u&&simpleAutoDecide(id,d))return;if(G&&ibOn()&&!now&&!ibCfg(id).u){ibAdd(id,d);return;}G.pending={id,d};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
-/* karar kutusu açıkken takvim bekler: okurken süre dolmasın */
-const ibHold=()=>!!UI.modal&&UI.modal.kind==='inbox';
+/* herhangi bir pencere açıkken takvim bekler: okurken gün geçmesin, süre dolmasın. Hız ayarı değişmez, kapanınca sürer. */
+const modHold=()=>!!UI.modal;
 /* konusu ortadan kalkan karar (ürün, çalışan ya da rakip artık yok) kutudan düşer */
 function ibDrop(it){G.inbox=G.inbox.filter(x=>x!==it);news(LANG_EN?'A pending decision no longer applies and was removed.':'Bekleyen bir karar geçerliliğini yitirdi, kutudan çıkarıldı.','',true);}
 /* karar açılamıyorsa nedenini söyler; başka bekleyen varsa kutu yeniden açılır */

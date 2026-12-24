@@ -1,4 +1,4 @@
-// Karar penceresi (v198): kutu açıkken takvim bekler, "Karar ver" her zaman pencere açar; açılamayan karar nedenini söyler.
+// v199: açık her pencerede takvim bekler. Karar penceresi (v198): kutu açıkken takvim bekler, "Karar ver" her zaman pencere açar; açılamayan karar nedenini söyler.
 const {open}=require('../tools/page');
 const one=async(seed,lang,w,h,sp)=>{let fail=0;const id=`${seed}/${lang}/${w}/${sp}`,ok=(c,m)=>{if(!c){fail++;console.log('FAIL',id,m);}};const {b,pg,errs}=await open({seed,w,h,lang});
   await pg.evaluate(full=>{PREF.read=full?'full':'visual';closeModal();act('scnstart',{s:'garage'});closeModal();G.tut.on=false;G.cofW=null;G.pending=null;UI.modal=null;PREF.decide='urgent';renderModal();},seed===2);
@@ -10,6 +10,11 @@ const one=async(seed,lang,w,h,sp)=>{let fail=0;const id=`${seed}/${lang}/${w}/${
   await pg.locator('#modal .opt').last().click();await pg.waitForTimeout(sp===1?2300:900);const f=await st();ok(f.s===sp&&f.d>c.d&&!f.n,'resumes '+JSON.stringify(f));
   // kapatınca da akar
   await put(['leak'],30);await pg.evaluate(()=>act('ibbox',{}));await pg.waitForTimeout(300);const g=await st();await pg.locator('#modal [data-act="close"]').first().click();await pg.waitForTimeout(sp===1?2300:900);const i=await st();ok(i.d>g.d&&!i.k,'runs after close '+JSON.stringify([g,i]));
+  // okuma pencereleri: gerçek işlemle açılır, gün geçmez; Escape ile kapanınca aynı hızda sürer
+  const W=await pg.evaluate(async sp=>{const out=[],zz=ms=>new Promise(f=>setTimeout(f,ms)),clr=()=>{G.pending=null;G.cofW=null;G.inbox=[];UI.apWhy=null;if(UI.modal)closeModal();document.querySelectorAll('#lmom,#mscard').forEach(e=>e.remove());};clr();G.cash=5e7;
+    const c=genCand();c.role='design';G.cands=[c];act('hire',{id:c.id});UI.draft=defaultDraft('app');act('startproj',{});const q=G.projects[0];q.pts=100;q.sk=300;for(const t in q.req)q.prog[t]=q.req[t];finishProject(q);const p=myActive()[0];
+    for(const [n,a,d] of [['help','help',{}],['feed','feed',{}],['cmd','cmd',{}],['pdet','pdet',{id:p.id}],['upd','updopen',{id:p.id}],['adv','advopen',{}]]){clr();UI.msQ=[];G.speed=sp;act(a,d);const k=UI.modal&&UI.modal.kind,d0=G.day,s0=G.speed;await zz(sp===1?1300:700);const held=G.day===d0&&UI.modal&&UI.modal.kind===k;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const shut=!UI.modal;for(let i=0;i<30&&G.day===d0;i++){await zz(100);G.pending=null;document.querySelectorAll('#lmom,#mscard').forEach(e=>e.remove());}if(k!==n||!held||!shut||(s0&&G.day===d0)||s0!==sp)out.push([n,k,held,shut,s0,G.speed,G.day-d0].join('/'));}
+    clr();G.speed=0;return out;},sp);ok(!W.length,'reading windows '+W.join(' '));
   const r=await pg.evaluate(()=>{const r={},say=()=>[...document.querySelectorAll('#toast,.toast')].map(e=>e.textContent).join(' ');G.speed=0;
     const set=ids=>{G.pending=null;if(UI.modal)closeModal();G.inbox=[];for(const i of ids)ibAdd(i,{});};
     // süresi dolmuş karar: neden yazar, kalan varsa kutu açılır

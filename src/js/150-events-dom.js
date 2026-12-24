@@ -62,7 +62,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='?'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(UI.modal&&UI.modal.kind==='help')closeModal();else if(!UI.modal)act('help',{});return;}
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='photo'){phClose();return;}
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='pitch'){pitchQuit();return;}
-  if(e.key==='Escape'&&UI.modal&&(UI.modal.kind==='feed'||UI.modal.kind==='inbox')){closeModal();return;}
+  if(e.key==='Escape'&&UI.modal&&['feed','inbox','pdet','upd','adv'].includes(UI.modal.kind)){closeModal();return;}
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='help'){closeModal();return;}
   if(e.key==='Escape'&&UI.modal&&UI.modal.kind==='presser'&&(!UI.ps||UI.ps.i>=UI.ps.qs.length)){act('psend',{});return;}
   if(UI.edit&&UI.tab==='office'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
