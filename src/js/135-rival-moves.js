@@ -17,6 +17,8 @@ function rivalMoves(){pwRestore();
   if(Math.random()>Math.min(0.3,c.threat*c.aggr*1.2))return;
   G.rivalCool=G.day+75;
   const r=Math.random(),mine=myActive().filter(p=>c.focus.includes(p.cat));
+  /* fiyat savaşı 300 günde bir; arada rakip bu turu pas geçer (yerine daha sert bir hamle gelmesin) */
+  if(r<0.4&&evRest('pricewar',300))return;
   if(r<0.4){const m=mine.filter(p=>CATS[p.cat].ref>0).sort((a,b)=>b.share-a.share)[0];
     const rp=m&&G.products.filter(p=>p.active&&p.owner===c.id&&p.cat===m.cat).sort((a,b)=>b.score-a.score)[0];
     if(m&&rp){rp.price=roundP(rp.cat,rp.price*0.8);triggerChoice('pricewar',{cid:c.id,mine:m.id,rp:rp.id});return;}}
@@ -53,11 +55,12 @@ const RIVAL_EVENTS=[
       if(gone.length)G.layoff+=2*gone.length;G.careerVer=(G.careerVer||0)+1;
       news(gone.length?(LANG_EN?`${gone.map(e=>e.name).join(', ')} joined ${c?c.name:'rakip'}.`:`${gone.map(e=>e.name).join(', ')} ${c?c.name:'rakip'} şirketine geçti.`):(LANG_EN?"Everyone they tried to poach stayed with the company.":'Avlanmak istenen herkes şirkette kaldı.'),gone.length?'bad':'good',true);}},
   {id:'buyout',w:0,choice:true,cond:()=>false,
-    view:d=>{const c=comp(d.cid),o=[{t:(LANG_EN?"Accept and sell the company":'Kabul et ve şirketi sat'),d:(LANG_EN?`Your share comes to ${money(d.offer*G.equity)}. The game ends here.`:`Payına ${money(d.offer*G.equity)} düşer. Oyun burada biter.`)}];
+    view:d=>{const c=comp(d.cid),o=[{t:(LANG_EN?"Decline":'Reddet'),d:(LANG_EN?"You stay independent. This rival may stay aggressive for a while.":'Bağımsız kalırsın. Bu rakip bir süre daha saldırgan davranabilir.')}];
       if(!d.nego)o.push({t:(LANG_EN?"Negotiate":'Pazarlık et'),d:(LANG_EN?"50% chance the offer rises by 20%; otherwise the buyer walks away.":'%50 ihtimalle teklif %20 artar, yoksa alıcı masadan kalkar.')});
-      o.push({t:(LANG_EN?"Decline":'Reddet'),d:(LANG_EN?"You stay independent. This rival may stay aggressive for a while.":'Bağımsız kalırsın. Bu rakip bir süre daha saldırgan davranabilir.')});
+      o.push({t:(LANG_EN?"Accept and sell the company":'Kabul et ve şirketi sat'),d:(LANG_EN?`Your share comes to ${money(d.offer*G.equity)}. The game ends here.`:`Payına ${money(d.offer*G.equity)} düşer. Oyun burada biter.`),
+        sure:{t:LANG_EN?`Sell ${G.name}?`:`${G.name} satılsın mı?`,kv:LANG_EN?[['Your share',money(d.offer*G.equity)],['Company value today',money(marketCap())],['After the sale','The game ends']]:[['Payına düşen',money(d.offer*G.equity)],['Şirketin bugünkü değeri',money(marketCap())],['Satıştan sonra','Oyun biter']],no:LANG_EN?'Go back, keep the company':'Vazgeç, şirket bende kalsın',yes:LANG_EN?'Yes, sell and end the game':'Evet, sat ve oyunu bitir'}});
       return {t:(LANG_EN?"Acquisition offer":'Satın alma teklifi'),b:(LANG_EN?`${c?c.name:"A giant rival"} is offering ${money(d.offer)} for all of ${G.name} (company value ${money(marketCap())}). Your stake: ${pct(G.equity)}.`:`${c?c.name:'Dev bir rakip'}, ${G.name} şirketinin tamamı için ${money(d.offer)} teklif ediyor (şirket değeri ${money(marketCap())}). Hisse payın ${pct(G.equity)}.`),o};},
-    pick(d,i){const k=(d.nego?['acc','rej']:['acc','neg','rej'])[i],c=comp(d.cid);
+    pick(d,i){const k=(d.nego?['rej','acc']:['rej','neg','acc'])[i],c=comp(d.cid);
       if(k==='acc'){G.exited={by:c?c.name:(LANG_EN?"A rival":'Bir rakip'),offer:d.offer,day:G.day};G.wealth=(G.wealth||0)+d.offer*G.equity;G.over=true;careerRecord('sold');news((LANG_EN?`${G.name} was acquired by ${G.exited.by} for ${money(d.offer)}.`:`${G.name}, ${G.exited.by} tarafından ${money(d.offer)} karşılığında satın alındı.`),'good');setTimeout(()=>{G.speed=0;openModal('exit');save();},0);}
       else if(k==='neg'){if(Math.random()<0.5){news((LANG_EN?"The buyer raised the offer by 20%.":'Alıcı teklifini %20 artırdı.'),'good');setTimeout(()=>triggerChoice('buyout',{cid:d.cid,offer:Math.round(d.offer*1.2),nego:true}),0);}
         else news((LANG_EN?`${c?c.name:"The buyer"} walked away from the negotiations.`:`${c?c.name:'Alıcı'} pazarlıktan çekildi.`),'bad');}

@@ -3,7 +3,7 @@
    varsayılanı açıkça kötü çıkan kararlar düzeltildi: veri sızıntısında açıklamak (+47M nakit), kritik hatada acil yama (+6M), sana açılan patent
    davasında uzlaşmak (+7M), rekabet soruşturmasında gönüllü taahhüt (+0,8M), CEO atışmasında esprili cevap (+0,3M). Ölçüt nakit ve değerleme olduğu için
    pay sulanması (yatırım teklifi), moral (zam isteği) ya da kontrol (aktivist) gibi boyutları olan kararların varsayılanına dokunulmadı. */
-const IB_CFG={ransom:{u:1},coup:{u:1},htoatk:{u:1},buyout:{days:14,def:2},board:{days:10,def:2},leak:{days:10,def:1},patent:{days:14,def:1},poach:{days:7,def:1},offer:{days:14,def:1},
+const IB_CFG={ransom:{u:1},coup:{u:1},htoatk:{u:1},buyout:{days:14,def:0},board:{days:10,def:2},leak:{days:10,def:1},patent:{days:14,def:1},poach:{days:7,def:1},offer:{days:14,def:1},
   suitIn:{days:14,def:0},settle:{days:14,def:1},antitrust:{days:21,def:1},breach:{days:7,def:0},unionDrive:{days:14,def:0},bargain:{days:14,def:1},cofdis:{days:10,def:1},cofeq:{days:14,def:2},
   cofleave:{days:7,def:1},ceofeud:{days:7,def:1},ceopart:{days:14,def:-1},activist:{days:14,def:0},pricewar:{days:10,def:2},raid:{days:7,def:2},clash:{days:10,def:2},crit:{days:7,def:0},
   annrep:{days:30,def:0},rvcopy:{days:14,def:3},rvcrisis:{days:10,def:2},nemev:{days:14,def:2},qcrec:{days:21,def:1},mrgev:{days:30,def:2},cvev:{days:14,def:1},recall:{days:14,def:0}};
@@ -22,7 +22,7 @@ function ibName(){const it=G.pending&&!G.pending.ib?G.pending:(G.inbox||[])[0],v
 const ibCount=()=>G?(G.inbox||[]).length+(ibBm()?1:0)+prOwed().length+(G.pending&&!G.pending.ib?1:0):0;
 function ibAdd(id,d){if(!G.inbox)G.inbox=[];if(G.inbox.some(x=>x.id===id))return;const c=ibCfg(id);let days=c.days||10;if(id==='mrgev'&&G.mrg&&G.mrg.cur)days=Math.max(3,G.mrg.cur.at-G.day-1);
   G.ibN=(G.ibN||0)+1;const it={key:G.ibN,id,d,at:G.day,until:G.day+days};G.inbox.push(it);const v=ibView(it);tkPush({t:(LANG_EN?`Decision pending: ${v?v.t:"new decision"} (${days} days)`:`Karar bekliyor: ${v?v.t:'yeni karar'} (${days} gün)`),k:'dec'});sfx('bad');}
-function triggerChoice(id,d,now){if(G&&G.simple&&SIMPLE_EV.includes(id)&&!ibCfg(id).u&&simpleAutoDecide(id,d))return;if(G&&ibOn()&&!now&&!ibCfg(id).u){ibAdd(id,d);return;}G.pending={id,d};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
+function triggerChoice(id,d,now){if(G)(G.evAt||(G.evAt={}))[id]=G.day;if(G&&G.simple&&SIMPLE_EV.includes(id)&&!ibCfg(id).u&&simpleAutoDecide(id,d))return;if(G&&ibOn()&&!now&&!ibCfg(id).u){ibAdd(id,d);return;}G.pending={id,d};G.prevSpeed=G.speed||G.prevSpeed||1;G.speed=0;openModal('event');}
 /* herhangi bir pencere açıkken takvim bekler: okurken gün geçmesin, süre dolmasın. Hız ayarı değişmez, kapanınca sürer. */
 const modHold=()=>!!UI.modal;
 /* konusu ortadan kalkan karar (ürün, çalışan ya da rakip artık yok) kutudan düşer */

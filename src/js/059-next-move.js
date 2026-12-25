@@ -7,7 +7,7 @@ function nmQuick(x){
   const ev=()=>nmEvOk()?{act:'teamevent',lab:(LANG_EN?`Team event ${money(nmEvCost())}`:`Takım etkinliği ${money(nmEvCost())}`)}:null;
   if(x.k==='adv'){const id=x.id;
     if(id==='res'){const r=nmRes();return r?{act:'research',rid:r.id,lab:(LANG_EN?`Start: ${r.n}`:`Başlat: ${r.n}`)}:null;}
-    if(id==='idle'&&G.projects.length)return {act:'nmassign',lab:(LANG_EN?"Assign to projects":'Projelere ata')};
+    if(id==='idle'&&idleFitN())return {act:'nmassign',lab:(LANG_EN?"Assign to projects":'Projelere ata')};
     if(id==='bm')return {act:'bmopen',lab:(LANG_EN?"Join meeting":'Toplantıya katıl')};
     if(id==='ar')return {act:'arpub',lab:(LANG_EN?"Prepare report":'Raporu hazırla')};
     if(id==='rack'&&G.cash>rackCost()*2)return {act:'rack',lab:(LANG_EN?`Add rack ${money(rackCost())}`:`Raf ekle ${money(rackCost())}`)};
@@ -20,7 +20,7 @@ function nmQuick(x){
   return null;}
 function nmItems(){const out=[];const ic=ibCount();
   if(ic)out.push({k:'dec',sev:'bad',score:200,t:(LANG_EN?`${ic} decisions pending`:`${ic} karar bekliyor`),d:G.pending&&!G.pending.ib?(LANG_EN?"An urgent decision paused the game.":'Acil bir karar oyunu durdurdu.'):(LANG_EN?"Decide before time runs out; otherwise the default option applies.":'Süresi dolmadan karar ver; dolarsa varsayılan seçenek uygulanır.'),qa:G.pending&&!G.pending.ib?{act:'evopen',lab:(LANG_EN?"Decide":'Karar ver')}:{act:'ibbox',lab:(LANG_EN?"Review decisions":'Kararlara bak')}});
-  for(const a of alerts()){const i=a.t.indexOf('. ');out.push({k:'al',sev:a.s,score:a.s==='bad'?92:a.s==='warn'?62:28,t:i>0&&i<a.t.length-2?a.t.slice(0,i):a.t.replace(/\.$/,''),d:i>0&&i<a.t.length-2?a.t.slice(i+2):'',go:a.tab||null,q:a.q});}
+  for(const a of alerts()){/* "Müh. " kısaltması cümle sonu değildir */a.t=a.t.replace(/(Müh|Eng)\. /g,'$1.\u00a0');const i=a.t.indexOf('. ');out.push({k:'al',sev:a.s,score:a.s==='bad'?92:a.s==='warn'?62:28,t:i>0&&i<a.t.length-2?a.t.slice(0,i):a.t.replace(/\.$/,''),d:i>0&&i<a.t.length-2?a.t.slice(i+2):'',go:a.tab||null,q:a.q});}
   if(G.adv&&!G.adv.off)for(const t of advTips())if(!out.some(o=>o.k==='al'&&o.go&&o.go===t.go&&o.score>=t.score))out.push({k:'adv',sev:t.score>=80?'bad':t.score>=60?'warn':'info',score:t.score,t:t.t,d:t.d,go:t.go,btn:t.btn,id:t.id,cat:t.cat});
   out.sort((a,b)=>b.score-a.score);const seen=new Set(),top=[],rest=[];
   for(const x of out){const key=x.go||x.t;if(top.length<3&&!seen.has(key)&&x.score>=40){seen.add(key);top.push(x);}else rest.push(x);}

@@ -1480,3 +1480,7 @@ button.vl{cursor:pointer}button.vl:hover{background:var(--panel2)}.vl.me{backgro
 .srv-n.bad{background:color-mix(in srgb,var(--bad) 12%,var(--panel));color:var(--bad);font-weight:600}
 .pst-sv{font-size:11px;font-weight:700;color:var(--bad)}
 .modal.arm>*{pointer-events:none}.modal.arm .opt,.modal.arm .btn{opacity:.55}
+/* v201: değer düşüşü etiketi ve geri dönüşü olmayan karar */
+.stat .vd{white-space:nowrap}.stat .vd b{font-size:inherit;color:#FF8A8A;font-weight:700}.stat .vd i{font-style:normal}.stat .vds{display:none}
+@media (max-width:700px){.stat .vdl{display:none}.stat .vds{display:inline}}
+.ev-sure .ev-i{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}

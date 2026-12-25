@@ -8,7 +8,7 @@ function evFace(id,v,d=48){const s=(v.t||'')+' '+(v.b||''),e=G.emps.find(e=>s.in
 /* sayılar kalın; ayrı cümleler ayrı etiket */
 const evNum=s=>String(s||'').split(/([+−-]?%?\$?\d[\d.,]*(?:\s?[KMB]\b|%)?)/).map((x,i)=>i%2?`<b class="num">${esc(x)}</b>`:esc(x)).join('');
 const evBits=s=>String(s||'').split(/;\s+|\.\s+/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean).map(x=>`<i>${evNum(x)}</i>`).join('');
-function vEventVis(){const T=LANG_EN,P=G.pending,v=EVD[P.id].view(P.d),df=P.ib?evDefI(P.id,P.d,v.o.length):-1;
+function vEventVis(){if(evSureI()>=0)return vEvSure();const T=LANG_EN,P=G.pending,v=EVD[P.id].view(P.d),df=P.ib?evDefI(P.id,P.d,v.o.length):-1;
   return `<div class="ev-h">${evFace(P.id,v,56)}<div><div class="eyebrow">${T?'Decision needed':'Karar gerekiyor'} · ${fmtDate(G.day)}</div><h2>${esc(v.t)}</h2></div></div><p class="ev-b">${evNum(v.b)}</p>
     <div class="col">${v.o.map((o,i)=>`<button class="opt ev-o" data-act="evpick" data-i="${i}"><b>${esc(o.t)}</b><span class="ev-c">${evBits(o.d)}${i===df?`<i class="df">${icP(EV_IC.clock)}${T?'applies if time runs out':'süre dolarsa bu olur'}</i>`:''}</span></button>`).join('')}</div>${wiEvBlock()}
     ${P.ib?`<div class="row between" style="gap:8px;flex-wrap:wrap"><span class="small muted">${T?'The game is paused until you decide.':'Oyun sen karar verene kadar duraklatıldı.'}</span><button class="btn sm ghost" data-act="evlater">${T?'Save for later':'Sonraya bırak'}</button></div>`:`<p class="small muted">${T?'Urgent decision: the game is paused until you decide.':'Acil karar: oyun sen karar verene kadar duraklatıldı.'}</p>`}`;}

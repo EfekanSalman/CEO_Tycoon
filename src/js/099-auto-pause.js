@@ -7,6 +7,7 @@ const AP_RULES=[
   ['bad',(LANG_EN?"Important bad news":'Kötü önemli haber'),(LANG_EN?`Red notifications such as a crisis, lawsuit, loss or a harsh rival move.`:`Kriz, dava, kayıp, sert rakip hamlesi gibi kırmızı bildirimler.`),true],
   ['dec',(LANG_EN?"Decision about to expire":'Süresi dolan karar'),(LANG_EN?"Once per decision, when 3 days are left.":'Bekleyen kararın bitmesine 3 gün kala, karar başına bir kez.'),true],
   ['cash',(LANG_EN?"Cash running low":'Nakit azaldı'),(LANG_EN?"When cash falls below 3 months of fixed costs.":'Nakit 3 aylık sabit giderin altına indiğinde.'),true],
+  ['loss',(LANG_EN?"Company losing money":'Uzayan zarar'),(LANG_EN?"When the last 3 months add up to a loss; reminds you every 6 months while it lasts.":'Son 3 ayın toplamı zarar olduğunda; sürerse 6 ayda bir hatırlatır.'),true],
   ['cap',(LANG_EN?"Production or server shortage":'Üretim ya da sunucu sıkıntısı'),(LANG_EN?"When a hardware product runs short of capacity or parts, or your servers can't carry your subscribers.":'Bir donanım ürününde kapasite ya da parça, web servislerinde sunucu yetmemeye başladığında.'),true],
   ['launch',(LANG_EN?"New product launched":'Yeni ürün çıktı'),(LANG_EN?"When one of your products launches.":'Bir ürünün piyasaya çıktığında.'),true],
   ['rival',(LANG_EN?"Rival move":'Rakip hamlesi'),(LANG_EN?"When a rival starts tearing down your product, bids for an alumni startup or goes into crisis in your market.":'Bir rakip ürününü sökmeye başladığında, mezun girişimine teklif verdiğinde ya da senin pazarında krize girdiğinde.'),true],
@@ -29,26 +30,26 @@ const AP_CD=30;
 let AP_HW=0;const hwNews=f=>{AP_HW=1;try{return f();}finally{AP_HW=0;}};
 const hwBiz=()=>G.products.some(p=>p.owner==='P'&&HW.includes(p.cat)&&(p.active||p.waitLaunch||p.fg>1))||G.projects.some(p=>HW.includes(p.cat))||G.factories.length>0||Object.keys(G.plants||{}).length>0||!!(G.raw&&(Object.keys(G.raw.mine||{}).length||Object.keys(G.raw.fut||{}).length));
 /* hayati uyarı (iflas): bekleme süresine takılmaz. Oyun o gün başka nedenle durduysa öne geçer; karar penceresi açıksa ertesi gün durdurur */
-let AP_CR=0;const critNews=f=>{AP_CR=1;try{return f();}finally{AP_CR=0;}};
+let AP_CR=0;const critNews=(f,go)=>{AP_CR=go||'fin:genel';try{return f();}finally{AP_CR=0;}};
 function apCrit(t,go){if(!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet||!(apOn('bad')||apOn('cash')))return;const W=UI.apWhy;
   if(G.speed||UI.apRun){apStop(t,go,1);return;}
   if(W&&W.d===G.day){if(W.go==='@karar')AP.due={t:W.t,go:W.go};UI.apWhy={t,go,d:G.day,k:1};UI.force=true;return;}
   AP.due={t,go};}
-function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,'fin:genel');return;}if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
+function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,AP_CR);return;}if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
   if(!((n.k==='bad'&&apOn('bad'))||(n.k==='good'&&apOn('good'))||run))return;
   const key=(n.c||newsCat(n))+'|'+n.k,cd=AP.cd||(AP.cd={});if(!run&&cd[key]!=null&&G.day-cd[key]<AP_CD&&AP.g===G)return;
   if(!G.speed&&!UI.apRun)return;cd[key]=G.day;const L=document.getElementById('lmom');/* lansmanın kendi haberi (kötü basın puanı) kartla aynı duraktır */if(apPause(n.t,n.go||navFind(n.t))&&L&&L._n&&n.t.startsWith(L._n))UI.apWhy.lm=1;}
 const apOffers=()=>{const q=G.quest&&G.quest.offer?'q'+(G.quest.offer.id||G.quest.offer.nid||'x'):'',B=G.b2b;if(!B)return q;return q+'|'+[...(B.mo||[]),...(B.so||[]),...(B.fo||[]),...(B.ro||[])].map(o=>o.id).join(',');};
 /* her gün: durum kuralları (kenar tetiklemeli) ve "olaya kadar" sınırı */
-function apDaily(){if(!G)return;if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
+function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
   const mine=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).length,cash=cashTight()&&G.day>60,cap=myActive().some(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length))),
     idl=G.emps.some(e=>idle(e))||(!G.res.active&&G.emps.some(e=>e.role==='res'&&!e.leave)),of=apOffers();
-  if(AP.g!==G){Object.assign(AP,{g:G,cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null});return;}
+  if(AP.g!==G){Object.assign(AP,{g:G,cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
   const was={...AP};Object.assign(AP,{cash,cap,idle:idl,n:mine,offers:of});
   /* başlayan sorun, o gün başka bir nedenle durulsa da unutulmaz; düzelirse düşer */
   const P=AP.pend||(AP.pend={});P.cash=cash&&(!was.cash||P.cash);P.cap=cap&&(!was.cap||P.cap);
   if(AP.due&&G.speed){const q=AP.due;AP.due=null;apStop(q.t,q.go,1);return;}
-  if(apSkip())return;
+  vwDaily();if(apSkip())return;
   if(apOn('dec')&&ibOn()){const L=(G.inbox||[]).filter(x=>!x.ap&&x.until-G.day<=3),bm=ibBm()&&!G.bm.cur.ap&&G.bm.cur.d+14-G.day<=3?G.bm.cur:null;if(L.length||bm){for(const x of L)x.ap=1;if(bm)bm.ap=1;const v=L[0]&&ibView(L[0]),t=v?v.t:(LANG_EN?'Board meeting':'Yönetim kurulu toplantısı'),d=Math.max(0,v?L[0].until-G.day:G.bm.cur.d+14-G.day);if(v||bm)return apPause(LANG_EN?`${d} day${d===1?'':'s'} left to decide: ${t}`:`Karar için ${d} gün kaldı: ${t}`,'@karar');}}
   if(apOn('dec')){const o=prOwed().find(o=>!o.x.ap&&o.x.due-G.day<=3);if(o){o.x.ap=1;const d=Math.max(0,o.x.due-G.day);return apPause(LANG_EN?`${d} day${d===1?'':'s'} left to keep your promise: compensation for "${o.c.n}"`:`Telafi sözünü tutmak için ${d} gün kaldı: ${o.c.n}`,'@karar');}}
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
@@ -58,6 +59,9 @@ function apDaily(){if(!G)return;if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=
     /* lansman kartı ekrandaysa ikisi tek duraktır; raf sayısı ilk günün talebiyle güncellenir */const L=document.getElementById('lmom');if(ok&&L){UI.apWhy.lm=1;const rb=L.querySelector('[data-act=rack]');if(rb)rb.outerHTML=srvBtn('primary');}return;}
   /* sunucu yetmiyor: en çok 90 günde bir hatırlatır */
   if(apOn('cap')&&srvShort()&&(AP.srvD==null||G.day-AP.srvD>=90)){AP.srvD=G.day;return apPause(srvMsg(),'@raf');}
+  /* uzayan zarar: başladığında ve sürdükçe 180 günde bir */
+  if(ls&&apOn('loss')&&(AP.lossD==null||G.day-AP.lossD>=180)){if(apPause(lossTxt(ls)+'. '+ls.why,ls.go,1))AP.lossD=G.day;return;}
+  if(vwStop())return;
   if(idl&&!was.idle&&apOn('idle'))return apPause((LANG_EN?"You have idle employees.":'Boşta kalan çalışanların var.'),'team:ekip');
   if(of!==was.offers&&of.length>was.offers.length&&apOn('offer'))return apPause((LANG_EN?"A new offer arrived.":'Yeni bir teklif geldi.'),G.quest&&G.quest.offer&&!was.offers.startsWith('q')?'quest':'market:toptan');
   if(UI.apRun&&G.day-UI.apRun.d0>=AP_MAX)return apPause((LANG_EN?`Nothing important happened for ${AP_MAX} days.`:`${AP_MAX} gün boyunca önemli bir gelişme olmadı.`),null);}

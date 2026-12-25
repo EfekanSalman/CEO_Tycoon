@@ -341,7 +341,7 @@ function act0(a,ds){
     case 'round':{
       const i=ROUNDS.findIndex(r=>r.id===ds.rid),r=ROUNDS[i];
       if(!r||G.rounds[r.id]||(i>0&&!G.rounds[ROUNDS[i-1].id])||valuation()<r.min||(G.pitch&&(G.pitch.lock[r.id]||0)>G.day))break;
-      roundExec(i,(r.fixed||valuation()*r.pct)*roundMult());break;}
+      roundExec(i,roundAmt(r));break;}
     case 'loan':{const amt=+ds.amt;if(G.debt+amt>loanLimit()){showToast((LANG_EN?"The bank won't lend that much.":'Banka bu kadar kredi vermiyor.'),'bad');break;}G.debt+=amt;G.cash+=amt;news((LANG_EN?`Took out a ${money(amt)} bank loan. Monthly interest: ${fx(loanRate()*100,2)}%.`:`${money(amt)} banka kredisi çekildi. Aylık faiz %${fx(loanRate()*100,2)}.`));break;}
     case 'repay':{const amt=Math.min(G.debt,ds.amt==='all'?G.debt:+ds.amt);if(G.cash<amt){showToast((LANG_EN?"Not enough cash to repay.":'Geri ödeme için yeterli nakit yok.'),'bad');break;}G.cash-=amt;G.debt-=amt;break;}
     case 'buy':openModal('buy',id);return;
@@ -442,14 +442,15 @@ function act0(a,ds){
       {const w=acqBlock(c);if(w){showToast(acqBlockTxt(c,w),'bad');break;}}
       if(G.cash<price){showToast((LANG_EN?"Not enough cash.":'Yeterli nakit yok.'),'bad');break;}
       spend(price,'capex');if(G.hto&&G.hto.mine&&G.hto.mine.cid===c.id){G.cash+=G.hto.mine.paid;G.hto.mine=null;}acqComp(c,price,true);break;}
-    case 'evpick':{const P=G.pending,ev=EVD[P&&P.id];if(P&&P.ib&&G.inbox)G.inbox=G.inbox.filter(x=>x.key!==P.ib);if(ev){ev.pick(P.d,+ds.i);}if(G.pending===P)G.pending=null;G.speed=G.prevSpeed||1;closeModal();break;}
+    case 'evback':{UI.evSure=null;renderModal();return;}
+    case 'evpick':{const P=G.pending,ev=EVD[P&&P.id];if(evAsk(P,+ds.i,ds.ok))return;UI.evSure=null;if(P&&P.ib&&G.inbox)G.inbox=G.inbox.filter(x=>x.key!==P.ib);if(ev){ev.pick(P.d,+ds.i);}if(G.pending===P)G.pending=null;G.speed=G.prevSpeed||1;closeModal();break;}
     case 'evlater':{if(G.pending&&G.pending.ib){G.pending=null;G.speed=G.prevSpeed||0;closeModal();openModal('inbox');}return;}
     case 'ibopen':{closeModal();ibOpen(+ds.k);return;}
     case 'ibbox':{openModal('inbox');return;}
     case 'feed':{const T=tkState();UI.feedU=T.unread;T.unread=0;T.bad=[];openModal('feed');{const tr=$('#tkrow');if(tr)patch(tr,vTk());}return;}
     case 'runmonth':{if(G.over)break;UI.apRun=null;UI.apWhy=null;if(G.runTo!=null){G.runTo=null;G.speed=G.prevSpeed||1;break;}const dt=dateOf(G.day);G.runTo=dayOfDate(new Date(dt.getFullYear(),dt.getMonth()+1,1));G.speed=3;break;}
     case 'decide':{PREF.decide=ibOn()?'all':'urgent';prefSave();if(UI.modal&&UI.modal.kind==='inbox')renderModal();break;}
-    case 'nmassign':{for(const pr of G.projects)assignIdle(pr);news((LANG_EN?"Idle employees assigned to projects.":'Boştaki çalışanlar projelere atandı.'));break;}
+    case 'nmassign':{let n=0;for(const pr of G.projects)n+=assignIdle(pr,true);if(n)news(LANG_EN?`${n} idle employee${n===1?'':'s'} assigned to projects.`:`Boştaki ${n} çalışan projelere atandı.`);else if(G.emps.some(idle))showToast(idleNote(),'bad');break;}
     case 'nmpromo':{let n=0;for(const e of G.emps.slice())if(e.readySince!=null&&canPromote(e).ok){promote(e);n++;}if(n)news((LANG_EN?`${n} employees promoted.`:`${n} çalışan terfi etti.`),'good');break;}
     case 'nmrest':{let n=0;for(const e of G.emps)if(!e.leave&&!e.founder&&e.energy<30){e.leave={type:'vac',until:G.day+7};e.morale=Math.min(100,e.morale+5);n++;}if(n)news((LANG_EN?`${n} tired employees went on 7-day leave.`:`${n} yorgun çalışan 7 günlük izne çıktı.`));break;}
     /* supply & factories */
@@ -656,8 +657,9 @@ function act0(a,ds){
   }
   UI.force=true;if(!UI.quiet){render();/* ürün penceresindeki işlemler yerinde görünür */if(UI.modal&&UI.modal.kind==='pdet')renderModal();}
 }
-function assignIdle(pr){
-  let n=0;for(const e of G.emps)if(idle(e)&&pr.req[e.role]&&pr.prog[e.role]<pr.req[e.role]){e.proj=pr.id;n++;}
-  if(!n)showToast((LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');
+function assignIdle(pr,quiet){
+  let n=0;for(const e of G.emps)if(idleFit(pr,e)){e.proj=pr.id;n++;}
+  if(!n&&!quiet)showToast((LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');
+  return n;
 }
 

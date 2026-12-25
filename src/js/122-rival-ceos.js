@@ -56,7 +56,7 @@ function ceoMonthly(){
   if((G.ceoP||[]).some(p=>p.k==='mkt'))G.brand=clamp(G.brand+0.25,0,100);
   if(G.pending||G.over||G.day<150||G.day<(G.ceoCool||0)||!myActive().length)return;
   const rel=live.filter(c=>ceoShare(c)>0.01||c.focus.some(f=>myActive(f).length));if(!rel.length)return;
-  const feud=rel.map(c=>{const o=ceoOf(c);return [c,PERS[o.p].feud*(1+(o.feud||0)*0.3)*(1+Math.max(0,-relOf(c))/50)*(0.5+ceoShare(c)*3)*(ceoPact(c)?0.1:1)];});
+  /* basında atışma 300 günde bir */const feud=evRest('ceofeud',300)?[]:rel.map(c=>{const o=ceoOf(c);return [c,PERS[o.p].feud*(1+(o.feud||0)*0.3)*(1+Math.max(0,-relOf(c))/50)*(0.5+ceoShare(c)*3)*(ceoPact(c)?0.1:1)];});
   const part=rel.filter(c=>(relOf(c)>=15||PERS[ceoOf(c).p].part>=1.3&&relOf(c)>=-5)&&!ceoPact(c)&&!(G.ceoP||[]).some(p=>p.cid===c.id)).map(c=>[c,PERS[ceoOf(c).p].part*Math.max(0.3,relOf(c)/50)]);
   const tot=feud.reduce((a,x)=>a+x[1],0)*0.05+part.reduce((a,x)=>a+x[1],0)*0.15;
   if(Math.random()>Math.min(0.3,tot))return;

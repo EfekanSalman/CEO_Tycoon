@@ -40,7 +40,7 @@ const fin=cat=>{UI.draft=defaultDraft(cat);act('startproj',{});const q=G.project
    PREF.ap={off:true};clr();G.speed=3;say();o.off=G.speed;PREF.ap={};G.cash=5e6;clr();G.speed=0;return o;});
   ok(cr.same==='IFLAS'&&cr.cd==='IFLAS'&&!cr.win0&&cr.win==='IFLAS'&&cr.dec==='IFLAS>KARAR'&&cr.after.join()==='0,0,IFLAS'&&cr.once.join()==='true,false',N+'iflas uyarısı kaybolmuyor',cr);ok(!cr.c0&&cr.c1==='fin:genel'&&!cr.c2,N+'nakit eşiği unutulmuyor, bir kez durduruyor',cr);ok(cr.off===3,N+'kapalı duraklatmaya saygı',cr);
   // 3 pencere koruması
-  await pg.evaluate(()=>{clr();G.speed=0;setTimeout(()=>triggerChoice('leak',{},true),30);});await pg.waitForSelector('#modal .opt',{timeout:3000});
+  await pg.evaluate(()=>{clr();G.speed=0;setTimeout(()=>triggerChoice('leak',EVD.leak.make(),true),30);});await pg.waitForSelector('#modal .opt',{timeout:3000});
   const bx=await pg.locator('#modal .opt').first().boundingBox();await pg.mouse.click(bx.x+20,bx.y+10);const g1=await pg.evaluate(()=>!!G.pending);await pg.keyboard.press('Enter');const g2=await pg.evaluate(()=>!!G.pending);await pg.waitForTimeout(700);
   const bx2=await pg.locator('#modal .opt').first().boundingBox();await pg.mouse.click(bx2.x+20,bx2.y+10);const g3=await pg.evaluate(()=>!!G.pending);ok(g1&&g2&&!g3,N+'yeni açılan pencere ilk an seçim almıyor, sonra alıyor',{g1,g2,g3});
   await pg.evaluate(()=>{/* boş veriyle açılan karar tutar taşımaz */G.cash=5e6;G.month=newMonth();clr();act('tab',{tab:'prod'});UI.force=true;render();});await pg.click('#main .pst');const ar=await pg.evaluate(()=>({m:UI.modal&&UI.modal.kind,arm:!!document.querySelector('.modal.arm')}));ok(ar.m==='pdet'&&!ar.arm,N+'oyuncunun açtığı pencere hemen kullanılıyor',ar);

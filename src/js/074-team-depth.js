@@ -83,20 +83,23 @@ function teamMonthly(){
       if(s==='old'||(!g.ok&&G.day-g.at>540))e.goal=goalPick(e);
       else if(!g.ok&&GOALS[g.k]&&GOALS[g.k].ok(e)){g.ok=G.day;e.morale=clamp(e.morale+8,0,100);e.xp=(e.xp||0)+20;news((LANG_EN?`${e.name} reached a career goal: ${goalName(g)}.`:`${e.name} kariyer hedefine ulaştı: ${goalName(g)}.`),'good');}
       else if(!g.ok&&GOALS[g.k]&&!GOALS[g.k].can(e)&&g.k!=='cat'&&g.k!=='hit'&&g.k!=='learn'&&g.k!=='pay')e.goal=goalPick(e);}}
-  if(G.rrq)return;
+  /* zam isteği şirket genelinde en çok 120 günde bir gelir */if(G.rrq||evRest('raisereq',120))return;
   const L=G.emps.filter(e=>!e.founder&&!e.intern&&!e.leave&&e.salary<marketSal(e)*0.88&&e.morale<70&&G.day-(e.raiseAt||e.hiredAt||0)>240);
   for(const e of L){if(Math.random()>=0.25)continue;e.raiseAt=G.day;
     G.rrq={id:e.id,ask:Math.max(e.salary+100,Math.round(marketSal(e)*rnd(0.97,1.05)/100)*100)};break;}
 }
 // talep ay sonu zincirinin ortasında açılmasın diye ertesi gün sorulur (bekleyen karar diğer aylık sistemleri durdurur)
 function teamDaily(){if(!G.rrq||G.pending||G.over)return;const q=G.rrq;G.rrq=null;if(G.emps.some(e=>e.id===q.id))triggerChoice('raisereq',q);}
+/* birden çok kişi piyasanın gerisindeyse hepsini tek kararla çözme seçeneği */
+function rrAll(e){const O=payLow(e.id);if(O.length<2)return [];const L=[e,...O],c=L.reduce((a,x)=>a+payFix(x)-x.salary,0);return [{t:LANG_EN?`Raise everyone who is behind (${L.length} people)`:`Geride kalan herkese zam yap (${L.length} kişi)`,d:LANG_EN?`+${money(c)}/mo in salaries. Morale +8 for all. They won't ask again for a year.`:`Maaşlar ayda +${money(c)}. Hepsinin morali +8. Bir yıl yeniden zam istemezler.`}];}
 const RAISEREQ={id:'raisereq',w:0,choice:true,cond:()=>false,
   view:d=>{const e=G.emps.find(x=>x.id===d.id);if(!e)return {t:(LANG_EN?"Raise request":'Zam talebi'),b:(LANG_EN?"The employee is no longer with the company.":'Çalışan artık şirkette değil.'),o:[{t:(LANG_EN?"Done":'Tamam'),d:''}]};
     const mid=Math.round((e.salary+d.ask)/2/100)*100,ch=Math.round(clamp(0.6+(hasT(e,'loyal')?0.2:0)-(hasT(e,'merc')?0.2:0),0.2,0.9)*100);
     return {t:(LANG_EN?`${e.name} wants a raise`:`${e.name} zam istiyor`),b:(LANG_EN?`${e.name} (${ROLES[e.role].n}, skill ${fx(e.skill,1)}) says their salary has fallen behind the market. They make ${money(e.salary)}/mo now and want ${money(d.ask)}/mo (market ${money(marketSal(e))}).${keyP(e)?" One of the key people on their team.":''}`:`${e.name} (${ROLES[e.role].n}, yetenek ${fx(e.skill,1)}) maaşının piyasanın gerisinde kaldığını söylüyor. Şu an ${money(e.salary)}/ay alıyor, ${money(d.ask)}/ay istiyor (piyasa ${money(marketSal(e))}).${keyP(e)?' Ekibinin kilit isimlerinden biri.':''}`),
-      o:[{t:(LANG_EN?`Accept (${money(d.ask)}/mo)`:`Kabul et (${money(d.ask)}/ay)`),d:(LANG_EN?"Morale +12.":'Moral +12.')},{t:(LANG_EN?`Counter-offer (${money(mid)}/mo)`:`Karşı teklif ver (${money(mid)}/ay)`),d:(LANG_EN?`${ch}% chance they accept; if not, morale −8.`:`Kabul etme ihtimali %${ch}; reddederse moral −8.`)},{t:(LANG_EN?"Decline":'Reddet'),d:(LANG_EN?`Morale −15${hasT(e,'merc')||keyP(e)?"; 30% chance they leave for a rival":''}.`:`Moral −15${hasT(e,'merc')||keyP(e)?'; rakibe geçme ihtimali %30':''}.`)}]};},
+      o:[{t:(LANG_EN?`Accept (${money(d.ask)}/mo)`:`Kabul et (${money(d.ask)}/ay)`),d:(LANG_EN?"Morale +12.":'Moral +12.')},{t:(LANG_EN?`Counter-offer (${money(mid)}/mo)`:`Karşı teklif ver (${money(mid)}/ay)`),d:(LANG_EN?`${ch}% chance they accept; if not, morale −8.`:`Kabul etme ihtimali %${ch}; reddederse moral −8.`)},{t:(LANG_EN?"Decline":'Reddet'),d:(LANG_EN?`Morale −15${hasT(e,'merc')||keyP(e)?"; 30% chance they leave for a rival":''}.`:`Moral −15${hasT(e,'merc')||keyP(e)?'; rakibe geçme ihtimali %30':''}.`)},...rrAll(e)]};},
   pick(d,i){const e=G.emps.find(x=>x.id===d.id);if(!e)return;
     if(i===0){e.salary=d.ask;e.morale=clamp(e.morale+12,0,100);news((LANG_EN?`${e.name} got the raise: ${money(e.salary)}/mo.`:`${e.name} zammı aldı: ${money(e.salary)}/ay.`),'good');}
+    else if(i===3){const L=[e,...payLow(e.id)];for(const x of L){x.salary=payFix(x);x.morale=clamp(x.morale+8,0,100);x.raiseAt=G.day+125;}news((LANG_EN?`${L.length} underpaid employees were raised to market pay.`:`Maaşı geride kalan ${L.length} çalışan piyasa seviyesine çıkarıldı.`),'good');}
     else if(i===1){const mid=Math.round((e.salary+d.ask)/2/100)*100,ch=clamp(0.6+(hasT(e,'loyal')?0.2:0)-(hasT(e,'merc')?0.2:0),0.2,0.9);
       if(Math.random()<ch){e.salary=mid;e.morale=clamp(e.morale+4,0,100);news((LANG_EN?`${e.name} accepted the counter-offer: ${money(mid)}/mo.`:`${e.name} karşı teklifi kabul etti: ${money(mid)}/ay.`),'');}
       else{e.morale=clamp(e.morale-8,0,100);news((LANG_EN?`${e.name} didn't like the counter-offer.`:`${e.name} karşı teklifi beğenmedi.`),'bad');}}

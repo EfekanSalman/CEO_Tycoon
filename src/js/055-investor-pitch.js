@@ -34,7 +34,7 @@ function pitchOffers(){const U=UI.pitch,F=U.funds[U.fi],r=ROUNDS.find(x=>x.id===
   U.offers.push({k:'clean',m,n:(LANG_EN?"Standard terms":'Standart şartlar'),d:(LANG_EN?"No extra conditions.":'Ek koşul yok.')});
   if(F.st==='growth'||U.I>=55)U.offers.push({k:'seat',m:m*1.06,n:(LANG_EN?"In exchange for a board seat":'Kurul koltuğu karşılığı'),d:(LANG_EN?`${F.n} takes a board seat; board confidence in you −6.`:`${F.n} yönetim kurulunda koltuk alır; kurulun sana güveni −6.`)});
   if(U.I>=60)U.offers.push({k:'tranche',m:m*1.15,n:(LANG_EN?"Milestone-based investment":'Kilometre taşlı yatırım'),d:(LANG_EN?"60% of the money arrives now. The remaining 40% is paid if you grow monthly revenue by 30% within 12 months; otherwise it never comes.":'Paranın %60\'ı hemen gelir. Kalan %40, 12 ay içinde aylık gelirini %30 artırırsan ödenir; artıramazsan gelmez.')});}
-function pitchBase(rid){const r=ROUNDS.find(x=>x.id===rid);return (r.fixed||valuation()*r.pct)*roundMult();}
+function pitchBase(rid){const r=ROUNDS.find(x=>x.id===rid);return roundAmt(r);}
 function pitchComp(){const U=UI.pitch;if(!U||U.step!=='offer'||U.comp||U.I<70||!U.offers.length)return;U.comp=true;const x=Math.random();
   if(x<0.5){for(const o of U.offers)o.m*=1.07;U.note=(LANG_EN?"A second fund came to the table: offers rose 7%.":'İkinci bir fon da masaya geldi: teklifler %7 yükseldi.');}else if(x<0.75)U.note=(LANG_EN?"The other fund wasn't interested; the offer stayed the same.":'Diğer fon ilgilenmedi; teklif aynı kaldı.');
   else{U.offers=[];U.note=(LANG_EN?`${U.funds[U.fi].n} was put off by the haggling and walked away.`:`${U.funds[U.fi].n} pazarlıktan rahatsız oldu ve masadan kalktı.`);G.pitch.lock[U.rid]=G.day+30;}}
