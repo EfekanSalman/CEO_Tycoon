@@ -22,7 +22,9 @@ const gradOn=()=>!!(G&&G.grad&&G.grad.on);
 const gradLeaves=()=>HUBS.flatMap(h=>h.sec.map(s=>s[0]));
 function gradOpen(k){if(GRAD_START.includes(k))return true;const N=navState();if(N.un[k]!=null)return true;return !!(G.story&&G.story.on&&storyShown(k));}
 const newGrad=()=>({on:PREF.gradOff!==true,at:0,last:null,n:0});
-const gradUse=k=>{const u=FOCUS_USE[k];if(!u)return false;try{return !!u();}catch(e){return false;}};
+/* sunucu isteyen ürün varken raf bölümü sırayı beklemez */
+const GRAD_USE={'infra:ofis':()=>G.products.some(p=>p.owner==='P'&&isSrv(p))||G.projects.some(isSrv)};
+const gradUse=k=>{const u=FOCUS_USE[k]||GRAD_USE[k];if(!u)return false;try{return !!u();}catch(e){return false;}};
 /* bir grubun koşulu sağlanıyor mu */
 function gradReady(g){if(G.day<g[1])return false;try{if(g[2]&&!g[2]())return false;}catch(e){return false;}return g[0].some(k=>!gradOpen(k)&&navNow(k));}
 function gradUnlock(ks,quiet){const N=navState(),D=G.grad,nw=ks.filter(k=>!gradOpen(k)&&navNow(k));if(!nw.length)return false;

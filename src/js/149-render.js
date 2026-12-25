@@ -42,7 +42,7 @@ function render(){
   patch(main,hubBar()+scnStrip()+vGuideStrip()+tipCard()+(tutTab()&&leafIs(tutTab())&&(G.tut.step<=2||candWant())?'':pageSum())+VIEWS[UI.tab](),uiEnhance);
   {const w=main.querySelector('.mp-wrap');if(w&&!w._init&&w.scrollWidth>w.clientWidth){w._init=1;const [x]=mxy(25,40);w.scrollLeft=Math.max(0,x/MAP_W*w.scrollWidth-w.clientWidth/2);}}
   if(UI._scrollSec){UI._scrollSec=false;const on=main.querySelector('.secbar-in .sec.on');if(on){const bar=on.parentElement;bar.scrollLeft=Math.max(0,on.offsetLeft-bar.offsetLeft-bar.clientWidth/2+on.offsetWidth/2);}}
-  {const co=$('#coach');if(co)patch(co,vCoach()+vGradCard());try{cofLater();}catch(e){}}
+  {const co=$('#coach');if(co)patch(co,vCoach()+vGradCard());try{cofLater();}catch(e){}msPlace();}
   if(UI.modal&&UI.modal.kind==='event'&&!G.pending)closeModal();
   mctaSync();
 }

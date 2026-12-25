@@ -151,7 +151,7 @@ function alerts(){
   const idleN=G.emps.filter(idle).length;if(idleN)add('info',(LANG_EN?`${idleN} employees are idle. Assign them to a project or start a new one.`:`${idleN} çalışan boşta. Bir projeye ata ya da yeni proje başlat.`),'team');
   for(const pr of G.projects)for(const tt in pr.req)if(pr.prog[tt]<pr.req[tt]&&!G.emps.some(e=>e.proj===pr.id&&e.role===tt))add('warn',(LANG_EN?`Nobody is doing ${PT_NAME[tt].toLocaleLowerCase(LOC)} work on ${pr.name}.`:`${pr.name} projesinde ${PT_NAME[tt].toLocaleLowerCase(LOC)} işi yapan kimse yok.`),'team');
   if(G.emps.some(e=>e.role==='res')&&!G.res.active)add('info',(LANG_EN?"Your researchers are idle. Pick a technology.":'Araştırmacıların boşta. Bir teknoloji seç.'),'res');
-  if(G.capFull)add('bad',(LANG_EN?"Not enough server capacity for your web service or AI service.":'Web servisin ya da yapay zekâ hizmetin için sunucu kapasitesi yetmiyor.'),'infra');
+  if(G.capFull)add('bad',(LANG_EN?"Not enough server capacity for your web service or AI service.":'Web servisin ya da yapay zekâ hizmetin için sunucu kapasitesi yetmiyor.'),'infra:ofis','rack');
   if(strikeOn())add('bad',(LANG_EN?`Strike ongoing (day ${G.day-G.union.strike.start}). The union wants a ${G.union.strike.raise}% raise.`:`Grev sürüyor (${G.day-G.union.strike.start}. gün). Sendika %${G.union.strike.raise} zam istiyor.`),'team:sendika');
   const m=monthlyEst();if(m.profit<0&&G.cash>0&&G.cash/-m.profit<4)add('warn',(LANG_EN?`At this rate, cash will last about ${Math.max(0,Math.floor(G.cash/-m.profit))} months.`:`Bu gidişle nakit yaklaşık ${Math.max(0,Math.floor(G.cash/-m.profit))} ay yeter.`),'fin');
   for(const p of myActive())if(p.score/S(p.cat)<0.75){add('info',(LANG_EN?`${p.name} is getting outdated (${pct(p.score/S(p.cat),0)} of standard). Develop a new version.`:`${p.name} eskimeye başladı (standardın ${pct(p.score/S(p.cat),0)}'i). Yeni sürüm geliştir.`),'dev');break;}
@@ -557,7 +557,7 @@ function vDev(){
     const body=step===1?`<div class="cats">${tiles}</div>${locked}`:step===2?`${faEditor(d.cat,d.focus||faDef(d.cat),'d')}${ftPicker(d.cat,d.feats||[],'d')}${visOn()?'':compPreview(d)}<div class="form">${fields||(LANG_EN?"<div class=\"small muted\">No parts to choose in this category; just set the development approach.</div>":'<div class="small muted">Bu kategoride seçilecek parça yok; yalnızca geliştirme yaklaşımını belirle.</div>')}</div>`:`<div class="form">${nameF}${devPrice(d)}</div>`;
     form=`<div class="pb col" style="gap:14px">${steps}
       <div class="row between" style="gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${step===1?(LANG_EN?"What will you build?":'Hangi ürünü yapacaksın?'):step===2?(LANG_EN?`New ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: how will you build it?`:`Yeni ${CATS[d.cat].n.toLocaleLowerCase(LOC)}: nasıl yapılacak?`):(LANG_EN?`${esc(d.name)}: price and team`:`${esc(d.name)}: fiyat ve ekip`)}</h3><span class="small muted">${HW.includes(d.cat)?(LANG_EN?"Parts are pre-ordered automatically when the project reaches 70%":'Proje %70\'e gelince parçalar otomatik ön siparişe girer'):(LANG_EN?"Quality depends on your team's skill":'Kalite ekibin yeteneğine göre belirlenir')}</span></div>
-      ${body}${step>1?devGauge(d)+devTipBox(d):''}
+      ${body}${srvDevNote(d)}${step>1?devGauge(d)+devTipBox(d):''}
       ${step>1?(LANG_EN?`<details class="tip"><summary><span class="tip-s">All estimates</span> <b class="tip-m">Show</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`:`<details class="tip"><summary><span class="tip-s">Tüm tahminler</span> <b class="tip-m">Aç</b></summary>${visOn()&&step===2?compPreview(d):''}<div class="est">${estHTML()}</div></details>`):''}
       ${nav}</div>`;
   }
@@ -943,7 +943,7 @@ function vInfra(){
     <div class="pb col">
       <div class="row between"><span>Usage: <b class="num ${G.capFull?'neg':''}">${num(load)}</b> / <span class="num">${num(cap)}</span> units</span>${G.capFull?"<span class=\"chip st-bad\">Capacity full</span>":''}</div>
       <div class="bar"><i style="width:${cap?Math.min(100,load/cap*100):load?100:0}%;background:${G.capFull?'var(--bad)':'var(--accent)'}"></i></div>
-      <div class="row"><button class="btn primary" data-act="rack">Add rack ${money(rackCost())}</button><button class="btn ghost" data-act="unrack" ${G.racks?'':'disabled'}>Remove rack</button><span class="small muted">Upkeep ${money(rackUpkeep())}/mo/rack</span></div>
+      <div class="row">${srvNeed()>1?srvBtn('primary'):''}<button class="btn ${srvNeed()>1?'':'primary'}" data-act="rack">Add rack ${money(rackCost())}</button><button class="btn ghost" data-act="unrack" ${G.racks?'':'disabled'}>Remove rack</button><span class="small muted">Upkeep ${money(rackUpkeep())}/mo/rack</span></div>
       <p class="small muted">Each web service subscriber uses 1 unit of server power and each AI service subscriber uses ${AI_LOAD}; when capacity is full you can't take on new subscribers. ${has('cloud')?"Cloud infrastructure active (2× capacity).":"Cloud Infrastructure research doubles capacity."} ${srvOk()?"Servers with your own processor active: cheaper and +50% capacity.":has('srv')?"Server Design ready; to activate it you need your own processor on the market.":"Server Design research lets you build servers with your own processor."}</p>
     </div></section></div>`:`<div class="grid"><section class="panel"><div class="ph"><h2>Ofis</h2><span class="sub">${off.n} · ${officeCap()} kişi · kira ${money(officeRent())}/ay</span></div>
     <div class="pb col">
@@ -954,7 +954,7 @@ function vInfra(){
     <div class="pb col">
       <div class="row between"><span>Kullanım: <b class="num ${G.capFull?'neg':''}">${num(load)}</b> / <span class="num">${num(cap)}</span> birim</span>${G.capFull?'<span class="chip st-bad">Kapasite dolu</span>':''}</div>
       <div class="bar"><i style="width:${cap?Math.min(100,load/cap*100):load?100:0}%;background:${G.capFull?'var(--bad)':'var(--accent)'}"></i></div>
-      <div class="row"><button class="btn primary" data-act="rack">Raf ekle ${money(rackCost())}</button><button class="btn ghost" data-act="unrack" ${G.racks?'':'disabled'}>Raf kapat</button><span class="small muted">Bakım ${money(rackUpkeep())}/ay/raf</span></div>
+      <div class="row">${srvNeed()>1?srvBtn('primary'):''}<button class="btn ${srvNeed()>1?'':'primary'}" data-act="rack">Raf ekle ${money(rackCost())}</button><button class="btn ghost" data-act="unrack" ${G.racks?'':'disabled'}>Raf kapat</button><span class="small muted">Bakım ${money(rackUpkeep())}/ay/raf</span></div>
       <p class="small muted">Web servisinin her abonesi 1 birim, yapay zekâ hizmetinin her abonesi ${AI_LOAD} birim sunucu gücü kullanır; kapasite dolarsa yeni abone alamazsın. ${has('cloud')?'Bulut altyapısı aktif (2× kapasite).':'Bulut Altyapısı araştırması kapasiteyi 2 katına çıkarır.'} ${srvOk()?'Kendi işlemcinle sunucular aktif: daha ucuz ve +%50 kapasite.':has('srv')?'Sunucu Tasarımı hazır; aktif için piyasada kendi işlemcin olmalı.':'Sunucu Tasarımı araştırmasıyla kendi işlemcinle sunucu kurabilirsin.'}</p>
     </div></section></div>`);
 }

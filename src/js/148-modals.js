@@ -1,9 +1,17 @@
 /* ============================== MODALS ============================== */
 function openModal(kind,id){UI.modal={kind,id};msHold();renderModal();}
 function closeModal(){/* ortak seçimi için durdurulan oyun kaldığı hızda sürer */if(UI.modal&&UI.modal.kind==='cofpick'&&UI.cofSp){if(!G.speed&&!G.over&&!G.pending)G.speed=UI.cofSp;UI.cofSp=0;}UI.modal=null;renderModal();}
+const MOD_ARM=600,MOD_ASK=['event','crisis','presser','cdesk','bm','cofpick'];
+/* oyuncunun dokunuşu ya da tuşu işlenirken açılan pencere oyuncunun isteğidir */
+let inInput=false;['click','keydown','change'].forEach(ev=>document.addEventListener(ev,()=>{inInput=true;setTimeout(()=>{inInput=false;},0);},true));
+const modArmed=()=>!!UI.modal&&performance.now()<(UI.mArm||0);
+function modArm(el){const M=el.querySelector('.modal');if(!M||!modArmed())return;M.classList.add('arm');clearTimeout(UI.mArmT);UI.mArmT=setTimeout(()=>{const x=document.querySelector('#modal .modal.arm');if(x)x.classList.remove('arm');},UI.mArm-performance.now());}
+document.addEventListener('keydown',e=>{if(modArmed()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();}},true);
 function renderModal(){
   const m=UI.modal,el=$('#modal');if(!el)return;
-  if(!m){el.innerHTML='';el._h='';el._k='';return;}
+  if(!m){el.innerHTML='';el._h='';el._k='';UI.mKey='';return;}
+  /* oyunun kendi açtığı pencere kısa süre dokunma almaz: başka yere dokunurken parmağın altına gelen seçenek seçilmesin */
+  {const k=m.kind+':'+(m.id==null?'':m.id)+(m.kind==='presser'&&UI.ps?':'+UI.ps.i:'');if(k!==UI.mKey){UI.mKey=k;const w=!inInput?MOD_ARM:MOD_ASK.includes(m.kind)?MOD_ARM/2:0;UI.mArm=w?performance.now()+w:0;}}
   let body='';
   if(m.kind==='upd'){const p=prod(m.id);if(!p){closeModal();return;}const why=updBlock(p),v=p.score/S(p.cat);if(!UI.uf||UI.uf.pid!==p.id)UI.uf={pid:p.id,f:{...faOf(p)},b:{...faOf(p)}};
     if(!UI.uft||UI.uft.pid!==p.id)UI.uft={pid:p.id,add:[]};
@@ -142,6 +150,7 @@ function renderModal(){
       /* pencere boyu ve sekmelerin yeri sabit kalır */
       if(!M1.classList.contains('pdm'))M1.style.minHeight=mh+'px';M1.scrollTop=sc;const pn=M1.querySelector('.pd-p,.up-p');if(pn&&M1.scrollTop<sc-1){pn.style.minHeight=pn.offsetHeight+sc-M1.scrollTop+'px';M1.scrollTop=sc;}
       const f=fs&&M1.querySelector(fs);if(f&&!f.disabled&&f!==document.activeElement)f.focus({preventScroll:true});}}
+  modArm(el);
   if(m.kind==='photo')phPaint();
 }
 

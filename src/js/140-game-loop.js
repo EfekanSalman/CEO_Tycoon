@@ -103,7 +103,7 @@ function monthEnd(){
   if(G.cash<0){
     G.neg++;
     if(G.neg>=3){G.over=true;G.speed=0;careerRecord('bankrupt');news((LANG_EN?"The company went bankrupt.":'Şirket iflas etti.'),'bad');openModal('over');}
-    else news((LANG_EN?`Cash has gone negative! If you don't recover within ${3-G.neg} months, the company goes bankrupt. Take a loan, raise investment or let staff go.`:`Nakit eksiye düştü! ${3-G.neg} ay içinde toparlanmazsan şirket iflas eder. Kredi çek, yatırım al veya çalışan çıkar.`),'bad',true);
+    else critNews(()=>news((LANG_EN?`Cash has gone negative! If you don't recover within ${3-G.neg} months, the company goes bankrupt. Take a loan, raise investment or let staff go.`:`Nakit eksiye düştü! ${3-G.neg} ay içinde toparlanmazsan şirket iflas eder. Kredi çek, yatırım al veya çalışan çıkar.`),'bad',true));
   }else{if(G.neg>0)(G.flags=G.flags||{}).recovered=true;G.neg=0;}
   if(!G.over){if(chalOn())rngSeed('ev'+G.day);else crn('ev');rollEvent();}
   if(!G.pending)scnCheck();

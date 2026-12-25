@@ -70,6 +70,6 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){if(UI.placing)UI.placing=null;else UI.edit=false;UI.selFurn=null;UI.force=true;render();return;}
   }
   if(/^Digit[1-9]$/.test(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!UI.modal){const h=HUBS[+e.code.slice(5)-1];if(h){act('hub',{h:h.id});}return;}
-  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if(!G.over&&!G.pending){G.speed=G.speed?0:1;UI.force=true;render();}}
+  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if(!G.over&&!G.pending){G.speed=G.speed?0:1;UI.apWhy=null;UI.force=true;render();}}
 });
 

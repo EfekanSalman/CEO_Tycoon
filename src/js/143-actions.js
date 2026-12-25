@@ -328,7 +328,7 @@ function act0(a,ds){
       if(G.cash<cost){showToast((LANG_EN?"Not enough cash to move.":'Taşınmak için yeterli nakit yok.'),'bad');break;}
       spend(cost,'capex');G.office++;tl('office',(LANG_EN?`You moved to ${OFFICES[G.office].n}`:`${OFFICES[G.office].n} binasına taşındın`));G.floors=Math.min(OFFICES[G.office].maxF,Math.max(1,Math.ceil(G.emps.length/OFFICES[G.office].cap)));for(const e of G.emps)e.desk=null;DESKV++;UI.floor=0;if(G.furn.length){for(const f of G.furn)G.furnInv[f.t]=(G.furnInv[f.t]||0)+1;G.furn=[];G.furnVer++;news((LANG_EN?"Furniture moved to storage. Place it in the new office for free with Edit in Company → Office.":'Mobilyalar depoya taşındı. Şirket → Ofis bölümündeki Düzenle ile yeni ofise bedava yerleştirebilirsin.'));}G.meeting=null;for(const e of G.emps)e.morale=Math.min(100,e.morale+8);news((LANG_EN?`We moved to ${nx.n}. Capacity: ${nx.cap} people.`:`${nx.n} binasına taşındık. Kapasite ${nx.cap} kişi.`),'good',true);
       G.cands=[];for(let i=0;i<6;i++)G.cands.push(genCand());break;}
-    case 'rack':{const cost=rackCost();if(G.cash<cost){showToast((LANG_EN?"Not enough cash for a rack.":'Raf için yeterli nakit yok.'),'bad');break;}spend(cost,'capex');G.racks++;break;}
+    case 'rack':{const n=Math.max(1,Math.min(500,Math.round(+ds.n)||1)),cost=rackCost()*n;if(G.cash<cost){showToast((LANG_EN?"Not enough cash for a rack.":'Raf için yeterli nakit yok.'),'bad');break;}spend(cost,'capex');G.racks+=n;G.capFull=(G.capLoad||0)>capacity();break;}
     case 'unrack':if(G.racks>0)G.racks--;break;
     case 'camp':{
       const p=prod(id);if(!p)break;const cost=CATS[p.cat].camp*infl()*mdDisc();

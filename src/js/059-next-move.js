@@ -14,6 +14,7 @@ function nmQuick(x){
     if(id==='mor')return ev();
     return null;}
   if(x.q==='promo'){const n=G.emps.filter(e=>e.readySince!=null&&canPromote(e).ok).length;return n?{act:'nmpromo',lab:(LANG_EN?`Promote (${n})`:`Terfi et (${n})`)}:null;}
+  if(x.q==='rack'){const n=srvPlan(srvNeed()),c=rackCost()*n;return G.cash>=c?{act:'rack',n,lab:LANG_EN?`Add ${n>1?n+' racks':'rack'} ${money(c)}`:`${n>1?n+' raf':'Raf'} ekle ${money(c)}`}:null;}
   if(x.q==='quit')return ev();
   if(x.q==='rest'){const n=G.emps.filter(e=>!e.leave&&!e.founder&&e.energy<30).length;return n?{act:'nmrest',lab:(LANG_EN?`Send on leave (${n})`:`İzne gönder (${n})`)}:null;}
   return null;}
@@ -26,7 +27,7 @@ function nmItems(){const out=[];const ic=ibCount();
   return {top,rest};}
 function vNextMove(){const {top,rest}=nmItems(),V=G.adv,adv=V&&!V.off,A=adv?ADV[V.who]||ADV.ayla:null;
   const lead=top.find(x=>x.k==='adv'),say=adv?(top.length?(lead?A.say[lead.cat]:(LANG_EN?"Let's look at these first.":'Önce şunlara bakalım.')):A.hi):'';
-  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}>${esc(q.lab)}</button>`:''}${x.go?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
+  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.n?` data-n="${q.n}"`:''}>${esc(q.lab)}</button>`:''}${x.go?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
   /* görsel modda satır: konu simgesi + başlık; başlığa dokununca açıklaması açılır */
   const vr=visOn(),row=x=>{const on=vr&&UI.nmd===x.t;return `<div class="nm-row s-${x.sev}"><span class="nm-ic" aria-hidden="true">${vr?(x.go?leafIc(opLeaf(x.go)):icP(OP_IC.ask)):x.sev==='bad'?'!':x.sev==='warn'?'•':'i'}</span><div class="nm-tx">${vr&&x.d?`<button class="nm-t" data-act="nmd" data-k="${esc(x.t)}" aria-expanded="${on}">${esc(x.t)}</button>`:`<b>${esc(x.t)}</b>`}${x.d&&(!vr||on)?`<span class="small muted nm-d">${esc(x.d)}</span>`:''}</div><div class="nm-act">${btns(x)}</div></div>`;};
   return (LANG_EN?`<section class="panel nm-panel"><div class="ph"><div class="row" style="gap:12px;flex-wrap:nowrap;min-width:0">${adv?advAvatar(V.who,40):''}<div style="min-width:0"><h2>Next move</h2><span class="sub">${adv?`${esc(A.n.split(' ')[0])}: ${esc(say)}`:"By priority"}</span></div></div><span class="row" style="gap:6px">${aiOn()?"<button class=\"btn sm\" data-act=\"ask\">Ask Ayla</button>":''}${adv?"<button class=\"btn sm ghost\" data-act=\"advopen\">Advisor</button>":''}</span></div>
