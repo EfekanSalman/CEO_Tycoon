@@ -17,7 +17,7 @@ const BM_PROP={
     run(){const r=bmReg();if(!r)return;const R=REGS[r],st=G.regions[r];spend(R.entry*infl(),'capex');st.in=true;st.aw=Math.max(st.aw,0.15);tl('globe',(LANG_EN?`You entered the ${R.n} market (board decision)`:`${R.n} pazarına girdin (kurul kararı)`));}},
   div:{n:(LANG_EN?"Pay a special dividend":'Özel temettü dağıt'),d:()=>(LANG_EN?`10% of cash (${money(G.cash*0.1)}) is paid to shareholders; your share is ${money(G.cash*0.1*G.equity)}, and shareholder confidence rises.`:`Nakdin %10'u (${money(G.cash*0.1)}) hissedarlara dağıtılır; payına ${money(G.cash*0.1*G.equity)} düşer, hisse güveni artar.`),like:{growth:0.2,cash:0.85,safe:0.45},ok:()=>!!G.pub&&G.cash>5e6&&bmAvgP()>0,
     run(){const d=G.cash*0.1;G.cash-=d;G.wealth=(G.wealth||0)+d*G.equity;G.pub.sent*=1.03;}},
-  pay:{n:(LANG_EN?"Lower the CEO salary one tier":'CEO maaşını bir kademe düşür'),d:()=>(LANG_EN?`Your salary ${money(FSAL[G.life.sal]*infl())}/mo → ${FSAL[G.life.sal-1]?money(FSAL[G.life.sal-1]*infl())+'/ay':"no salary"}.`:`Maaşın ${money(FSAL[G.life.sal]*infl())}/ay → ${FSAL[G.life.sal-1]?money(FSAL[G.life.sal-1]*infl())+'/ay':'maaş yok'}.`),like:{growth:0.4,cash:0.8,safe:0.6},ok:()=>G.life.sal>=2,run(){G.life.sal=Math.max(0,G.life.sal-1);}},
+  pay:{n:(LANG_EN?"Lower the CEO salary one tier":'CEO maaşını bir kademe düşür'),d:()=>(LANG_EN?`Your salary ${money(FSAL[G.life.sal]*infl())}/mo → ${FSAL[G.life.sal-1]?money(FSAL[G.life.sal-1]*infl())+'/mo':"no salary"}.`:`Maaşın ${money(FSAL[G.life.sal]*infl())}/ay → ${FSAL[G.life.sal-1]?money(FSAL[G.life.sal-1]*infl())+'/ay':'maaş yok'}.`),like:{growth:0.4,cash:0.8,safe:0.6},ok:()=>G.life.sal>=2,run(){G.life.sal=Math.max(0,G.life.sal-1);}},
   debt:{n:(LANG_EN?"Pay off a third of the debt":'Borcun üçte birini kapat'),d:()=>(LANG_EN?`${money(G.debt/3)} in cash goes to the debt; interest costs drop.`:`${money(G.debt/3)} nakitle borç ödenir; faiz yükü azalır.`),like:{growth:0.2,cash:0.5,safe:0.85},ok:()=>G.debt>200e3&&G.cash>G.debt*0.6,run(){const a=Math.min(G.cash,G.debt/3);G.cash-=a;G.debt-=a;}},
   bonus:{n:(LANG_EN?"Pay the team a bonus":'Ekibe prim dağıt'),d:()=>(LANG_EN?`Half a month's payroll (${money(bmSalSum()*0.5)}) is paid as a bonus; team morale +8.`:`Bir aylık maaşların yarısı (${money(bmSalSum()*0.5)}) prim olarak ödenir; ekip morali +8.`),like:{growth:0.55,cash:0.2,safe:0.3},ok:()=>G.emps.length>=5&&G.cash>bmSalSum()*4&&bmAvgP()>bmSalSum()*0.5,
     run(){spend(bmSalSum()*0.5,'salary');for(const e of G.emps)e.morale=clamp(e.morale+8,0,100);}}};
@@ -43,10 +43,12 @@ function bmOpen(){const B=G.bm;bmSync();const ks=Object.keys(BM_PROP).filter(k=>
   for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}
   const used=new Set(),sc=(m,P)=>P.like[m.p]-(used.has(m.id)?0.35:0)+rnd(-0.1,0.1);const items=ks.slice(0,Math.min(3,ks.length)).map(k=>{const P=BM_PROP[k],best=B.mem.map(m=>[m,sc(m,P)]).sort((a,b)=>b[1]-a[1])[0][0];used.add(best.id);return {k,by:best.id,st:0};});
   B.cur={d:G.day,items,lob:null,res:null};if(ibOn()){news((LANG_EN?`The board has convened: ${items.length} items on the agenda. If you don't attend within 14 days, the board decides without you.`:`Yönetim kurulu toplandı: gündemde ${items.length} madde var. 14 gün içinde katılmazsan kurul sensiz karar verir.`),'',true);return;}if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}
+/* oyuncuya son hatırlatma yapılamadıysa toplantı en çok 3 gün bekler */
+const bmLate=C=>!C.ap&&G.day-C.d<17&&ibOn()&&apOn('dec')&&!apSkip();
 function bmDaily(){const B=G.bm;if(!B||!G.life||G.over)return;if(!boardOn()){if(B.cur)B.cur=null;return;}
   if(!B.mem.length||G.day%30===0)bmSync();
   for(const m of B.mem)m.rel+=(50-m.rel)*0.008;
-  if(B.cur){if(B.cur.res){B.cur=null;return;}if(G.day-B.cur.d>=14){bmVote(true);B.cur=null;return;}if(!ibOn()&&!UI.modal&&!G.pending&&!tutBusy()){if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}return;}
+  if(B.cur){if(B.cur.res){B.cur=null;return;}if(G.day-B.cur.d>=14&&!bmLate(B.cur)){bmVote(true);B.cur=null;return;}if(!ibOn()&&!UI.modal&&!G.pending&&!tutBusy()){if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}return;}
   if(!bmBase()){B.next=null;return;}
   if(B.next==null)B.next=G.day+45;
   if(G.day>=B.next&&bmReady()&&!G.pending&&!UI.modal&&!tutBusy()&&!G.stage)bmOpen();}

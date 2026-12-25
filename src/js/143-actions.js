@@ -442,6 +442,7 @@ function act0(a,ds){
       {const w=acqBlock(c);if(w){showToast(acqBlockTxt(c,w),'bad');break;}}
       if(G.cash<price){showToast((LANG_EN?"Not enough cash.":'Yeterli nakit yok.'),'bad');break;}
       spend(price,'capex');if(G.hto&&G.hto.mine&&G.hto.mine.cid===c.id){G.cash+=G.hto.mine.paid;G.hto.mine=null;}acqComp(c,price,true);break;}
+    case 'weakask':case 'weakdo':case 'weakno':weakAct(a);break;
     case 'evback':{UI.evSure=null;renderModal();return;}
     case 'evpick':{const P=G.pending,ev=EVD[P&&P.id];if(evAsk(P,+ds.i,ds.ok))return;UI.evSure=null;if(P&&P.ib&&G.inbox)G.inbox=G.inbox.filter(x=>x.key!==P.ib);if(ev){ev.pick(P.d,+ds.i);}if(G.pending===P)G.pending=null;G.speed=G.prevSpeed||1;closeModal();break;}
     case 'evlater':{if(G.pending&&G.pending.ib){G.pending=null;G.speed=G.prevSpeed||0;closeModal();openModal('inbox');}return;}
@@ -659,7 +660,7 @@ function act0(a,ds){
 }
 function assignIdle(pr,quiet){
   let n=0;for(const e of G.emps)if(idleFit(pr,e)){e.proj=pr.id;n++;}
-  if(!n&&!quiet)showToast((LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');
+  if(!n&&!quiet){const g=Object.keys(pr.req).find(t=>(pr.prog[t]||0)<pr.req[t]&&!G.emps.some(e=>e.role===t));showToast(g?(LANG_EN?`This project needs a ${roleLc(g)}; there is none on your team.`:`Bu projeye ${roleLc(g)} gerekiyor; ekibinde yok.`):(LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');}
   return n;
 }
 

@@ -23,9 +23,9 @@ const idleFitN=()=>G.emps.filter(e=>G.projects.some(pr=>idleFit(pr,e))).length;
 /* boştaki rollerin hiçbirini isteyen açık kategori yoksa önce araştırma gerekir */
 const idleLocked=()=>{const R=[...new Set(G.emps.filter(idle).map(e=>e.role))];return R.length>0&&!CAT_ORDER.some(c=>catUnlocked(c)&&(REQ_ROLES[c]||[]).some(r=>R.includes(r)));};
 function idleWho(){const C={};for(const e of G.emps)if(idle(e))C[e.role]=(C[e.role]||0)+1;return Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${ROLES[r].n} (${n})`).join(', ');}
-const idleNote=()=>idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
+const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
   :(LANG_EN?`${idleWho()}: current projects have no work for them.`:`${idleWho()}: süren projelerde onlara iş yok.`);
-const idleGo=()=>idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
+const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
 
 /* ---------- 4: uzayan zarar ---------- */
 /* son üç ayın toplamı ekside, en az ikisi ve sonuncusu zararda. İlk ürünün ilk 90 günü ve nakdin %1'inden küçük zarar sayılmaz */
@@ -33,9 +33,9 @@ function lossInfo(){const A=myActive(),H=G.hist.slice(-3);if(H.length<3||!A.leng
   if(sum>=0||P[2]>=0||P.filter(x=>x<0).length<2||-sum<Math.max(0,G.cash)*0.01)return null;
   const avg=-sum/3,m=monthlyEst();if(m.profit>=0)return null;/* bu ay kâra dönmüş */
   const idl=G.emps.filter(idle),ic=idl.reduce((a,e)=>a+e.salary,0);let n=0;for(let i=G.hist.length-1;i>=0&&G.hist[i].profit<0;i--)n++;
-  const C=[[LANG_EN?'salaries':'maaşlar',m.salary],[LANG_EN?'rent':'kira',m.rent],[LANG_EN?'servers and infrastructure':'sunucu ve altyapı',m.infra],[LANG_EN?'factories':'fabrikalar',m.fact],[LANG_EN?'interest':'faiz',m.interest],[LANG_EN?'marketing':'pazarlama',m.mkt],[LANG_EN?'product costs':'ürün maliyetleri',m.cost]].sort((a,b)=>b[1]-a[1])[0];
-  const byIdle=idl.length>=2&&ic>avg*0.15,left=G.cash/avg;
-  return {n,avg,left,sev:left<24||n>=6?'bad':'warn',go:byIdle?'team:ekip':'fin:genel',why:byIdle?(LANG_EN?`${idl.length} idle employees cost ${money(ic)} a month.`:`Boştaki ${idl.length} kişinin maaşı ayda ${money(ic)}.`):(LANG_EN?`Biggest expense: ${C[0]}, ${money(C[1])} a month.`:`En büyük gider: ${C[0]}, ayda ${money(C[1])}.`)};}
+  const C=[[LANG_EN?'salaries':'maaşlar',m.salary],[LANG_EN?'office rent':'ofis kirası',m.rent-m.reg],[LANG_EN?'regional costs':'bölge giderleri',m.reg,1],[LANG_EN?'servers and infrastructure':'sunucu ve altyapı',m.infra],[LANG_EN?'factories':'fabrikalar',m.fact],[LANG_EN?'interest':'faiz',m.interest],[LANG_EN?'marketing':'pazarlama',m.mkt],[LANG_EN?'product costs':'ürün maliyetleri',m.cost]].sort((a,b)=>b[1]-a[1])[0];
+  const byIdle=idl.length>=2&&ic>avg*0.15,left=G.cash/avg,gp=roleGap()[0],rw=C[2]?regWeak()[0]:null;
+  return {n,avg,left,sev:left<24||n>=6?'bad':'warn',go:gp||byIdle&&!C[2]?'team:ekip':C[2]?'market:bolge':'fin:genel',why:gp?gapTxt(gp)+'.'+(C[2]?(LANG_EN?` Regional costs: ${money(m.reg)} a month.`:` Bölge giderleri ayda ${money(m.reg)}.`):''):C[2]?(LANG_EN?`Biggest expense: regional costs, ${money(m.reg)} a month.${rw?' '+regWeakTxt(rw)+'.':''}`:`En büyük gider: bölge giderleri, ayda ${money(m.reg)}.${rw?' '+regWeakTxt(rw)+'.':''}`):byIdle?(LANG_EN?`${idl.length} idle employees cost ${money(ic)} a month.`:`Boştaki ${idl.length} kişinin maaşı ayda ${money(ic)}.`):(LANG_EN?`Biggest expense: ${C[0]}, ${money(C[1])} a month.`:`En büyük gider: ${C[0]}, ayda ${money(C[1])}.`)};}
 const lossTxt=L=>LANG_EN?`You are losing money: ${money(L.avg)} a month on average (last 3 months)`:`Şirket zarar ediyor: ayda ortalama ${money(L.avg)} (son 3 ay)`;
 
 /* ---------- 5: ani değer düşüşü ---------- */

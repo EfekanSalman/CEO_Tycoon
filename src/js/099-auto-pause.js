@@ -9,6 +9,7 @@ const AP_RULES=[
   ['cash',(LANG_EN?"Cash running low":'Nakit azaldı'),(LANG_EN?"When cash falls below 3 months of fixed costs.":'Nakit 3 aylık sabit giderin altına indiğinde.'),true],
   ['loss',(LANG_EN?"Company losing money":'Uzayan zarar'),(LANG_EN?"When the last 3 months add up to a loss; reminds you every 6 months while it lasts.":'Son 3 ayın toplamı zarar olduğunda; sürerse 6 ayda bir hatırlatır.'),true],
   ['cap',(LANG_EN?"Production or server shortage":'Üretim ya da sunucu sıkıntısı'),(LANG_EN?"When a hardware product runs short of capacity or parts, or your servers can't carry your subscribers.":'Bir donanım ürününde kapasite ya da parça, web servislerinde sunucu yetmemeye başladığında.'),true],
+  ['gap',(LANG_EN?"Project missing a role":'Projede eksik rol'),(LANG_EN?"When a project cannot finish because nobody on your team has the role; reminds you every 3 months.":'Ekipte o rolde kimse olmadığı için bir proje bitemiyorsa; sürerse 3 ayda bir hatırlatır.'),true],
   ['launch',(LANG_EN?"New product launched":'Yeni ürün çıktı'),(LANG_EN?"When one of your products launches.":'Bir ürünün piyasaya çıktığında.'),true],
   ['rival',(LANG_EN?"Rival move":'Rakip hamlesi'),(LANG_EN?"When a rival starts tearing down your product, bids for an alumni startup or goes into crisis in your market.":'Bir rakip ürününü sökmeye başladığında, mezun girişimine teklif verdiğinde ya da senin pazarında krize girdiğinde.'),true],
   ['good',(LANG_EN?"Important good news":'İyi önemli haber'),(LANG_EN?"Green notifications such as an award, a record, research or a grand goal.":'Ödül, rekor, araştırma ya da büyük hedef gibi yeşil bildirimler.'),false],
@@ -44,14 +45,20 @@ const apOffers=()=>{const q=G.quest&&G.quest.offer?'q'+(G.quest.offer.id||G.ques
 function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
   const mine=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).length,cash=cashTight()&&G.day>60,cap=myActive().some(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length))),
     idl=G.emps.some(e=>idle(e))||(!G.res.active&&G.emps.some(e=>e.role==='res'&&!e.leave)),of=apOffers();
-  if(AP.g!==G){Object.assign(AP,{g:G,cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
+  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
   const was={...AP};Object.assign(AP,{cash,cap,idle:idl,n:mine,offers:of});
   /* başlayan sorun, o gün başka bir nedenle durulsa da unutulmaz; düzelirse düşer */
   const P=AP.pend||(AP.pend={});P.cash=cash&&(!was.cash||P.cash);P.cap=cap&&(!was.cap||P.cap);
   if(AP.due&&G.speed){const q=AP.due;AP.due=null;apStop(q.t,q.go,1);return;}
   vwDaily();if(apSkip())return;
-  if(apOn('dec')&&ibOn()){const L=(G.inbox||[]).filter(x=>!x.ap&&x.until-G.day<=3),bm=ibBm()&&!G.bm.cur.ap&&G.bm.cur.d+14-G.day<=3?G.bm.cur:null;if(L.length||bm){for(const x of L)x.ap=1;if(bm)bm.ap=1;const v=L[0]&&ibView(L[0]),t=v?v.t:(LANG_EN?'Board meeting':'Yönetim kurulu toplantısı'),d=Math.max(0,v?L[0].until-G.day:G.bm.cur.d+14-G.day);if(v||bm)return apPause(LANG_EN?`${d} day${d===1?'':'s'} left to decide: ${t}`:`Karar için ${d} gün kaldı: ${t}`,'@karar');}}
-  if(apOn('dec')){const o=prOwed().find(o=>!o.x.ap&&o.x.due-G.day<=3);if(o){o.x.ap=1;const d=Math.max(0,o.x.due-G.day);return apPause(LANG_EN?`${d} day${d===1?'':'s'} left to keep your promise: compensation for "${o.c.n}"`:`Telafi sözünü tutmak için ${d} gün kaldı: ${o.c.n}`,'@karar');}}
+  /* süresi dolan kararlar tek durakta; yalnızca oyun gerçekten durduysa "haber verildi" sayılır, durmadıysa ertesi gün yeniden denenir */
+  if(apOn('dec')&&ibOn()){const L=(G.inbox||[]).filter(x=>!x.ap&&x.until-G.day<=3).map(x=>({x,d:x.until-G.day,t:(ibView(x)||{}).t})).filter(q=>q.t);if(ibBm()&&!G.bm.cur.ap&&G.bm.cur.d+14-G.day<=3)L.push({x:G.bm.cur,d:G.bm.cur.d+14-G.day,t:LANG_EN?'Board meeting':'Yönetim kurulu toplantısı'});
+    if(L.length){L.sort((a,b)=>a.d-b.d);const d=Math.max(0,L[0].d),k=L.length-1;if(apPause((LANG_EN?`${d} day${d===1?'':'s'} left to decide: ${L[0].t}`:`Karar için ${d} gün kaldı: ${L[0].t}`)+(k?(LANG_EN?` (+${k} more)`:` (+${k} karar daha)`):''),'@karar')){for(const q of L)q.x.ap=1;return;}}}
+  if(apOn('dec')){const o=prOwed().find(o=>!o.x.ap&&o.x.due-G.day<=3);if(o){const d=Math.max(0,o.x.due-G.day);if(apPause(LANG_EN?`${d} day${d===1?'':'s'} left to keep your promise: compensation for "${o.c.n}"`:`Telafi sözünü tutmak için ${d} gün kaldı: ${o.c.n}`,'@karar'))o.x.ap=1;return;}}
+  /* projeyi durduran eksik rol: son kişi ayrılınca hemen, eksik başlayan projede bir hafta sonra; sürerse 90 günde bir */
+  {const gp=roleGap(),A=AP.gapA||(AP.gapA={}),S=AP.gapS||(AP.gapS={}),R=new Set(G.emps.map(e=>e.role));for(const r in A)if(!gp.some(g=>g.r===r)){delete A[r];delete S[r];}
+    for(const g of gp)if(A[g.r]==null)A[g.r]=AP.roles&&AP.roles.has(g.r)?G.day-7:G.day;AP.roles=R;
+    const g=gp.find(g=>G.day-A[g.r]>=7&&(S[g.r]==null||G.day-S[g.r]>=90));if(g&&apOn('gap')){if(apPause(gapTxt(g)+'.','team:ekip',1))S[g.r]=G.day;return;}}
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
   if(P.cap&&apOn('cap')){P.cap=false;const p=myActive().find(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length)));return apPause((LANG_EN?`${p?p.name+': ':''}production is short of capacity or parts.`:`${p?p.name+': ':''}üretimde kapasite ya da parça yetmiyor.`),'mfg');}
   if(mine>was.n&&apOn('launch')){const p=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).sort((a,b)=>(b.launch||0)-(a.launch||0))[0],sv=isSrv(p)&&srvNeed()>0;if(sv)AP.srvD=G.day;

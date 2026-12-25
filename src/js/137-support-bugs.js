@@ -27,7 +27,7 @@ function supportDaily(){
     const wait=p.tin>0.01?p.tix/p.tin:0;p.wait=wait;
     const tgt=clamp(88-p.bugs*0.8-Math.min(40,wait*4)-(p.score/S(p.cat)<0.8?8:0),0,100);
     p.sat+=(tgt-p.sat)*0.03;
-    if(p.sat<30&&(p.angryAt??-999)<G.day-120){p.angryAt=G.day;G.brand=clamp(G.brand-2,0,100);news((LANG_EN?`${p.name} users are flooding social media with complaints (satisfaction ${Math.round(p.sat)}). Fix the bugs and grow your support team.`:`${p.name} kullanıcıları sosyal medyada şikayet yağdırıyor (memnuniyet ${Math.round(p.sat)}). Hataları düzelt, destek ekibini büyüt.`),'bad',true);}
+    if(p.sat<30&&(p.angryAt??-999)<G.day-120){p.angryAt=G.day;const h=angryHit(p),big=h>=0.8;G.brand=clamp(G.brand-h,0,100);news((LANG_EN?`${p.name} users are flooding social media with complaints (satisfaction ${Math.round(p.sat)}, brand −${fx(h,1)}). Fix the bugs and grow your support team.`:`${p.name} kullanıcıları sosyal medyada şikayet yağdırıyor (memnuniyet ${Math.round(p.sat)}, marka −${fx(h,1)}). Hataları düzelt, destek ekibini büyüt.`),'bad',big);}
   }
 }
 function vSupportPanel(){

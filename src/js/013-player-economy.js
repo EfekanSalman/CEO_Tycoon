@@ -9,11 +9,11 @@ function monthlyEst(){
     else{rev+=p.units*revPerUser(p);cost+=p.units*p.unitCost*(HW.includes(p.cat)?pxMult(p.cat):1);}
   }
   {const rl=G.rl||{},t=REG_ORDER.reduce((a,r)=>a+(rl[r]||0),0);if(t>0&&G.fx)rev*=REG_ORDER.reduce((a,r)=>a+(rl[r]||0)*fxRevM(r),0)/t;}
-  const salary=(G.emps.reduce((a,e)=>a+e.salary,0)*(incOk('jobs')?0.96:1)*(ceoSk('l4')?0.97:1)+perkCost())*fxSal()+(G.branches?brCostAll():0)+divCostAll()+xCost(),rent=officeRent()+(G.regions?regFees():0),infra=G.racks*rackUpkeep()+cyToolCost()+dcUpkeepAll()+pmOverhead()+(G.dev?ossCost():0)+esgCost();
+  const salary=(G.emps.reduce((a,e)=>a+e.salary,0)*(incOk('jobs')?0.96:1)*(ceoSk('l4')?0.97:1)+perkCost())*fxSal()+(G.branches?brCostAll():0)+divCostAll()+xCost(),reg=G.regions?regFees():0,rent=officeRent()+reg,infra=G.racks*rackUpkeep()+cyToolCost()+dcUpkeepAll()+pmOverhead()+(G.dev?ossCost():0)+esgCost();
   const fact=G.factories.reduce((a,f)=>a+facUpkeep(f),0)+plantsUpkeep(),interest=G.debt*loanRate();
   rev+=(G.storeRev||0)+(G.gameRev||0)+(G.iotRev||0)+(G.plantRev||0)+(G.dcRev||0)+(G.dev&&G.dev.apiRev||0);
   const mkt=mktBudget(),pre=rev-cost-salary-rent-infra-fact-interest-mkt,tax=Math.max(0,pre-(G.gov&&G.gov.lossCF||0))*taxRate()*(rev<500000*infl()?0.5:1)+carbonTax();
-  return {rev,cost,salary,rent,infra,fact,interest,mkt,tax,profit:pre-tax};
+  return {rev,cost,salary,rent,reg,infra,fact,interest,mkt,tax,profit:pre-tax};
 }
 function valuation(){
   const h=G.hist.slice(-3);const avg=h.length?h.reduce((a,x)=>a+x.profit-((x.m&&x.m.pas)||0),0)/h.length:0;

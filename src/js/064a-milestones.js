@@ -32,12 +32,14 @@ function msShow(){if(!UI.msQ||!UI.msQ.length||document.getElementById('mscard'))
   const m=UI.msQ.shift(),el=document.createElement('div');el.id='mscard';el._m=m;el.className='mscard'+(m.big?' big':'');el.setAttribute('role','status');
   el.innerHTML=`<div class="ms-in"><span class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${MS_IC[m.k]||MS_IC.goal}</svg></span><span class="eyebrow">${LANG_EN?'Milestone':'Kilometre taşı'}${m.d!=null&&G.day-m.d>20?' · '+fmtDate(m.d):''}</span><b class="ms-t">${esc(m.t)}</b><span class="ms-s">${esc(m.s)}</span></div>`;
   document.body.appendChild(el);el.addEventListener('click',()=>el.remove());
+  /* kart tıklamayı engellemez: üstüne basınca kapanır, altındaki düğme de çalışır */
+  const off=e=>{if(!el.isConnected){document.removeEventListener('click',off,true);return;}const r=el.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)el.remove();};setTimeout(()=>document.addEventListener('click',off,true),0);
   msPlace();
  try{sfx('ach');}catch(e){}
   if(m.big&&!m.cf){m.cf=1;feelConfetti(90);}
   setTimeout(()=>{if(el.isConnected){el.classList.add('out');setTimeout(()=>{el.remove();msShow();},300);}else msShow();},m.big?3400:2600);}
 /* kart öğretici şeridini örtmez; şerit sonradan çıkar ya da büyürse her çizimde yeniden yerleşir */
-function msPlace(){const el=document.getElementById('mscard');if(!el)return;const c=document.querySelector('.coach'),r=c&&c.getBoundingClientRect();if(!r||!r.height)return;const h=el.offsetHeight,t=el.offsetTop;
+function msPlace(){const el=document.getElementById('mscard');if(!el)return;const c=document.querySelector('.coach'),r=c&&c.getBoundingClientRect();if(!r||!r.height)return;/* öğretici sürerken küçük kart, altta */el.classList.add('mini');el.style.top='';const h=el.offsetHeight,t=el.offsetTop;
   if(r.bottom>t&&r.top<t+h){const dn=Math.round(r.bottom+12),up=Math.round(r.top-h-12);el.style.top=(dn+h<=window.innerHeight-70||up<0?dn:up)+'px';}}
 /* pencere açılırken ekrandaki kart sıraya geri döner, pencere kapanınca gösterilir (kararın üstünü örtmesin) */
 function msHold(){const el=document.getElementById('mscard');if(!el||!el._m)return;(UI.msQ=UI.msQ||[]).unshift(el._m);el.remove();}

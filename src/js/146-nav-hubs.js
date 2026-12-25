@@ -114,13 +114,15 @@ function vStats(){
 function keyLabel(k){if(k.startsWith('own:')){const p=prod(+k.slice(4));return p?p.name+(LANG_EN?" processor":' işlemcisi'):(LANG_EN?"processor":'işlemci');}return keyInfo(k).n;}
 function alerts(){
   const t=[],add=(s,x,tab,q)=>t.push({s,t:x,tab,q});
-  const roles=new Set(G.emps.map(e=>e.role));
+  const roles=new Set(G.emps.map(e=>e.role)),gap=roleGap();
+  for(const g of gap)add('bad',gapTxt(g)+'.','team:ekip','hire:'+g.r);
   if(G.tnd)for(const c of G.tnd.ctr){const p=prod(c.pid);if(tndHW(c.cat)){if(p&&p.fg<c.units*0.5)add('bad',(LANG_EN?`Not enough inventory for the ${c.b} contract: you must deliver ${num(c.units)} units a month.`:`${c.b} sözleşmesi için stok yetersiz: aylık ${num(c.units)} adet teslim etmelisin.`),'market:ihale');}else if(!p||!p.active||(p.bugs||0)>45||p.score/S(p.cat)<c.vreq*0.85)add('bad',(LANG_EN?`Service level at risk on the ${c.b} contract (bugs ${p?p.bugs||0:'—'}, violations ${c.strikes}/3). Update the product or fix the bugs.`:`${c.b} sözleşmesinde hizmet seviyesi tehlikede (hata ${p?p.bugs||0:'—'}, ihlal ${c.strikes}/3). Ürünü güncelle ya da hataları düzelt.`),'market:ihale');}
   if(G.tw&&G.tw.offers.length)add('bad',(LANG_EN?`Rivals made job offers to ${G.tw.offers.length} of your employees: ${G.tw.offers.map(o=>{const e=G.emps.find(x=>x.id===o.eid);return e?e.name:'';}).filter(Boolean).join(', ')}.`:`Rakipler ${G.tw.offers.length} çalışanına iş teklif etti: ${G.tw.offers.map(o=>{const e=G.emps.find(x=>x.id===o.eid);return e?e.name:'';}).filter(Boolean).join(', ')}.`),'team:yetenek');
   if(G.prc)for(const c of prAct())if(c.heat>15)add('bad',(LANG_EN?`Crisis: ${c.n} (heat ${Math.round(c.heat)})${prResp(c)?'':". You haven't responded yet."}`:`Kriz: ${c.n} (gündem ${Math.round(c.heat)})${prResp(c)?'':'. Henüz yanıt vermedin.'}`),'market:hi');
   if(G.aw&&G.aw.noms&&awMine().length)add('info',(LANG_EN?`You have ${awMine().length} nominations at the tech awards. The ceremony is on December 10${G.aw.camp?"; your campaign is running":"; you can run a campaign"}.`:`Teknoloji ödüllerinde ${awMine().length} adaylığın var. Tören 10 Aralık'ta${G.aw.camp?'; kampanyan sürüyor':'; kampanya yürütebilirsin'}.`),'stats:odul');
   if(!G.speed&&G.day===0)add('info',(LANG_EN?"The game is paused. Press the play button at the top or hit the space bar to start.":'Oyun duraklatılmış. Başlamak için üstteki oynat düğmesine bas ya da boşluk tuşunu kullan.'));
-  if(!roles.has('design'))add('info',(LANG_EN?"Making an app requires design points. Hire a designer.":'Uygulama yapmak için tasarım puanı gerekir. Bir tasarımcı işe al.'),'team');
+  if(!roles.has('design')&&!gap.some(g=>g.r==='design'))add('info',(LANG_EN?"Making an app requires design points. Hire a designer.":'Uygulama yapmak için tasarım puanı gerekir. Bir tasarımcı işe al.'),'team');
+  {const W=weakInfo();if(W)add('warn',weakTxt(W)+'. '+weakSub(W),'prod');}
   if(!G.projects.length&&!myActive().length)add('info',(LANG_EN?"Start your first Mobile App.":'İlk Mobil Uygulamanı başlat.'),'dev');
   for(const p of G.products){
     if(!isHW(p)||!p.active)continue;
@@ -149,7 +151,7 @@ function alerts(){
   if(tired.length)add('warn',(LANG_EN?`${tired.length} employees are close to burnout. Ease the pace or send them on leave.`:`${tired.length} çalışan tükenmek üzere. Tempoyu düşür ya da izne gönder.`),'team','rest');
   if(G.pace==='crunch')add('info',(LANG_EN?"Crunch mode is on: output is high but the team is tiring fast.":'Yoğun tempo açık: üretim yüksek ama ekip hızla yoruluyor.'),'team');
   const idleN=G.emps.filter(idle).length;if(idleN)add('info',G.projects.length&&!idleFitN()||idleLocked()?(LANG_EN?`${idleN} employees are idle. ${idleNote()}`:`${idleN} çalışan boşta. ${idleNote()}`):(LANG_EN?`${idleN} employees are idle. Assign them to a project or start a new one.`:`${idleN} çalışan boşta. Bir projeye ata ya da yeni proje başlat.`),'team');
-  for(const pr of G.projects)for(const tt in pr.req)if(pr.prog[tt]<pr.req[tt]&&!G.emps.some(e=>e.proj===pr.id&&e.role===tt))add('warn',(LANG_EN?`Nobody is doing ${PT_NAME[tt].toLocaleLowerCase(LOC)} work on ${pr.name}.`:`${pr.name} projesinde ${PT_NAME[tt].toLocaleLowerCase(LOC)} işi yapan kimse yok.`),'team');
+  for(const pr of G.projects)for(const tt in pr.req)if(pr.prog[tt]<pr.req[tt]&&!gap.some(g=>g.r===tt)&&!G.emps.some(e=>e.proj===pr.id&&e.role===tt))add('warn',(LANG_EN?`Nobody is doing ${PT_NAME[tt].toLocaleLowerCase(LOC)} work on ${pr.name}.`:`${pr.name} projesinde ${PT_NAME[tt].toLocaleLowerCase(LOC)} işi yapan kimse yok.`),'team');
   if(G.emps.some(e=>e.role==='res')&&!G.res.active)add('info',(LANG_EN?"Your researchers are idle. Pick a technology.":'Araştırmacıların boşta. Bir teknoloji seç.'),'res');
   if(G.capFull)add('bad',(LANG_EN?"Not enough server capacity for your web service or AI service.":'Web servisin ya da yapay zekâ hizmetin için sunucu kapasitesi yetmiyor.'),'infra:ofis','rack');
   if(strikeOn())add('bad',(LANG_EN?`Strike ongoing (day ${G.day-G.union.strike.start}). The union wants a ${G.union.strike.raise}% raise.`:`Grev sürüyor (${G.day-G.union.strike.start}. gün). Sendika %${G.union.strike.raise} zam istiyor.`),'team:sendika');
@@ -823,7 +825,7 @@ function vVertical(){
     if(!p){const sv=plantSaving(c,1),cost=P.cost*infl(),up=P.upkeep*infl();
       return (LANG_EN?`<div class="proj col" style="gap:8px"><div class="row between"><b>${P.n}</b><span class="chip st-mute">None</span></div>
         <div class="small muted">${CCATS[c].n} · ${num(P.cap)} ${c==='wafer'?'levha':"parts"}/day capacity</div>
-        <div class="kv"><span>Investment</span><b>${money(cost)}</b><span>Operating cost</span><b>${money(up)}/mo</b><span>Your current usage</span><b>${num(use)}/day</b><span>Est. savings</span><b class="${sv>up?'pos':''}">${use>0?money(sv)+'/ay':'—'}</b></div>
+        <div class="kv"><span>Investment</span><b>${money(cost)}</b><span>Operating cost</span><b>${money(up)}/mo</b><span>Your current usage</span><b>${num(use)}/day</b><span>Est. savings</span><b class="${sv>up?'pos':''}">${use>0?money(sv)+'/mo':'—'}</b></div>
         ${ok?`<button class="btn sm primary" data-act="plantbuild" data-c="${c}" ${G.cash<cost?'disabled':''}>Build plant · 120 days</button>`:`<span class="small warn">Research required: ${RESD[P.req].n}</span>`}</div>`:`<div class="proj col" style="gap:8px"><div class="row between"><b>${P.n}</b><span class="chip st-mute">Yok</span></div>
         <div class="small muted">${CCATS[c].n} · ${num(P.cap)} ${c==='wafer'?'levha':'parça'}/gün kapasite</div>
         <div class="kv"><span>Yatırım</span><b>${money(cost)}</b><span>İşletme gideri</span><b>${money(up)}/ay</b><span>Şu anki kullanımın</span><b>${num(use)}/gün</b><span>Tahmini tasarruf</span><b class="${sv>up?'pos':''}">${use>0?money(sv)+'/ay':'—'}</b></div>

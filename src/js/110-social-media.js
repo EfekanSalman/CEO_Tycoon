@@ -104,7 +104,7 @@ function vSocial(){const S=G.soc;if(!S)return '';const F=UI.socF||'all',[sl,sc]=
     <div class="pb col" style="gap:10px;border-top:1px solid var(--line)">
       <div class="small muted">Each month the pulse affects your brand (up to ±0.6 per month) and your products' appeal (±5% for consumer products).</div>
       ${top.length?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small"><b>Trending</b></span>${top.map(([t])=>`<span class="chip st-mute">${esc(t)}</span>`).join('')}</div>`:''}
-      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center" role="group" aria-label="Community management"><span class="small"><b>Community management</b></span>${SOC_TEAM.map((T,i)=>`<button class="btn sm ${S.team===i?'primary':''}" data-act="socteam" data-i="${i}" title="${esc(T.d)}">${T.n}${T.k?' · '+money(T.k*infl())+'/ay':''}</button>`).join('')}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center" role="group" aria-label="Community management"><span class="small"><b>Community management</b></span>${SOC_TEAM.map((T,i)=>`<button class="btn sm ${S.team===i?'primary':''}" data-act="socteam" data-i="${i}" title="${esc(T.d)}">${T.n}${T.k?' · '+money(T.k*infl())+'/mo':''}</button>`).join('')}</div>
       <div class="small muted">${esc(SOC_TEAM[S.team].d)}</div></div></section>
   <section class="panel"><div class="ph"><h2>Feed</h2><span class="sub">${S.posts.length} posts</span></div><div class="pb col" style="gap:10px">
     <div class="row" style="gap:6px;flex-wrap:wrap" role="group" aria-label="Filter">${fb}</div>

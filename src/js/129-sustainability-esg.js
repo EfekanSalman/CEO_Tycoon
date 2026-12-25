@@ -72,7 +72,7 @@ function vEsg(){
     <div class="kpis"><div class="kpi"><span>Score</span><b class="${tone}">${Math.round(sc)} · ${rt}</b></div><div class="kpi"><span>Gross emissions</span><b>${num(c.gross)} t/mo</b></div><div class="kpi"><span>Net emissions</span><b class="${c.net<=0.5&&c.gross>0?'pos':''}">${num(c.net)} t/mo</b></div><div class="kpi"><span>Intensity</span><b>${num(c.int)} t / $1M revenue</b></div></div>
     <div class="pb col" style="gap:10px"><div class="small muted">The score updates monthly and closes half the gap to its new level every two months. This month's indicators point to a score of ${Math.round(c.score)}.</div>${spark}</div></section>
   <section class="panel"><div class="ph"><h2>Score effects</h2></div><div class="kpis">
-    <div class="kpi"><span>EU carbon tax</span><b class="${tx>0?'neg':''}">${G.day<ESG_TAX_DAY?fmtDate(ESG_TAX_DAY)+" start":money(tx)+'/ay'}</b></div>
+    <div class="kpi"><span>EU carbon tax</span><b class="${tx>0?'neg':''}">${G.day<ESG_TAX_DAY?fmtDate(ESG_TAX_DAY)+" start":money(tx)+'/mo'}</b></div>
     <div class="kpi"><span>Europe and N. America demand</span><b class="${app>0.001?'pos':app<-0.001?'neg':''}">${app>=0?'+':''}${pct(app,1)}</b></div>
     <div class="kpi"><span>Funding rounds</span><b class="${rd>0.001?'pos':rd<-0.001?'neg':''}">${rd>=0?'+':''}${pct(rd,0)}</b></div>
     <div class="kpi"><span>Candidate quality</span><b class="${hb>0?'pos':''}">${hb>0?'+'+fx(hb,2):'—'}</b></div></div>

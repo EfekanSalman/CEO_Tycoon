@@ -30,7 +30,7 @@ function finFlow(){const h=G.hist[G.hist.length-1];if(!h||!h.m)return `<section 
     {k:'supply',n:T?'Parts':'Parça',v:m.supply||0,c:'var(--pt-hw)'},
     {k:'prod',n:T?'Production':'Üretim',v:m.prod||0,c:'var(--pt-ops)'},
     {k:'salary',n:T?'Salaries':'Maaş',v:m.salary||0,c:'var(--pt-soft)'},
-    {k:'place',n:T?'Rent & infra':'Kira ve altyapı',v:(m.rent||0)+(m.infra||0)+(m.fact||0),c:'var(--pt-sup)'},
+    {k:'place',n:T?'Rent, regions, infra':'Kira, bölge, altyapı',v:(m.rent||0)+(m.infra||0)+(m.fact||0),c:'var(--pt-sup)'},
     {k:'interest',n:T?'Interest':'Faiz',v:m.interest||0,c:'var(--warn)'},
     {k:'other',n:T?'Other':'Diğer',v:(m.other||0)+(m.pas||0),c:'var(--pt-sec)'}].filter(s=>s.add||s.v>0.5);
   const profit=h.profit,top=Math.max(m.rev||0,h.cost||0,1);let run=0;
