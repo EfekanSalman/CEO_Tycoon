@@ -124,7 +124,9 @@ function act0(a,ds){
     case 'rtopen':{UI.rtOpen=UI.rtOpen||{};if(UI.rtOpen[ds.k])delete UI.rtOpen[ds.k];else UI.rtOpen[ds.k]=1;break;}
     case 'navmore':{UI.navMore=UI.navMore===ds.h?null:ds.h;break;}
     case 'navpin':{const P=PREF.pins||(PREF.pins=[]),i=P.indexOf(ds.k);if(i>=0)P.splice(i,1);else{P.push(ds.k);if(P.length>12)P.shift();}prefSave();break;}
-    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
+    case 'devnew':UI.navMore=null;if(!UI.draft)UI.draft=defaultDraft(devBest()||'app');dvFresh(1);UI.tab='dev';window.scrollTo({top:0});break;
+    case 'dvother':dvOther();dvTop('.dv-steps');break;
+    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');if(t==='dev'&&UI.tab!=='dev'&&inInput)dvFresh();UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
     case 'statr':UI.statR=ds.k;break;
     case 'tlf':UI.tlF=ds.k;break;
     case 'sndtoggle':{sndInit();PREF.mute=!(PREF.mute||(!PREF.sfx&&!PREF.music));if(!PREF.mute&&!PREF.sfx&&!PREF.music)PREF.sfx=true;prefSave();sndVol();sndBtnUpdate();if(!PREF.mute)sfx('good');break;}
@@ -181,7 +183,7 @@ function act0(a,ds){
     case 'updtip':return updTipGo(ds.k);
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
-    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
+    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.dv0=JSON.stringify(UI.draft);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'dvfix':dvFix();break;
     case 'startproj':{
       const d=UI.draft;const r=spec(d,teamAvg(REQ_ROLES[d.cat])||3);
@@ -192,7 +194,7 @@ function act0(a,ds){
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));
       const pr={id:nid(),cat:d.cat,name:(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
       G.projects.push(pr);if(d.assign)assignIdle(pr);
-      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
+      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.dv0=JSON.stringify(UI.draft);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
     case 'ossopen':{const r=RESD[ds.rid];if(!r||!ossOk(r))break;G.dev.oss.push({rid:r.id,since:G.day,stars:0});
       const lost=G.pats.filter(p=>p.src===r.id||p.n===r.n);G.pats=G.pats.filter(p=>!lost.includes(p));G.patPend=G.patPend.filter(p=>p.src!==r.id);G.patFiled[r.id]=true;
       for(const c of liveComps())if((PAT_CAT[r.id]||[]).some(k=>c.focus.includes(k)))c.tech=Math.min(1.45,c.tech+0.01);

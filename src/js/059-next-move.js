@@ -8,14 +8,15 @@ function nmQuick(x){
   const ev=()=>nmEvOk()?{act:'teamevent',lab:(LANG_EN?`Team event ${money(nmEvCost())}`:`Takım etkinliği ${money(nmEvCost())}`)}:null;
   if(x.k==='adv'){const id=x.id;
     if(id==='res'){const r=nmRes();return r?{act:'research',rid:r.id,lab:(LANG_EN?`Start: ${r.n}`:`Başlat: ${r.n}`)}:null;}
-    if(id==='idle'&&idleFitN())return {act:'nmassign',lab:(LANG_EN?"Assign to projects":'Projelere ata')};
+    if(id==='idle')return idleQ();
+    if(id==='resslow')return {act:'candgo',r:'res',lab:roleLab('res')};
     if(id==='bm')return {act:'bmopen',lab:(LANG_EN?"Join meeting":'Toplantıya katıl')};
     if(id==='ar')return {act:'arpub',lab:(LANG_EN?"Prepare report":'Raporu hazırla')};
     if(id==='rack'&&G.cash>rackCost()*2)return {act:'rack',lab:(LANG_EN?`Add rack ${money(rackCost())}`:`Raf ekle ${money(rackCost())}`)};
     if(id==='mor')return ev();
     if(id==='office'){const o=offNext();return o&&G.cash>=o.c*2?{act:o.a,lab:`${o.lab} ${money(o.c)}`}:null;}
     return null;}
-  if(x.q==='idle'){const g=idleGo();return idleFitN()?{act:'nmassign',lab:(LANG_EN?`Assign ${idleFitN()} to projects`:`${idleFitN()} kişiyi ata`)}:{act:'tab',tab:g[0],lab:g[1]};}
+  if(x.q==='idle')return idleQ();
   if(x.q==='promo'){const n=G.emps.filter(e=>e.readySince!=null&&canPromote(e).ok).length;return n?{act:'nmpromo',lab:(LANG_EN?`Promote (${n})`:`Terfi et (${n})`)}:null;}
   if(x.q==='rack'){const n=srvPlan(srvNeed()),c=rackCost()*n;return G.cash>=c?{act:'rack',n,lab:LANG_EN?`Add ${n>1?n+' racks':'rack'} ${money(c)}`:`${n>1?n+' raf':'Raf'} ekle ${money(c)}`}:null;}
   if(x.q==='quit')return ev();
@@ -30,7 +31,7 @@ function nmItems(){const out=[];const ic=ibCount();
   return {top,rest};}
 function vNextMove(){const {top,rest}=nmItems(),V=G.adv,adv=V&&!V.off,A=adv?ADV[V.who]||ADV.ayla:null;
   const lead=top.find(x=>x.k==='adv'),say=adv?(top.length?(lead?A.say[lead.cat]:(LANG_EN?"Let's look at these first.":'Önce şunlara bakalım.')):A.hi):'';
-  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&q.act==='tab')?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
+  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&(q.act==='tab'||q.act==='devnew'))?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
   /* görsel modda satır: konu simgesi + başlık; başlığa dokununca açıklaması açılır */
   const vr=visOn(),row=x=>{const on=vr&&UI.nmd===x.t;return `<div class="nm-row s-${x.sev}"><span class="nm-ic" aria-hidden="true">${vr?(x.go?leafIc(opLeaf(x.go)):icP(OP_IC.ask)):x.sev==='bad'?'!':x.sev==='warn'?'•':'i'}</span><div class="nm-tx">${vr&&x.d?`<button class="nm-t" data-act="nmd" data-k="${esc(x.t)}" aria-expanded="${on}">${esc(x.t)}</button>`:`<b>${esc(x.t)}</b>`}${x.d&&(!vr||on)?`<span class="small muted nm-d">${esc(x.d)}</span>`:''}</div><div class="nm-act">${btns(x)}</div></div>`;};
   return (LANG_EN?`<section class="panel nm-panel"><div class="ph"><div class="row" style="gap:12px;flex-wrap:nowrap;min-width:0">${adv?advAvatar(V.who,40):''}<div style="min-width:0"><h2>Next move</h2><span class="sub">${adv?`${esc(A.n.split(' ')[0])}: ${esc(say)}`:"By priority"}</span></div></div><span class="row" style="gap:6px">${aiOn()?"<button class=\"btn sm\" data-act=\"ask\">Ask Ayla</button>":''}${adv?"<button class=\"btn sm ghost\" data-act=\"advopen\">Advisor</button>":''}</span></div>

@@ -1498,7 +1498,7 @@ button.vl{cursor:pointer}button.vl:hover{background:var(--panel2)}.vl.me{backgro
 body:has(#modal .modal-bg) .lmom{display:none}
 .dv-low{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 8%,var(--panel));border:1.5px solid color-mix(in srgb,var(--bad) 45%,transparent)}
 .dv-low.ask{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
-.dv-low>div{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13.5px}.dv-low>div>b{font-size:15px}.dv-low .row{gap:8px;flex-wrap:wrap;margin-top:2px}.dv-low .btn{min-height:40px;white-space:normal;text-align:left}
+.dv-low>div{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13.5px}.dv-low>div>b{font-size:15px}.dv-low .row{gap:8px;flex-wrap:wrap;margin-top:2px}.dv-low .btn{min-height:40px;padding:8px 12px;white-space:normal;text-align:left}
 .dv-li{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--bad)}
 .cat .cat-lo{align-self:flex-start;margin-top:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:2px 7px;border-radius:99px}
 @media (max-width:700px){main .btn.sm,.ap-note .btn.sm,#modal .btn.sm,.grc .btn.sm{min-height:40px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}}
@@ -4885,9 +4885,11 @@ function advTips(fresh){if(!fresh&&UI._advT&&UI._advT.d===G.day&&UI._advT.w===G.
   else if(run<9)add('cash2','cash',65,(LANG_EN?`Your runway is ${Math.floor(run)} months`:`Nakit ömrün ${Math.floor(run)} ay`),(LANG_EN?"Not urgent yet, but plan your path to profitability: review prices, expense items, and sales channels.":'Henüz acil değil ama kârlılığa giden yolu planla: fiyatları, gider kalemlerini ve satış kanallarını gözden geçir.'),'fin:genel',(LANG_EN?"Go to Finance":'Finansa git'));
   if(!mine.length&&!G.projects.length)add('first','product',95,(LANG_EN?"Develop your first product":'İlk ürününü geliştir'),(LANG_EN?"A company can't survive without revenue. A mobile app is the fastest start: begin a project in Development.":'Gelir olmadan şirket yaşamaz. Mobil uygulama en hızlı başlangıç: Geliştirme bölümünden bir proje başlat.'),'dev',(LANG_EN?"Go to Development":'Geliştirmeye git'));
   if(es.length<=1)add('hire','team',90,(LANG_EN?"Build your team":'Ekibini kur'),(LANG_EN?"You can't ship a product alone. Hire a designer and a developer.":'Tek başına ürün çıkaramazsın. Bir tasarımcı ve bir yazılımcı işe al.'),'team:ekip',(LANG_EN?"View candidates":'Adaylara bak'));
-  const idleN=es.filter(idle).length;if(idleN>=2)add('idle','team',72,(LANG_EN?`${idleN} employees idle`:`${idleN} çalışan boşta`),!idleFitN()&&(G.projects.length||idleLocked())?idleNote():(LANG_EN?"Idle employees draw a salary but produce nothing, and they get bored. Assign them to a new project or to product maintenance.":'Boştaki çalışanlar maaş alıyor ama üretmiyor ve sıkılıyor. Yeni bir projeye ata ya da bir ürünün bakımına ver.'),...idleGo());
+  const idleN=es.filter(idle).length;if(idleN>=2)add('idle','team',72,(LANG_EN?`${idleN} employees idle`:`${idleN} çalışan boşta`),!idleFitN()&&(G.projects.length||startGap()||idleLocked())?idleNote():(LANG_EN?"Idle employees draw a salary but produce nothing, and they get bored. Assign them to a new project or to product maintenance.":'Boştaki çalışanlar maaş alıyor ama üretmiyor ve sıkılıyor. Yeni bir projeye ata ya da bir ürünün bakımına ver.'),...idleGo());
   if(!G.res.active&&es.some(e=>e.role==='res'))add('res','research',70,(LANG_EN?"Research is idle":'Araştırma boşta'),(LANG_EN?"Your researchers are producing points that go unused. Start the next technology.":'Araştırmacıların puan üretiyor ama kullanılmıyor. Bir sonraki teknolojiyi başlat.'),'res:arastirma',(LANG_EN?"Go to Research":'Araştırmaya git'));
   if(!es.some(e=>e.role==='res')&&mine.length&&yrs>0.7)add('resh','research',45,(LANG_EN?"Hire a researcher":'Araştırmacı al'),(LANG_EN?"You can't expand into new categories without research. Hire your first researcher.":'Araştırma yapmadan yeni kategorilere açılamazsın. İlk araştırmacını işe al.'),'team:ekip',(LANG_EN?"View candidates":'Adaylara bak'));
+  if(G.res.active&&mine.length&&!offFull()&&m.profit>0){const n=es.filter(e=>e.role==='res').length,L=actRP()-G.res.active.p,left=L/Math.max(resRate(n),0.01);if(n&&left>240&&G.cash>12*12*12e3*infl()){let k=n+1;while(k<n+8&&L/resRate(k)>120)k++;const rn=RESD[G.res.active.id].n;
+    add('resslow','research',61,(LANG_EN?`Research is slow: ${rn} needs about ${daysTxt(Math.ceil(left))}`:`Araştırma yavaş: ${rn} yaklaşık ${daysTxt(Math.ceil(left))} sürecek`),(LANG_EN?`You have ${n} researcher${n===1?'':'s'}. With ${k} it takes about ${daysTxt(Math.ceil(L/resRate(k)))}.`:`${n} araştırmacın var. ${k} araştırmacıyla yaklaşık ${daysTxt(Math.ceil(L/resRate(k)))} sürer.`),'team:ekip',(LANG_EN?"View candidates":'Adaylara bak'));}}
   const old=mine.filter(p=>p.score/S(p.cat)<0.8);if(old.length)add('old','product',75,(LANG_EN?`${old[0].name} is getting dated`:`${old[0].name} eskiyor`),(LANG_EN?`Its freshness is ${Math.round(old[0].score/S(old[0].cat)*100)}%. Release an update or develop a new version, or its market share will melt away.`:`Güncelliği %${Math.round(old[0].score/S(old[0].cat)*100)}. Bir güncelleme yap ya da yeni sürümünü geliştir; yoksa pazar payı erir.`),'prod',(LANG_EN?"Go to Products":'Ürünlere git'));
   const bug=mine.filter(p=>(p.bugs||0)>30);if(bug.length)add('bug','product',68,(LANG_EN?`${bug[0].name} is full of bugs`:`${bug[0].name} hatalarla dolu`),(LANG_EN?`${Math.round(bug[0].bugs)} open bugs are hurting satisfaction and social media. Assign a maintenance team or hire a support specialist.`:`${Math.round(bug[0].bugs)} açık hata memnuniyeti ve sosyal medyayı vuruyor. Bir bakım ekibi ata ya da destek uzmanı al.`),'prod',(LANG_EN?"Go to Products":'Ürünlere git'));
   if(mor<48&&es.length>2)add('mor','team',74,(LANG_EN?`Team morale is low (${Math.round(mor)})`:`Ekip morali düşük (${Math.round(mor)})`),(LANG_EN?"Consider perks, raises, a team event, or one-on-ones before resignations start.":'İstifalar başlamadan önce yan haklar, zam, takım etkinliği ya da birebir görüşmeler düşün.'),'team:ortam',(LANG_EN?"Workplace":'Çalışma ortamı'));
@@ -6109,14 +6111,15 @@ function nmQuick(x){
   const ev=()=>nmEvOk()?{act:'teamevent',lab:(LANG_EN?`Team event ${money(nmEvCost())}`:`Takım etkinliği ${money(nmEvCost())}`)}:null;
   if(x.k==='adv'){const id=x.id;
     if(id==='res'){const r=nmRes();return r?{act:'research',rid:r.id,lab:(LANG_EN?`Start: ${r.n}`:`Başlat: ${r.n}`)}:null;}
-    if(id==='idle'&&idleFitN())return {act:'nmassign',lab:(LANG_EN?"Assign to projects":'Projelere ata')};
+    if(id==='idle')return idleQ();
+    if(id==='resslow')return {act:'candgo',r:'res',lab:roleLab('res')};
     if(id==='bm')return {act:'bmopen',lab:(LANG_EN?"Join meeting":'Toplantıya katıl')};
     if(id==='ar')return {act:'arpub',lab:(LANG_EN?"Prepare report":'Raporu hazırla')};
     if(id==='rack'&&G.cash>rackCost()*2)return {act:'rack',lab:(LANG_EN?`Add rack ${money(rackCost())}`:`Raf ekle ${money(rackCost())}`)};
     if(id==='mor')return ev();
     if(id==='office'){const o=offNext();return o&&G.cash>=o.c*2?{act:o.a,lab:`${o.lab} ${money(o.c)}`}:null;}
     return null;}
-  if(x.q==='idle'){const g=idleGo();return idleFitN()?{act:'nmassign',lab:(LANG_EN?`Assign ${idleFitN()} to projects`:`${idleFitN()} kişiyi ata`)}:{act:'tab',tab:g[0],lab:g[1]};}
+  if(x.q==='idle')return idleQ();
   if(x.q==='promo'){const n=G.emps.filter(e=>e.readySince!=null&&canPromote(e).ok).length;return n?{act:'nmpromo',lab:(LANG_EN?`Promote (${n})`:`Terfi et (${n})`)}:null;}
   if(x.q==='rack'){const n=srvPlan(srvNeed()),c=rackCost()*n;return G.cash>=c?{act:'rack',n,lab:LANG_EN?`Add ${n>1?n+' racks':'rack'} ${money(c)}`:`${n>1?n+' raf':'Raf'} ekle ${money(c)}`}:null;}
   if(x.q==='quit')return ev();
@@ -6131,7 +6134,7 @@ function nmItems(){const out=[];const ic=ibCount();
   return {top,rest};}
 function vNextMove(){const {top,rest}=nmItems(),V=G.adv,adv=V&&!V.off,A=adv?ADV[V.who]||ADV.ayla:null;
   const lead=top.find(x=>x.k==='adv'),say=adv?(top.length?(lead?A.say[lead.cat]:(LANG_EN?"Let's look at these first.":'Önce şunlara bakalım.')):A.hi):'';
-  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&q.act==='tab')?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
+  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&(q.act==='tab'||q.act==='devnew'))?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
   /* görsel modda satır: konu simgesi + başlık; başlığa dokununca açıklaması açılır */
   const vr=visOn(),row=x=>{const on=vr&&UI.nmd===x.t;return `<div class="nm-row s-${x.sev}"><span class="nm-ic" aria-hidden="true">${vr?(x.go?leafIc(opLeaf(x.go)):icP(OP_IC.ask)):x.sev==='bad'?'!':x.sev==='warn'?'•':'i'}</span><div class="nm-tx">${vr&&x.d?`<button class="nm-t" data-act="nmd" data-k="${esc(x.t)}" aria-expanded="${on}">${esc(x.t)}</button>`:`<b>${esc(x.t)}</b>`}${x.d&&(!vr||on)?`<span class="small muted nm-d">${esc(x.d)}</span>`:''}</div><div class="nm-act">${btns(x)}</div></div>`;};
   return (LANG_EN?`<section class="panel nm-panel"><div class="ph"><div class="row" style="gap:12px;flex-wrap:nowrap;min-width:0">${adv?advAvatar(V.who,40):''}<div style="min-width:0"><h2>Next move</h2><span class="sub">${adv?`${esc(A.n.split(' ')[0])}: ${esc(say)}`:"By priority"}</span></div></div><span class="row" style="gap:6px">${aiOn()?"<button class=\"btn sm\" data-act=\"ask\">Ask Ayla</button>":''}${adv?"<button class=\"btn sm ghost\" data-act=\"advopen\">Advisor</button>":''}</span></div>
@@ -6313,8 +6316,8 @@ function pageSum(){if(!G||G.over)return '';const L=curLeaf().leaf;try{
     return psumCard((LANG_EN?`Your ${cn} share is ${Math.round(me*100)}%; leader ${esc(ownerName(R[0]))} has ${Math.round(R[1]*100)}%`:`${cn} pazarında payın %${Math.round(me*100)}; lider ${esc(ownerName(R[0]))} %${Math.round(R[1]*100)}`),(LANG_EN?`Your brand ${Math.round(G.brand)}${rb!=null?`, ${esc(ownerName(R[0]))} ${rb}`:''}. Your product freshness ${Math.round(mp.score/S(cat)*100)}%${rp?`, leader's best product ${Math.round(rp.score/S(cat)*100)}%`:''}.`:`Markan ${Math.round(G.brand)}${rb!=null?`, ${esc(ownerName(R[0]))} ${rb}`:''}. Ürün güncelliğin %${Math.round(mp.score/S(cat)*100)}${rp?`, liderin en iyi ürünü %${Math.round(rp.score/S(cat)*100)}`:''}.`),camp,'warn');}
   const gp=L==='team:ekip'||L==='dev'?roleGap()[0]:null;if(gp){const full=G.emps.length>=officeCap(),T=LANG_EN;const nf=idleFitN(),asg=nf?`<button class="btn sm ghost" data-act="nmassign">${T?`Assign ${nf} idle staff to projects`:`Boştaki ${nf} kişiyi projelere ata`}</button>`:'';return psumCard(gapTxt(gp),full?(T?'The office is full: make room first.':'Ofis dolu: önce yer aç.'):(T?'These projects cannot finish until you hire one.':'Birini işe almadan bu projeler bitmez.'),(full?`<button class="btn sm primary" data-act="tab" data-tab="infra:ofis">${T?'Expand office':'Ofisi büyüt'}</button>`:roleBtn(gp.r))+asg,'bad');}
   if(L==='team:ekip'){const es=G.emps,cap=officeCap(),idl=es.filter(idle).length,mor=es.length?Math.round(es.reduce((a,e)=>a+e.morale,0)/es.length):0;
-    const fit=idl?idleFitN():0,ig=idleGo(),btn=fit?(LANG_EN?`<button class="btn sm primary" data-act="nmassign">Assign ${fit} idle staff to projects</button>`:`<button class="btn sm primary" data-act="nmassign">Boştaki ${fit} kişiyi projelere ata</button>`):idl?`<button class="btn sm primary" data-act="tab" data-tab="${ig[0]}">${ig[1]}</button>`:es.length>=cap?(LANG_EN?"<button class=\"btn sm primary\" data-act=\"tab\" data-tab=\"infra:ofis\">Expand office</button>":'<button class="btn sm primary" data-act="tab" data-tab="infra:ofis">Ofisi büyüt</button>'):'';
-    return psumCard((LANG_EN?`${es.length}/${cap} desks taken · ${idl} idle · avg morale ${mor}`:`${es.length}/${cap} masa dolu · ${idl} kişi boşta · ortalama moral ${mor}`),idl&&!fit&&(G.projects.length||idleLocked())?esc(idleNote()):idl&&!G.projects.length?(LANG_EN?"Start a new project for idle staff.":'Boştakiler için yeni bir proje başlat.'):es.length>=cap?(LANG_EN?"Office full: you can't hire anyone new.":'Ofis dolu: yeni kimseyi işe alamazsın.'):'',btn,idl||es.length>=cap?'warn':mor<45?'bad':'ok');}
+    const fit=idl?idleFitN():0,btn=fit?(LANG_EN?`<button class="btn sm primary" data-act="nmassign">Assign ${fit} idle staff to projects</button>`:`<button class="btn sm primary" data-act="nmassign">Boştaki ${fit} kişiyi projelere ata</button>`):idl?qBtn(idleQ()):es.length>=cap?(LANG_EN?"<button class=\"btn sm primary\" data-act=\"tab\" data-tab=\"infra:ofis\">Expand office</button>":'<button class="btn sm primary" data-act="tab" data-tab="infra:ofis">Ofisi büyüt</button>'):'';
+    return psumCard((LANG_EN?`${es.length}/${cap} desks taken · ${idl} idle · avg morale ${mor}`:`${es.length}/${cap} masa dolu · ${idl} kişi boşta · ortalama moral ${mor}`),idl&&!fit&&(G.projects.length||startGap()||idleLocked())?esc(idleNote()):idl&&!G.projects.length?(LANG_EN?"Start a new project for idle staff.":'Boştakiler için yeni bir proje başlat.'):es.length>=cap?(LANG_EN?"Office full: you can't hire anyone new.":'Ofis dolu: yeni kimseyi işe alamazsın.'):'',btn,idl||es.length>=cap?'warn':mor<45?'bad':'ok');}
   if(L==='res:arastirma'){const a=G.res.active,rp=G.emps.filter(e=>e.role==='res').reduce((x,e)=>x+e.skill,0)+brRP();
     if(a){const left=rp?Math.ceil((actRP()-a.p)/rp):null;return psumCard((LANG_EN?`Researching ${esc(RESD[a.id].n)}${left!=null?` · ~${left} days`:''}`:`${esc(RESD[a.id].n)} araştırılıyor${left!=null?` · ~${left} gün`:''}`),(LANG_EN?`Progress ${Math.round(a.p/actRP()*100)}%.`:`İlerleme %${Math.round(a.p/actRP()*100)}.`),'','ok');}
     if(!resHas())return psumCard((LANG_EN?"No researchers":'Araştırmacın yok'),(LANG_EN?"New categories and technologies unlock through research.":'Yeni kategoriler ve teknolojiler araştırmayla açılır.'),resGet(),'warn');
@@ -9145,11 +9148,11 @@ const cashRich=()=>{const m=monthlyEst();return G.cash>1e6*infl()&&G.cash>12*Mat
 const idleFit=(pr,e)=>idle(e)&&!!pr.req[e.role]&&(pr.prog[e.role]||0)<pr.req[e.role];
 const idleFitN=()=>G.emps.filter(e=>G.projects.some(pr=>idleFit(pr,e))).length;
 /* boştaki rollerin hiçbirini isteyen açık kategori yoksa önce araştırma gerekir */
-const idleLocked=()=>{const R=[...new Set(G.emps.filter(idle).map(e=>e.role))];return R.length>0&&!CAT_ORDER.some(c=>catUnlocked(c)&&(REQ_ROLES[c]||[]).some(r=>R.includes(r)));};
+const idleLocked=()=>{const R=[...new Set(G.emps.filter(idle).map(e=>e.role))];return R.length>0&&!okCats().some(c=>(REQ_ROLES[c]||[]).some(r=>R.includes(r)));};
 function idleWho(){const C={};for(const e of G.emps)if(idle(e))C[e.role]=(C[e.role]||0)+1;return Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${ROLES[r].n} (${n})`).join(', ');}
-const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
+const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':startGap()?startGapTxt(startGap())+'.':idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
   :(LANG_EN?`${idleWho()}: current projects have no work for them.`:`${idleWho()}: süren projelerde onlara iş yok.`);
-const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
+const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:startGap()?['team:ekip',roleLab(startGap())]:idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
 
 /* ---------- 4: uzayan zarar ---------- */
 /* son üç ayın toplamı ekside, en az ikisi ve sonuncusu zararda. İlk ürünün ilk 90 günü ve nakdin %1'inden küçük zarar sayılmaz */
@@ -9194,7 +9197,7 @@ const payFix=e=>Math.max(e.salary,Math.round(marketSal(e)/100)*100);
    küçük eski ürünler topluca satıştan çekilebilir, 3) bölge giderleri kiradan ayrı gösterilir. */
 
 /* ---------- 1: eksik rol ---------- */
-const ROLE_LC=()=>LANG_EN?{soft:'developer',design:'designer',hw:'hardware engineer'}:{soft:'yazılımcı',design:'tasarımcı',hw:'donanım mühendisi'};
+const ROLE_LC=()=>LANG_EN?{soft:'developer',design:'designer',hw:'hardware engineer',res:'researcher'}:{soft:'yazılımcı',design:'tasarımcı',hw:'donanım mühendisi',res:'araştırmacı'};
 const roleLc=r=>ROLE_LC()[r]||ROLES[r].n;
 const roleCap=r=>{const s=roleLc(r);return s[0].toLocaleUpperCase(LOC)+s.slice(1);};
 /* bitmemiş işi olan ama ekipte hiç kimsenin yapamadığı roller: [{r,n}] (n: bekleyen proje) */
@@ -9237,6 +9240,7 @@ function regWeak(){if(!G||!G.regions||!G.hist.length)return [];return REG_ORDER.
 const regWeakTxt=x=>LANG_EN?`${REGS[x.r].n} brought ${money(x.rev)} last month but costs ${money(x.fee)}`:`${REGS[x.r].n} geçen ay ${money(x.rev)} getirdi, gideri ${money(x.fee)}`;
 /* ============================== UMUTSUZ BAŞLANGIÇ, BOŞ EKİP, DOLU OFİS (v203) ============================== */
 /* 1) önerilen ayarlar zayıf parça seçmez; yine de düşük puan bekleniyorsa nedeni ve çözümü başlamadan önce söylenir,
+   v204: uyarıdan başka ürüne geçilir, araştırmanın yetişip yetişmeyeceği ve kaç araştırmacı gerektiği yazılır, eksik rol proje yokken de söylenir.
    2) ekibin büyük bölümü boştaysa ve 3) ofis doluyken para bolsa öneri listesinin başına çıkar. */
 
 /* ---------- 1: düşük puan beklentisi ---------- */
@@ -9256,12 +9260,48 @@ function dvLow(d){const avg=devSk(d),R=devRev(d,avg);if(R.err)return null;const 
   const t=T?`Expected press score about ${fx(mid,1)}`:`Beklenen basın puanı yaklaşık ${fx(mid,1)}`,st=Math.round(S(d.cat)),mine=Math.round(R.r.score),gap=T?`Product power ${mine}, market level ${st}.`:`Ürün gücü ${mine}, pazar düzeyi ${st}.`;
   const F=draftFix(d,DV_OK+1);if(F.c>=DV_LOW+0.5)return {mid,t,s:gap+(T?' The chosen parts are too weak.':' Seçili parçalar zayıf.'),btn:`<button class="btn primary" data-act="dvfix">${T?'Pick better parts':'Daha iyi parça seç'}</button>`,fix:1};
   if(devRev(d,10).c>=DV_LOW+0.5)return {mid,t,s:gap+(T?` Your team's skill (${fx(avg,1)}) is too low for this.`:` Ekibin yeteneği (${fx(avg,1)}) buna yetmiyor.`),btn:`<button class="btn primary" data-act="tab" data-tab="team:ekip">${T?'View candidates':'Adaylara bak'}</button>`};
-  const rb=r=>{const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn primary" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn primary" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
-  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const a=G.res.active&&G.res.active.id===r.id;return {mid,t,s:gap+(T?` You need the ${n.id} nm process; ${a?'being researched now':'next research'}: ${esc(r.n)}.`:` ${n.id} nm üretim süreci gerekiyor; ${a?'şu an araştırılan':'sıradaki araştırma'}: ${esc(r.n)}.`),btn:rb(r)};}}
+  const rb=(r,cls='primary')=>{const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn ${cls}" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn ${cls}" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
+  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const a=G.res.active&&G.res.active.id===r.id;const W=resWay();
+    return {mid,t,s:(T?`You need the ${n.id} nm process.`:`${n.id} nm üretim süreci gerekiyor.`)+resWayTxt(W),need:W&&W.k>W.n?W.k-W.n:0,far:W&&W.far,btn:W&&W.far?'':W&&W.k>W.n?resMore()+(G.res.active||!resHas()?'':rb(r,'')):rb(r)};}}
   return {mid,t,s:gap+(T?` Your technology is not ready for this ${cn} yet; better parts come from research.`:` Teknolojin bu ürüne henüz hazır değil (${cn}); daha iyi parçalar araştırmayla açılır.`),btn:`<button class="btn primary" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`};}
+/* çipe giden yol: pazar her gün yükselir, bu yüzden araştırma yavaşsa hedef hep kaçar. Bugünkü hızla ve daha kalabalık bir ekiple kaç günde yetişilir */
+const resRate=k=>{const R=G.emps.filter(e=>e.role==='res'),n=R.length,sum=R.reduce((a,e)=>a+e.skill*effMult(e),0),one=n?sum/n:4.5;
+  return (sum+(k-n)*one+brRP()+divRP()+devRP()+aiwRP())*(ceoSk('v3')?1.1:1)*(ceoRD()?1.15:1)*cofRes()*(hasTool('resx')?1.08:1)*(1+0.12*cvK('yenilik'));};
+const WAY_DEV=180;
+function wayDays(rate,max){const D0=G.day,H0=G.res.done,A=G.res.active;if(!(rate>0))return null;let t=0;G.res.done={...H0};
+  try{if(A){t=Math.ceil(Math.max(0,actRP()-A.p)/rate);G.res.done[A.id]=D0+t;}
+    for(let i=0;i<10&&t<=max;i++){G.day=D0+t;G.day+=WAY_DEV;const d=defaultDraft('cpu'),R=devRev(d,devSk(d));if(!R.err&&R.c>=DV_LOW+0.5)return t;const n=nodeNeed(d),r=n&&resNext(n.r);if(!r)return null;t+=Math.ceil(resRP(r)/rate);G.res.done[r.id]=D0+t;}
+    return null;}finally{G.day=D0;G.res.done=H0;}}
+/* çip geliştirilirken geçen süre: pazar o sırada da yükselir */
+const RWY={k:'',g:null,v:null};
+/* {n: araştırmacı, days: bugünkü hızla, k: gereken araştırmacı, kd: onlarla} */
+function resWay(){const n=G.emps.filter(e=>e.role==='res').length,k=Math.floor(G.day/7)+'|'+n+'|'+Object.keys(G.res.done).length+'|'+(G.res.active&&G.res.active.id);if(RWY.g===G&&RWY.k===k)return RWY.v;
+  let v=null;try{const days=wayDays(resRate(n),1825);v={n,days,k:n,kd:days};if(days==null||days>450){for(let m=n+1;m<=n+8;m++){const x=wayDays(resRate(m),1825);if(x!=null&&(x<=365||m===n+8)){v.k=m;v.kd=x;break;}}v.far=v.k===n&&days==null;}}catch(e){}
+  RWY.g=G;RWY.k=k;RWY.v=v;return v;}
+const daysTxt=n=>{const T=LANG_EN;if(n<45)return T?`${n} days`:`${n} gün`;const m=Math.round(n/30);if(m<24)return T?`${m} months`:`${m} ay`;const y=fx(n/365,1).replace(/[.,]0$/,'');return T?`${y} years`:`${y} yıl`;};
+function resWayTxt(W){if(!W)return '';const T=LANG_EN;
+  if(W.far)return T?' The market is too far ahead for now: grow with other products first.':' Pazar şimdilik çok ileride: önce başka ürünlerle büyü.';
+  if(W.k>W.n){const now=W.n?(W.days==null?(T?` With ${W.n} researcher${W.n===1?'':'s'} you never catch up with the market`:` ${W.n} araştırmacıyla pazara yetişemezsin`):(T?` With ${W.n} researcher${W.n===1?'':'s'} the research takes about ${daysTxt(W.days)}`:` ${W.n} araştırmacıyla araştırma yaklaşık ${daysTxt(W.days)} sürer`)):(T?' You have no researchers':' Araştırmacın yok');
+    return now+(T?`; with ${W.k}, ${daysTxt(W.kd)}.`:`; ${W.k} araştırmacıyla ${daysTxt(W.kd)}.`);}
+  return W.days!=null?(T?` At the current pace: about ${daysTxt(Math.max(1,W.days))}.`:` Bu hızla yaklaşık ${daysTxt(Math.max(1,W.days))}.`):'';}
+/* işe alma düğmesi: ofis doluysa önce yer açılır */
+const roomBtn=cls=>`<button class="btn ${cls}" data-act="tab" data-tab="infra:ofis">${LANG_EN?'Office full: make room':'Ofis dolu: yer aç'}</button>`;
+const resMore=()=>offFull()?roomBtn('primary'):`<button class="btn primary" data-act="candgo" data-r="res">${roleLab('res')}</button>`;
+
+/* ---------- 1b: umutsuz formdan çıkış ---------- */
+const okCats=()=>CAT_ORDER.filter(c=>catUnlocked(c)&&catLow(c)==null);
+/* ekibin yapabileceği, umutlu, uzun süredir çıkmamış ve boştakilere iş veren kategori */
+function devBest(not){const R=new Set(G.emps.map(e=>e.role)),I=new Set(G.emps.filter(idle).map(e=>e.role));let b=null;
+  for(const c of okCats()){if(c===not)continue;const q=REQ_ROLES[c]||[];if(!q.every(r=>R.has(r)))continue;const last=G.products.reduce((m,p)=>p.owner==='P'&&p.cat===c?Math.max(m,p.launch):m,-1e9);
+    let s=0;try{const e=devEst(defaultDraft(c));s=(e.rev[0]+e.rev[1])/2;}catch(e){}s+=q.filter(r=>I.has(r)).length*1.5-(G.projects.some(p=>p.cat===c)?4:0)-(G.day-last<365?2:0);if(!b||s>b.s)b={c,s};}
+  return b?b.c:null;}
+/* öneriden ya da başka sayfadan gelince: form umutsuz bir üründe kaldıysa yapılabilir olana döner. Oyuncunun değiştirdiği taslağa, öneriden gelmedikçe dokunulmaz */
+function dvFresh(sug){const d=UI.draft;if(!d)return;if(!sug&&UI.dv0&&UI.dv0!==JSON.stringify(d))return;let L=null;try{L=catUnlocked(d.cat)?dvLow(d):null;}catch(e){}
+  if(!L&&!(sug&&(REQ_ROLES[d.cat]||[]).some(r=>!G.emps.some(e=>e.role===r))))return;dvOther();}
+function dvOther(){const b=devBest(UI.draft&&UI.draft.cat);UI.dvAsk=null;UI.devStep=1;if(b){UI.draft=defaultDraft(b);UI.dv0=JSON.stringify(UI.draft);}}
 const dvAsked=d=>!!UI.dvAsk&&UI.dvAsk.g===G&&UI.dvAsk.c===d.cat;
 function dvLowCard(d){let L=null;try{L=dvLow(d);}catch(e){}if(!L)return '';const T=LANG_EN;
-  return `<div class="dv-low${dvAsked(d)?' ask':''}" role="${dvAsked(d)?'alert':'note'}"><span class="dv-li" aria-hidden="true">!</span><div><b>${L.t}</b><span>${L.s}</span><div class="row">${L.btn}${dvAsked(d)?`<button class="btn" data-act="startproj" data-ok="1">${T?'Start anyway':'Yine de başlat'}</button>`:''}</div></div></div>`;}
+  return `<div class="dv-low${dvAsked(d)?' ask':''}" role="${dvAsked(d)?'alert':'note'}"><span class="dv-li" aria-hidden="true">!</span><div><b>${L.t}</b><span>${L.s}</span><div class="row">${L.btn}${L.fix?'':`<button class="btn ${L.far?'primary':''}" data-act="dvother">${T?'Choose another product':'Başka ürün seç'}</button>`}${dvAsked(d)?`<button class="btn ghost" data-act="startproj" data-ok="1">${T?'Start anyway':'Yine de başlat'}</button>`:''}</div></div></div>`;}
 /* oyuncunun kendi dokunuşuyla başlayan umutsuz proje önce sorulur; yöneticiler ve bot etkilenmez */
 function dvHold(d,ok){if(ok||UI.quiet||!inInput){UI.dvAsk=null;return false;}let L=null;try{L=dvLow(d);}catch(e){}if(!L){UI.dvAsk=null;return false;}
   UI.dvAsk={g:G,c:d.cat};requestAnimationFrame(()=>{const e=document.querySelector('#main .dv-low');if(e)e.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});});return true;}
@@ -9273,6 +9313,15 @@ function catLow(c){const k=Math.floor(G.day/7)+'|'+G.emps.length+'|'+Object.keys
 
 /* ---------- 2: ekibin büyük bölümü boşta ---------- */
 const idleHeavy=()=>{const n=G.emps.filter(idle).length;return n>=3&&n>=G.emps.length*0.3?n:0;};
+/* boştakilere iş verecek her üründe eksik olan rol: önce o işe alınır */
+function startGap(){const I=new Set(G.emps.filter(idle).map(e=>e.role));if(!I.size)return null;const R=new Set(G.emps.map(e=>e.role));let b=null;
+  for(const c of okCats()){const q=REQ_ROLES[c]||[];if(!q.some(r=>I.has(r)))continue;const m=q.filter(r=>!R.has(r));if(!m.length)return null;if(!b||m.length<b.length)b=m;}
+  return b?b[0]:null;}
+const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none on your team`:`Yeni proje için ${roleLc(r)} gerekiyor; ekibinde yok`;
+/* boştakiler için tek dokunuşluk çözüm */
+function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
+  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
+const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 
 /* ---------- 3: dolu ofis ---------- */
@@ -9280,8 +9329,10 @@ const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 function offNext(){const o=OFFICES[G.office],nx=OFFICES[G.office+1];return G.floors<o.maxF?{a:'addfloor',c:o.floorCost*infl(),lab:LANG_EN?'Add floor':'Kat ekle'}:nx?{a:'office',c:nx.cost*infl(),lab:LANG_EN?'Move':'Taşın'}:null;}
 const offFull=()=>G.emps.length>=officeCap();
 const offBtn=()=>{const o=offNext();return o&&G.cash>=o.c?`<button class="btn sm primary" data-act="${o.a}">${o.lab} ${money(o.c)}</button>`:'';};
+/* bir iki kişinin iki proje arasında boş kalması olağandır; dörtte birden azı boştaysa ekip meşgul sayılır */
+const offBusy=()=>{const n=G.emps.filter(idle).length;return n<3||n<G.emps.length*0.25;};
 /* para bol, şirket kârda ve ekip meşgul: büyümenin önündeki tek engel ofis */
-const offRich=()=>{const o=offNext();return !!o&&offFull()&&G.cash>o.c*10&&G.emps.filter(idle).length<=G.emps.length*0.1&&monthlyEst().profit>0;};
+const offRich=()=>{const o=offNext();return !!o&&offFull()&&G.cash>o.c*10&&offBusy()&&monthlyEst().profit>0;};
 /* ============================== TEARDOWN ============================== */
 /* Rakip ürün sökümü (Ar-Ge → Ürün sökümü): rakibin piyasadaki ürünü satın alınır ve laboratuvarda sökülür.
    Rapor: gerçek güncellik, birim maliyet ve marj, tasarım odağı, en güçlü ve en zayıf yönü, en çok sevdiği kitle.
@@ -13539,7 +13590,9 @@ function act0(a,ds){
     case 'rtopen':{UI.rtOpen=UI.rtOpen||{};if(UI.rtOpen[ds.k])delete UI.rtOpen[ds.k];else UI.rtOpen[ds.k]=1;break;}
     case 'navmore':{UI.navMore=UI.navMore===ds.h?null:ds.h;break;}
     case 'navpin':{const P=PREF.pins||(PREF.pins=[]),i=P.indexOf(ds.k);if(i>=0)P.splice(i,1);else{P.push(ds.k);if(P.length>12)P.shift();}prefSave();break;}
-    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
+    case 'devnew':UI.navMore=null;if(!UI.draft)UI.draft=defaultDraft(devBest()||'app');dvFresh(1);UI.tab='dev';window.scrollTo({top:0});break;
+    case 'dvother':dvOther();dvTop('.dv-steps');break;
+    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');if(t==='dev'&&UI.tab!=='dev'&&inInput)dvFresh();UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
     case 'statr':UI.statR=ds.k;break;
     case 'tlf':UI.tlF=ds.k;break;
     case 'sndtoggle':{sndInit();PREF.mute=!(PREF.mute||(!PREF.sfx&&!PREF.music));if(!PREF.mute&&!PREF.sfx&&!PREF.music)PREF.sfx=true;prefSave();sndVol();sndBtnUpdate();if(!PREF.mute)sfx('good');break;}
@@ -13596,7 +13649,7 @@ function act0(a,ds){
     case 'updtip':return updTipGo(ds.k);
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
-    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
+    case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.dv0=JSON.stringify(UI.draft);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
     case 'dvfix':dvFix();break;
     case 'startproj':{
       const d=UI.draft;const r=spec(d,teamAvg(REQ_ROLES[d.cat])||3);
@@ -13607,7 +13660,7 @@ function act0(a,ds){
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));
       const pr={id:nid(),cat:d.cat,name:(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
       G.projects.push(pr);if(d.assign)assignIdle(pr);
-      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
+      news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.dv0=JSON.stringify(UI.draft);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
     case 'ossopen':{const r=RESD[ds.rid];if(!r||!ossOk(r))break;G.dev.oss.push({rid:r.id,since:G.day,stars:0});
       const lost=G.pats.filter(p=>p.src===r.id||p.n===r.n);G.pats=G.pats.filter(p=>!lost.includes(p));G.patPend=G.patPend.filter(p=>p.src!==r.id);G.patFiled[r.id]=true;
       for(const c of liveComps())if((PAT_CAT[r.id]||[]).some(k=>c.focus.includes(k)))c.tech=Math.min(1.45,c.tech+0.01);
@@ -14225,7 +14278,7 @@ function alerts(){
   const t=[],add=(s,x,tab,q)=>t.push({s,t:x,tab,q});
   const roles=new Set(G.emps.map(e=>e.role)),gap=roleGap();
   for(const g of gap)add('bad',gapTxt(g)+'.','team:ekip','hire:'+g.r);
-  const hv=gap.length?0:idleHeavy();if(hv)add('bad',(LANG_EN?`${hv} of your ${G.emps.length} people are idle: ${money(idlePay())} a month in salaries. ${idleFitN()?'Assign them to a project or start a new one.':idleLocked()?idleNote():'Start a new project for them.'}`:`${G.emps.length} kişilik ekipte ${hv} kişi boşta: maaşları ayda ${money(idlePay())}. ${idleFitN()?'Bir projeye ata ya da yeni proje başlat.':idleLocked()?idleNote():'Onlara yeni bir proje başlat.'}`),idleGo()[0],'idle');
+  const hv=gap.length?0:idleHeavy();if(hv)add('bad',(LANG_EN?`${hv} of your ${G.emps.length} people are idle: ${money(idlePay())} a month in salaries. ${idleFitN()?'Assign them to a project or start a new one.':startGap()||idleLocked()?idleNote():'Start a new project for them.'}`:`${G.emps.length} kişilik ekipte ${hv} kişi boşta: maaşları ayda ${money(idlePay())}. ${idleFitN()?'Bir projeye ata ya da yeni proje başlat.':startGap()||idleLocked()?idleNote():'Onlara yeni bir proje başlat.'}`),idleGo()[0],'idle');
   if(G.tnd)for(const c of G.tnd.ctr){const p=prod(c.pid);if(tndHW(c.cat)){if(p&&p.fg<c.units*0.5)add('bad',(LANG_EN?`Not enough inventory for the ${c.b} contract: you must deliver ${num(c.units)} units a month.`:`${c.b} sözleşmesi için stok yetersiz: aylık ${num(c.units)} adet teslim etmelisin.`),'market:ihale');}else if(!p||!p.active||(p.bugs||0)>45||p.score/S(p.cat)<c.vreq*0.85)add('bad',(LANG_EN?`Service level at risk on the ${c.b} contract (bugs ${p?p.bugs||0:'—'}, violations ${c.strikes}/3). Update the product or fix the bugs.`:`${c.b} sözleşmesinde hizmet seviyesi tehlikede (hata ${p?p.bugs||0:'—'}, ihlal ${c.strikes}/3). Ürünü güncelle ya da hataları düzelt.`),'market:ihale');}
   if(G.tw&&G.tw.offers.length)add('bad',(LANG_EN?`Rivals made job offers to ${G.tw.offers.length} of your employees: ${G.tw.offers.map(o=>{const e=G.emps.find(x=>x.id===o.eid);return e?e.name:'';}).filter(Boolean).join(', ')}.`:`Rakipler ${G.tw.offers.length} çalışanına iş teklif etti: ${G.tw.offers.map(o=>{const e=G.emps.find(x=>x.id===o.eid);return e?e.name:'';}).filter(Boolean).join(', ')}.`),'team:yetenek');
   if(G.prc)for(const c of prAct())if(c.heat>15)add('bad',(LANG_EN?`Crisis: ${c.n} (heat ${Math.round(c.heat)})${prResp(c)?'':". You haven't responded yet."}`:`Kriz: ${c.n} (gündem ${Math.round(c.heat)})${prResp(c)?'':'. Henüz yanıt vermedin.'}`),'market:hi');
@@ -17154,7 +17207,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v203',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v204',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){

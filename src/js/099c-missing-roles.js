@@ -3,7 +3,7 @@
    küçük eski ürünler topluca satıştan çekilebilir, 3) bölge giderleri kiradan ayrı gösterilir. */
 
 /* ---------- 1: eksik rol ---------- */
-const ROLE_LC=()=>LANG_EN?{soft:'developer',design:'designer',hw:'hardware engineer'}:{soft:'yazılımcı',design:'tasarımcı',hw:'donanım mühendisi'};
+const ROLE_LC=()=>LANG_EN?{soft:'developer',design:'designer',hw:'hardware engineer',res:'researcher'}:{soft:'yazılımcı',design:'tasarımcı',hw:'donanım mühendisi',res:'araştırmacı'};
 const roleLc=r=>ROLE_LC()[r]||ROLES[r].n;
 const roleCap=r=>{const s=roleLc(r);return s[0].toLocaleUpperCase(LOC)+s.slice(1);};
 /* bitmemiş işi olan ama ekipte hiç kimsenin yapamadığı roller: [{r,n}] (n: bekleyen proje) */
