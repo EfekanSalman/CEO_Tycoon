@@ -26,16 +26,17 @@ function angryHit(p){const T=myActive().reduce((a,q)=>a+prodRev(q),0);return 2*(
 /* bir yaşını geçmiş, mutsuz, her biri gelirin %5'inden azını getiren, stoğu ve bağlı cihazı olmayan ürünler */
 function weakProds(){const A=myActive(),T=A.reduce((a,q)=>a+prodRev(q),0);if(A.length<4||T<=0)return [];
   return A.filter(p=>p.sat!=null&&p.sat<30&&G.day-p.launch>365&&prodRev(p)<T*0.05&&!(p.fg>0)&&!(p.cat==='cpu'&&G.products.some(q=>isHW(q)&&q.active&&q.spec&&q.spec.cpu===p.id))&&!G.projects.some(x=>x.upd&&x.upd.pid===p.id));}
-function weakInfo(){const L=weakProds();if(L.length<3)return null;const T=myActive().reduce((a,q)=>a+prodRev(q),0),rev=L.reduce((a,p)=>a+prodRev(p),0);
+function weakInfo(){const L=weakProds();return L.length<3?null:weakOf(L);}
+function weakOf(L){const T=myActive().reduce((a,q)=>a+prodRev(q),0),rev=L.reduce((a,p)=>a+prodRev(p),0);
   return {L,n:L.length,rev,sh:Math.round(rev/T*100),hit:L.reduce((a,p)=>a+angryHit(p),0)*3};}
 const weakTxt=W=>LANG_EN?`${W.n} old products have unhappy users`:`${W.n} eski ürünün kullanıcıları mutsuz`;
 const weakSub=W=>LANG_EN?`They cost you about ${fx(W.hit,1)} brand points a year and bring ${W.sh<1?'under 1':W.sh}% of revenue (${money(W.rev)}/mo).`:`Yılda yaklaşık ${fx(W.hit,1)} marka puanı götürüyor, gelirin %${W.sh<1?'1\'inden azını':W.sh+' kadarını'} getiriyorlar (${money(W.rev)}/ay).`;
-/* geri alınamaz: ikinci bir onay ister */
-const weakBtns=W=>UI.wkAsk===G.day+':'+W.n?`<button class="btn sm danger" data-act="weakdo">${LANG_EN?`Yes, pull ${W.n} products`:`Evet, ${W.n} ürünü çek`}</button><button class="btn sm ghost" data-act="weakno">${LANG_EN?'Cancel':'Vazgeç'}</button>`
+/* geri alınamaz: ikinci bir onay ister. Onay sorulan liste sabittir; oyun akarken günün değişmesi soruyu silmez (30 gün geçerli) */
+function weakAsked(){const A=UI.wkAsk;if(!A)return null;if(A.g!==G||G.day-A.d>30){UI.wkAsk=null;return null;}const L=A.L.filter(p=>p.active);return L.length?weakOf(L):null;}
+const weakBtns=W=>weakAsked()?`<button class="btn sm danger" data-act="weakdo">${LANG_EN?`Yes, pull ${W.n} products`:`Evet, ${W.n} ürünü çek`}</button><button class="btn sm ghost" data-act="weakno">${LANG_EN?'Cancel':'Vazgeç'}</button>`
   :`<button class="btn sm primary" data-act="weakask">${LANG_EN?'Pull them from the market':'Satıştan çek'}</button>`;
-function weakAct(a){const W=weakInfo();if(a==='weakno'||!W){UI.wkAsk=null;return;}
-  if(a==='weakask'){UI.wkAsk=G.day+':'+W.n;return;}
-  if(UI.wkAsk!==G.day+':'+W.n){UI.wkAsk=G.day+':'+W.n;return;}
+function weakAct(a){if(a==='weakno'){UI.wkAsk=null;return;}const A=weakAsked(),W=A||weakInfo();
+  if(!W||!A||a==='weakask'){UI.wkAsk=W?{g:G,d:G.day,L:W.L}:null;return;}/* sorulmadan gelen onay da önce sorulur */
   UI.wkAsk=null;for(const p of W.L)p.active=false;
   news(LANG_EN?`${W.n} old products pulled from the market: ${W.L.map(p=>p.name).join(', ')}.`:`${W.n} eski ürün satıştan çekildi: ${W.L.map(p=>p.name).join(', ')}.`,'',true);}
 

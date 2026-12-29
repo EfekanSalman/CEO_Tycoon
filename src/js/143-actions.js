@@ -6,8 +6,8 @@ function defaultDraft(cat){
   const nodes=NODES.filter(n=>has(n.r));const n=nodes[nodes.length-1]||NODES[0];
   const cnt=G.products.filter(p=>p.owner==='P'&&p.cat===cat).length+G.projects.filter(p=>p.cat===cat).length;
   const base={app:(LANG_EN?"App":'Uygulama'),saas:(LANG_EN?"Service":'Servis'),os:'OS',cpu:(LANG_EN?"Chips":'Çip'),phone:(LANG_EN?"Phone":'Telefon'),pc:'PC',wear:(LANG_EN?"Watch":'Saat'),console:(LANG_EN?"Console":'Konsol'),ai:(LANG_EN?"Assistant":'Asistan'),xr:(LANG_EN?"Glasses":'Gözlük'),car:(LANG_EN?"Drive":'Sürüş'),robo:(LANG_EN?"Robot":'Robot'),iot:(LANG_EN?"Home":'Ev'),qc:(LANG_EN?"Quantum":'Kuantum')}[cat];
-  return {cat,name:`${G.name.split(' ')[0]} ${base} ${cnt+1}`,price:0,node:n.id,cores:Math.min(4,n.cores),clock:Math.min(2.8,n.clk),
-    focus:faDef(cat),feats:ftDefault(cat),cpu:(cpus.find(p=>p.owner==='P')||cpus[0]||{}).id||null,os:(oss[0]||{}).id||null,screen:1,camera:1,battery:1,ram:1,storage:0,sensor:1,wbat:1,gpu:1,optic:1,rsense:1,actuator:1,radio:1,qubit:0,cryo:0,assign:true};
+  return draftGood({cat,name:`${G.name.split(' ')[0]} ${base} ${cnt+1}`,price:0,node:n.id,cores:Math.min(4,n.cores),clock:Math.min(2.8,n.clk),
+    focus:faDef(cat),feats:ftDefault(cat),cpu:(cpus.find(p=>p.owner==='P')||cpus[0]||{}).id||null,os:(oss[0]||{}).id||null,screen:1,camera:1,battery:1,ram:1,storage:0,sensor:1,wbat:1,gpu:1,optic:1,rsense:1,actuator:1,radio:1,qubit:0,cryo:0,assign:true});
 }
 function facBuildCost(type,region){const inc=G.incentive&&G.incentive.until>G.day&&G.incentive.region===region?1-G.incentive.pct:1;const si=type==='fab'&&region==='turkiye'&&G.mods&&G.mods.fabInc?1-G.mods.fabInc:1;return FTYPES[type].cost*FREG[region].build*infl()*inc*si;}
 /* ACTV: her oyuncu eyleminde artar; patch aynı HTML'i yalnızca eylemsiz yenilemelerde atlar (panel aç/kapa gibi görünüm durumları uygulansın) */
@@ -182,9 +182,11 @@ function act0(a,ds){
     case 'devtip':return devTipGo(ds.k);
     case 'devfair':{if(UI.draft)UI.draft.price=0;break;}
     case 'pickcat':if(catUnlocked(ds.cat)){UI.draft=defaultDraft(ds.cat);UI.devStep=2;dvTop('.dv-steps');}else showToast((LANG_EN?`Research first: ${RESD[CAT_RES[ds.cat]].n}`:`Önce araştır: ${RESD[CAT_RES[ds.cat]].n}`),'bad');break;
+    case 'dvfix':dvFix();break;
     case 'startproj':{
       const d=UI.draft;const r=spec(d,teamAvg(REQ_ROLES[d.cat])||3);
       if(r.err){showToast(r.err,'bad');break;}
+      if(dvHold(d,ds.ok))break;
       const tool=toolCost(d);if(tool>0&&G.cash<tool){showToast((LANG_EN?`${d.cat==='cpu'?"Mask set":"Production tooling"} requires ${money(tool)}.`:`${d.cat==='cpu'?'Maske seti':'Üretim kalıpları'} için ${money(tool)} gerekli.`),'bad');break;}
       if(tool>0){spend(tool,'capex');news((LANG_EN?`${d.cat==='cpu'?"Mask set":"Production tooling"} ordered: ${money(tool)}.`:`${d.cat==='cpu'?'Maske seti':'Üretim kalıpları'} sipariş edildi: ${money(tool)}.`));}
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));

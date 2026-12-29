@@ -1486,3 +1486,12 @@ button.vl{cursor:pointer}button.vl:hover{background:var(--panel2)}.vl.me{backgro
 .stat .vd{white-space:nowrap}.stat .vd b{font-size:inherit;color:#FF8A8A;font-weight:700}.stat .vd i{font-style:normal}.stat .vds{display:none}
 @media (max-width:700px){.stat .vdl{display:none}.stat .vds{display:inline}}
 .ev-sure .ev-i{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+
+/* v203: pencere açıkken lansman kartı bekler; umutsuz proje uyarısı; telefonda rahat dokunulan küçük düğmeler */
+body:has(#modal .modal-bg) .lmom{display:none}
+.dv-low{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 8%,var(--panel));border:1.5px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+.dv-low.ask{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
+.dv-low>div{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13.5px}.dv-low>div>b{font-size:15px}.dv-low .row{gap:8px;flex-wrap:wrap;margin-top:2px}.dv-low .btn{min-height:40px;white-space:normal;text-align:left}
+.dv-li{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--bad)}
+.cat .cat-lo{align-self:flex-start;margin-top:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:2px 7px;border-radius:99px}
+@media (max-width:700px){main .btn.sm,.ap-note .btn.sm,#modal .btn.sm,.grc .btn.sm{min-height:40px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}}

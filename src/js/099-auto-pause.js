@@ -62,7 +62,7 @@ function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const 
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
   if(P.cap&&apOn('cap')){P.cap=false;const p=myActive().find(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length)));return apPause((LANG_EN?`${p?p.name+': ':''}production is short of capacity or parts.`:`${p?p.name+': ':''}üretimde kapasite ya da parça yetmiyor.`),'mfg');}
   if(mine>was.n&&apOn('launch')){const p=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).sort((a,b)=>(b.launch||0)-(a.launch||0))[0],sv=isSrv(p)&&srvNeed()>0;if(sv)AP.srvD=G.day;
-    const ok=apPause((LANG_EN?`${p?p.name:"New products"} launched.`:`${p?p.name:'Yeni ürün'} piyasaya çıktı.`)+(sv?' '+srvMsg():''),sv?'@raf':'prod');
+    const ok=apPause((LANG_EN?`${p?p.name:"New products"} launched.${p&&p.review!=null?` Press score ${fx(p.review,1)}/10.`:''}`:`${p?p.name:'Yeni ürün'} piyasaya çıktı.${p&&p.review!=null?` Basın puanı ${fx(p.review,1)}/10.`:''}`)+(sv?' '+srvMsg():''),sv?'@raf':'prod');
     /* lansman kartı ekrandaysa ikisi tek duraktır; raf sayısı ilk günün talebiyle güncellenir */const L=document.getElementById('lmom');if(ok&&L){UI.apWhy.lm=1;const rb=L.querySelector('[data-act=rack]');if(rb)rb.outerHTML=srvBtn('primary');}return;}
   /* sunucu yetmiyor: en çok 90 günde bir hatırlatır */
   if(apOn('cap')&&srvShort()&&(AP.srvD==null||G.day-AP.srvD>=90)){AP.srvD=G.day;return apPause(srvMsg(),'@raf');}

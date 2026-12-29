@@ -35,7 +35,7 @@ function launchMoment(p){if(!p||p.owner!=='P')return;OV.cheer=performance.now()+
   if(!reduceMotion()){const v=el.querySelector('.lm-v'),arc=el.querySelector('.lm-arc'),t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);v.textContent=fx(rv*e,1);arc.setAttribute('stroke-dasharray',`${(C*rv/10*e).toFixed(1)} ${C.toFixed(1)}`);if(k<1&&el.isConnected)requestAnimationFrame(step);};requestAnimationFrame(step);}
   if(el.querySelector('.lm-cf'))feelConfetti(80);
   /* sunucu uyarısı varsa kart oyuncuyu bekler */
-  if(!sv)setTimeout(()=>{if(el.isConnected){el.classList.add('out');setTimeout(()=>el.remove(),300);}},6000);}
+  if(!sv){let left=6000,t0=performance.now();const tick=()=>{if(!el.isConnected)return;const t=performance.now();if(!UI.modal)left-=t-t0;t0=t;if(left>0){setTimeout(tick,Math.max(60,UI.modal?250:Math.min(left,250)));return;}el.classList.add('out');setTimeout(()=>el.remove(),300);};setTimeout(tick,250);}}
 /* kart tek dokunuşla kapanır; oyunu yalnızca bu lansman durdurduysa aynı dokunuş sürdürür. Kartın dışındaki düğmeler kartı beklemeden çalışır */
 function lmClose(go){const el=document.getElementById('lmom');if(!el)return;el.remove();const W=UI.apWhy;if(go&&W&&W.lm&&G&&!G.speed){act('apgo',{});UI.force=true;render();}}
-document.addEventListener('click',e=>{const el=document.getElementById('lmom');if(!el||el.contains(e.target))return;lmClose(!(e.target.closest&&e.target.closest('button,a,input,select,textarea,summary,label,[data-act],[data-speed],canvas')));},true);
+document.addEventListener('click',e=>{const el=document.getElementById('lmom');if(!el||UI.modal||el.contains(e.target))return;/* pencere açıkken kart gizli bekler */lmClose(!(e.target.closest&&e.target.closest('button,a,input,select,textarea,summary,label,[data-act],[data-speed],canvas')));},true);
