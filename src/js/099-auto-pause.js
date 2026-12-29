@@ -9,7 +9,7 @@ const AP_RULES=[
   ['cash',(LANG_EN?"Cash running low":'Nakit azaldı'),(LANG_EN?"When cash falls below 3 months of fixed costs.":'Nakit 3 aylık sabit giderin altına indiğinde.'),true],
   ['loss',(LANG_EN?"Company losing money":'Uzayan zarar'),(LANG_EN?"When the last 3 months add up to a loss; reminds you every 6 months while it lasts.":'Son 3 ayın toplamı zarar olduğunda; sürerse 6 ayda bir hatırlatır.'),true],
   ['cap',(LANG_EN?"Production or server shortage":'Üretim ya da sunucu sıkıntısı'),(LANG_EN?"When a hardware product runs short of capacity or parts, or your servers can't carry your subscribers.":'Bir donanım ürününde kapasite ya da parça, web servislerinde sunucu yetmemeye başladığında.'),true],
-  ['gap',(LANG_EN?"Project missing a role":'Projede eksik rol'),(LANG_EN?"When a project cannot finish because nobody on your team has the role; reminds you every 3 months.":'Ekipte o rolde kimse olmadığı için bir proje bitemiyorsa; sürerse 3 ayda bir hatırlatır.'),true],
+  ['gap',(LANG_EN?"Project stuck":'Duran proje'),(LANG_EN?"When a project cannot finish because nobody on your team has the role, or when nobody has worked on it for two weeks while suitable people are idle; reminds you every 3 months.":'Ekipte o rolde kimse olmadığı için bir proje bitemiyorsa ya da uygun kişiler boştayken iki haftadır üzerinde çalışan yoksa; sürerse 3 ayda bir hatırlatır.'),true],
   ['launch',(LANG_EN?"New product launched":'Yeni ürün çıktı'),(LANG_EN?"When one of your products launches.":'Bir ürünün piyasaya çıktığında.'),true],
   ['rival',(LANG_EN?"Rival move":'Rakip hamlesi'),(LANG_EN?"When a rival starts tearing down your product, bids for an alumni startup or goes into crisis in your market.":'Bir rakip ürününü sökmeye başladığında, mezun girişimine teklif verdiğinde ya da senin pazarında krize girdiğinde.'),true],
   ['good',(LANG_EN?"Important good news":'İyi önemli haber'),(LANG_EN?"Green notifications such as an award, a record, research or a grand goal.":'Ödül, rekor, araştırma ya da büyük hedef gibi yeşil bildirimler.'),false],
@@ -45,7 +45,7 @@ const apOffers=()=>{const q=G.quest&&G.quest.offer?'q'+(G.quest.offer.id||G.ques
 function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
   const mine=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).length,cash=cashTight()&&G.day>60,cap=myActive().some(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length))),
     idl=G.emps.some(e=>idle(e))||(!G.res.active&&G.emps.some(e=>e.role==='res'&&!e.leave)),of=apOffers();
-  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
+  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},stA:{},stS:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
   const was={...AP};Object.assign(AP,{cash,cap,idle:idl,n:mine,offers:of});
   /* başlayan sorun, o gün başka bir nedenle durulsa da unutulmaz; düzelirse düşer */
   const P=AP.pend||(AP.pend={});P.cash=cash&&(!was.cash||P.cash);P.cap=cap&&(!was.cap||P.cap);
@@ -59,6 +59,7 @@ function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const 
   {const gp=roleGap(),A=AP.gapA||(AP.gapA={}),S=AP.gapS||(AP.gapS={}),R=new Set(G.emps.map(e=>e.role));for(const r in A)if(!gp.some(g=>g.r===r)){delete A[r];delete S[r];}
     for(const g of gp)if(A[g.r]==null)A[g.r]=AP.roles&&AP.roles.has(g.r)?G.day-7:G.day;AP.roles=R;
     const g=gp.find(g=>G.day-A[g.r]>=7&&(S[g.r]==null||G.day-S[g.r]>=90));if(g&&apOn('gap')){if(apPause(gapTxt(g)+'.','team:ekip',1))S[g.r]=G.day;return;}}
+  if(stallStop())return;
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
   if(P.cap&&apOn('cap')){P.cap=false;const p=myActive().find(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length)));return apPause((LANG_EN?`${p?p.name+': ':''}production is short of capacity or parts.`:`${p?p.name+': ':''}üretimde kapasite ya da parça yetmiyor.`),'mfg');}
   if(mine>was.n&&apOn('launch')){const p=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).sort((a,b)=>(b.launch||0)-(a.launch||0))[0],sv=isSrv(p)&&srvNeed()>0;if(sv)AP.srvD=G.day;
@@ -82,7 +83,7 @@ function apAct(a,ds){
   if(a==='apoff'){const P=PREF.ap||(PREF.ap={});P.off=!P.off;prefSave();return;}
   if(a==='aprule'){const k=ds.k;if(!AP_RULES.some(r=>r[0]===k))return;const P=PREF.ap||(PREF.ap={});P[k]=!apOn(k);prefSave();}}
 /* haber şeridi: otomatik duraklatma nedeni */
-const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
+const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@ata'?stallBtn():W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
 function vApNote(){const W=UI.apWhy;if(!W||!G||G.speed)return '';
   return (LANG_EN?`<div class="ap-note" role="status"><span class="tk-chip c-dec">Paused</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Resume</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Close">✕</button></div>`:`<div class="ap-note" role="status"><span class="tk-chip c-dec">Duraklatıldı</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Devam</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Kapat">✕</button></div>`);}
 function vApPrefs(){const P=apPref(),off=!!P.off;

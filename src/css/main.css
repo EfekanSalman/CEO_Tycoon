@@ -1495,3 +1495,7 @@ body:has(#modal .modal-bg) .lmom{display:none}
 .dv-li{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--bad)}
 .cat .cat-lo{align-self:flex-start;margin-top:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:2px 7px;border-radius:99px}
 @media (max-width:700px){main .btn.sm,.ap-note .btn.sm,#modal .btn.sm,.grc .btn.sm{min-height:40px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}}
+/* v205: araştırma sırası */
+.rq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rq-c{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.rq-c:hover{border-color:var(--pt-res)}

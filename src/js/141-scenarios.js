@@ -11,7 +11,7 @@ const lastRegRev=r=>(G.rl||{})[r]||0;
 const scnDur=y=>y%1?(LANG_EN?`${Math.round(y*12)} months`:`${Math.round(y*12)} ay`):(LANG_EN?`${y} years`:`${y} yıl`);
 const SCN_GOALS={
   val:t=>({n:(LANG_EN?`Company valuation ${money(t)}`:`Şirket değerlemesi ${money(t)}`),v:()=>valuation(),t,fmt:'money'}),
-  pub:()=>({n:(LANG_EN?"Go public":'Halka arz ol'),v:()=>G.pub?1:0,t:1,fmt:'bool'}),
+  pub:()=>({pub:1,n:(LANG_EN?"Go public":'Halka arz ol'),v:()=>G.pub?1:0,t:1,fmt:'bool'}),
   cpuShare:t=>({n:(LANG_EN?`${t*100}% processor market share`:`İşlemci pazarında %${t*100} pay`),hold:true,v:()=>myActive('cpu').reduce((a,p)=>a+p.share,0),t,fmt:'pct'}),
   fab:()=>({n:(LANG_EN?"Your own chip fab in production":'Kendi çip fabrikan üretimde'),v:()=>G.factories.some(f=>f.type==='fab'&&G.day>=f.ready)?1:0,t:1,fmt:'bool'}),
   debt:from=>({n:(LANG_EN?"Pay off the bank debt":'Bankaya olan borcu kapat'),v:()=>G.debt,t:0,from,fmt:'debt'}),

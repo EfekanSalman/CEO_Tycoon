@@ -57,6 +57,7 @@ function step0(){
     G.res.active.p+=rp*(ceoSk('v3')?1.1:1)*(ceoRD()?1.15:1)*cofRes()*(hasTool('resx')?1.08:1)*(myActive('qc').length?1.1:1)*bmRes()*(1+0.12*cvK('yenilik'))*(megaOn('hpc')?1.25:1);const r=RESD[G.res.active.id];
     if(G.res.active.p>=actRP()){sfx('res');G.res.done[r.id]=G.day;G.res.active=null;ceoXP(12+Math.min(40,resRP(r)/150),(LANG_EN?`Research: ${r.n}`:`Araştırma: ${r.n}`));for(const e of G.emps)if(e.role==='res'&&!e.leave)e.xp=(e.xp||0)+15;news((LANG_EN?`Research complete: ${r.n}. ${r.d}.`:`Araştırma tamamlandı: ${r.n}. ${r.d}.`),'good',true);}
   }
+  resQNext();
   if(!cyberDown())mk+=aiwMK();
   G.brand=clamp(G.brand+mk*0.003*(1-G.brand/100),0,100);if(G.brand>50)G.brand-=(G.brand-50)*0.0012;
   for(const c in G.px){const ev=G.pxEvt[c];const tg=(ev&&ev.until>G.day?ev.m:1)*(G.mods&&G.mods.px||1)*rawFx(c);G.px[c]=clamp(G.px[c]*Math.exp(rnd(-0.01,0.01))+(tg-G.px[c])*0.025,0.5,2.5);}

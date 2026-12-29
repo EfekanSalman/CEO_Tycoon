@@ -322,6 +322,7 @@ function act0(a,ds){
     case 'b2bsell':case 'b2bmacc':case 'b2bsacc':case 'b2bmove':case 'b2bbuy':case 'b2bfacc':case 'b2bracc':case 'b2bcancel':b2bAct(a,ds);break;
     case 'depauto':{const D=depOf();D.auto=!D.auto;break;}
     case 'flacc':case 'flrej':case 'flquit':case 'handson':flAct(a,id);break;
+    case 'resq':{resQSet(ds.rid);break;}
     case 'research':{
       const r=RESD[ds.rid];if(!r||G.res.active)break;
       if(!resHas()){showToast((LANG_EN?'Hire a researcher first; research can’t move without one.':'Önce bir araştırmacı al; o olmadan araştırma ilerlemez.'),'bad','team:ekip');break;}

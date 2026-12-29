@@ -122,7 +122,7 @@ function finishUpdate(pr){
   const team=G.emps.filter(e=>e.proj===pr.id);for(const e of team){e.proj=null;e.xp=(e.xp||0)+15;}
   const p=prod(pr.upd.pid),kind=pr.upd.kind;
   if(!p||!(p.active||p.waitLaunch)){news((LANG_EN?`${pr.name} is done, but the product is no longer on the market.`:`${pr.name} tamamlandı ama ürün artık piyasada değil.`),'bad');return;}
-  const avg=pr.pts?pr.sk/pr.pts:3,q=pr.pts&&pr.qt?pr.qt/pr.pts:1;
+  const avg=projSk(pr),q=pr.pts&&pr.qt?pr.qt/pr.pts:1;
   if(kind==='refac'||kind==='rewrite'){const old=p.score,pl=updPlan(p,kind);
     if(kind==='refac'){p.debt=Math.round(tdOf(p)*0.4);p.bugs=Math.round((p.bugs||0)*0.5);if(p.sat!=null)p.sat=clamp(p.sat+3,0,95);news((LANG_EN?`Debt cleanup for ${p.name} complete: tech debt ${Math.round(p.debt)}.`:`${p.name} için borç temizliği tamamlandı: teknik borç ${Math.round(p.debt)}.`),'good');}
     else{p.debt=0;p.bugs=0;p.score=pl.after;if(p.sat!=null)p.sat=clamp(p.sat+6,0,95);p.ver=Math.floor(p.ver||1)+1;p.updN=0;p.updAt=G.day;news((LANG_EN?`${p.name} was rewritten (${verStr(p)}): tech debt reset${p.score>old*1.01?`, score ${Math.round(old)} → ${Math.round(p.score)}`:''}.`:`${p.name} baştan yazıldı (${verStr(p)}): teknik borç sıfırlandı${p.score>old*1.01?`, puan ${Math.round(old)} → ${Math.round(p.score)}`:''}.`),'good',true);tl('prod',(LANG_EN?`${p.name} rewritten`:`${p.name} yeniden yazıldı`));}
@@ -156,7 +156,7 @@ function finishProject(pr){
   if(pr.idea)return finishIdea(pr);
   if(pr.beta&&!pr.betaDone){if(!pr.betaUntil){const B=BETA[pr.beta];pr.betaUntil=G.day+B.days;pr.betaTeam=G.emps.filter(e=>e.proj===pr.id).map(e=>e.id);for(const e of G.emps)if(e.proj===pr.id)e.proj=null;news((LANG_EN?`${pr.name} development finished; ${B.n.toLocaleLowerCase(LOC)} started (${B.days} days).`:`${pr.name} geliştirmesi bitti; ${B.n.toLocaleLowerCase(LOC)} başladı (${B.days} gün).`));if(pr.beta==='open'&&pr.ev)pr.ev.leaked=true;else if(pr.ev&&Math.random()<0.1){pr.ev.leaked=true;news((LANG_EN?`Closed beta footage of ${pr.name} leaked online.`:`${pr.name} kapalı beta görüntüleri internete sızdı.`),'bad');}}
     if(G.day<pr.betaUntil)return;pr.betaDone=true;}
-  const avg=pr.pts?pr.sk/pr.pts:3;
+  const avg=projSk(pr);
   const r=spec(pr.d,avg);
   G.projects=G.projects.filter(x=>x!==pr);
   pr.team=pr.betaTeam||G.emps.filter(e=>e.proj===pr.id).map(e=>e.id);

@@ -20,9 +20,9 @@ function dvLow(d){const avg=devSk(d),R=devRev(d,avg);if(R.err)return null;const 
   const t=T?`Expected press score about ${fx(mid,1)}`:`Beklenen basın puanı yaklaşık ${fx(mid,1)}`,st=Math.round(S(d.cat)),mine=Math.round(R.r.score),gap=T?`Product power ${mine}, market level ${st}.`:`Ürün gücü ${mine}, pazar düzeyi ${st}.`;
   const F=draftFix(d,DV_OK+1);if(F.c>=DV_LOW+0.5)return {mid,t,s:gap+(T?' The chosen parts are too weak.':' Seçili parçalar zayıf.'),btn:`<button class="btn primary" data-act="dvfix">${T?'Pick better parts':'Daha iyi parça seç'}</button>`,fix:1};
   if(devRev(d,10).c>=DV_LOW+0.5)return {mid,t,s:gap+(T?` Your team's skill (${fx(avg,1)}) is too low for this.`:` Ekibin yeteneği (${fx(avg,1)}) buna yetmiyor.`),btn:`<button class="btn primary" data-act="tab" data-tab="team:ekip">${T?'View candidates':'Adaylara bak'}</button>`};
-  const rb=(r,cls='primary')=>{const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn ${cls}" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn ${cls}" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
-  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const a=G.res.active&&G.res.active.id===r.id;const W=resWay();
-    return {mid,t,s:(T?`You need the ${n.id} nm process.`:`${n.id} nm üretim süreci gerekiyor.`)+resWayTxt(W),need:W&&W.k>W.n?W.k-W.n:0,far:W&&W.far,btn:W&&W.far?'':W&&W.k>W.n?resMore()+(G.res.active||!resHas()?'':rb(r,'')):rb(r)};}}
+  const rb=(r,cls='primary')=>{const nq=G.res.active&&resAfter(r.id);if(nq&&rqCan(nq.id))return rqBtn(nq,cls);const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn ${cls}" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn ${cls}" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
+  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const rn=G.res.active?RESD[n.r]:r,W=resWay();
+    return {mid,t,s:(T?`You need the ${n.id} nm process.`:`${n.id} nm üretim süreci gerekiyor.`)+resWayTxt(W),need:W&&W.k>W.n?W.k-W.n:0,far:W&&W.far,btn:W&&W.far?'':W&&W.k>W.n?resMore()+(!resHas()?'':rb(rn,'')):rb(rn)};}}
   return {mid,t,s:gap+(T?` Your technology is not ready for this ${cn} yet; better parts come from research.`:` Teknolojin bu ürüne henüz hazır değil (${cn}); daha iyi parçalar araştırmayla açılır.`),btn:`<button class="btn primary" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`};}
 /* çipe giden yol: pazar her gün yükselir, bu yüzden araştırma yavaşsa hedef hep kaçar. Bugünkü hızla ve daha kalabalık bir ekiple kaç günde yetişilir */
 const resRate=k=>{const R=G.emps.filter(e=>e.role==='res'),n=R.length,sum=R.reduce((a,e)=>a+e.skill*effMult(e),0),one=n?sum/n:4.5;
@@ -50,10 +50,10 @@ const resMore=()=>offFull()?roomBtn('primary'):`<button class="btn primary" data
 
 /* ---------- 1b: umutsuz formdan çıkış ---------- */
 const okCats=()=>CAT_ORDER.filter(c=>catUnlocked(c)&&catLow(c)==null);
-/* ekibin yapabileceği, umutlu, uzun süredir çıkmamış ve boştakilere iş veren kategori */
+/* ekibin yapabileceği, umutlu, iyi kazandıran, uzun süredir çıkmamış ve boştakilere iş veren kategori */
 function devBest(not){const R=new Set(G.emps.map(e=>e.role)),I=new Set(G.emps.filter(idle).map(e=>e.role));let b=null;
-  for(const c of okCats()){if(c===not)continue;const q=REQ_ROLES[c]||[];if(!q.every(r=>R.has(r)))continue;const last=G.products.reduce((m,p)=>p.owner==='P'&&p.cat===c?Math.max(m,p.launch):m,-1e9);
-    let s=0;try{const e=devEst(defaultDraft(c));s=(e.rev[0]+e.rev[1])/2;}catch(e){}s+=q.filter(r=>I.has(r)).length*1.5-(G.projects.some(p=>p.cat===c)?4:0)-(G.day-last<365?2:0);if(!b||s>b.s)b={c,s};}
+  for(const c of okCats()){if(c===not)continue;const q=REQ_ROLES[c]||[];if(!q.every(r=>R.has(r)))continue;/* son bir yılda aynı kategoriden çıkanlar */const ny=G.products.filter(p=>p.owner==='P'&&p.cat===c&&G.day-p.launch<365).length;
+    let s=0;try{const e=devEst(defaultDraft(c));s=(e.rev[0]+e.rev[1])/2+gainPts(catGain(c,e));}catch(e){}s+=q.filter(r=>I.has(r)).length*1.5-(G.projects.some(p=>p.cat===c)?4:0)-(ny?0.5+1.5*ny:0);if(!b||s>b.s)b={c,s};}
   return b?b.c:null;}
 /* öneriden ya da başka sayfadan gelince: form umutsuz bir üründe kaldıysa yapılabilir olana döner. Oyuncunun değiştirdiği taslağa, öneriden gelmedikçe dokunulmaz */
 function dvFresh(sug){const d=UI.draft;if(!d)return;if(!sug&&UI.dv0&&UI.dv0!==JSON.stringify(d))return;let L=null;try{L=catUnlocked(d.cat)?dvLow(d):null;}catch(e){}
@@ -80,8 +80,8 @@ function startGap(){const I=new Set(G.emps.filter(idle).map(e=>e.role));if(!I.si
 const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none on your team`:`Yeni proje için ${roleLc(r)} gerekiyor; ekibinde yok`;
 /* boştakiler için tek dokunuşluk çözüm */
 function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
-  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
-const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
+  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
+const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 
 /* ---------- 3: dolu ofis ---------- */

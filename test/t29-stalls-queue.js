@@ -1,0 +1,38 @@
+/* v205: depodan biten projenin puanı, duran projede durma, kazanca bakan öneri, araştırma sırası, halka arz hatırlatması */
+const {open}=require('../tools/page');let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x));};
+const run=async(ad,w,h,lang)=>{const {b,pg,errs}=await open({seed:5,w,h,lang});const E=lang==='en';
+ await pg.evaluate(()=>{act('scnstart',{s:'garage'});closeModal();G.tut.on=false;G.speed=0;G.pending=null;G.cash=5e7;G.office=2;G.floors=1;G.day=1200;
+  window.add=(r,sk,id)=>{const e=Object.assign(genCand(),{id,role:r,skill:sk,salary:5000,morale:75,energy:85,proj:null,leave:null,founder:false});G.emps.push(e);return e;};
+  G.emps=[];['soft','soft','soft','design','design','res'].forEach((r,i)=>add(r,8,70000+i));G.inbox=[];G.projects=[];G.res.active=null;});
+ /* 1: depo bütün işi bitirirse ekibin yeteneği geçerli */
+ const d=await pg.evaluate(()=>{const mk=pts=>({id:9001,cat:'app',name:'X',d:defaultDraft('app'),req:{soft:900,design:900},prog:{soft:900,design:900},pts,sk:pts*7,start:G.day});const o={a:projSk(mk(0)),b:projSk(mk(100))};const em=G.emps;G.emps=[];o.c=projSk(mk(0));G.emps=em;
+   const sc=pts=>{const pr={...mk(pts),sk:pts*8,qt:pts,bq:pts,ap:'bal'};G.projects=[pr];finishProject(pr);const p=G.products.pop();return p.score;};o.s0=sc(0);o.s1=sc(100);G.projects=[];return o;});
+ ok(ad+' depodan biten proje ekibin yeteneğiyle puanlanıyor',Math.abs(d.a-8)<0.1&&d.b===7&&d.c===3&&Math.abs(d.s0/d.s1-1)<0.02,d);
+ /* 2: duran proje */
+ await pg.evaluate(()=>{const P=PREF.ap;G.projects=[{id:9001,cat:'app',name:'Duran İş',d:defaultDraft('app'),ap:'bal',req:{soft:9000,design:9000},prog:{soft:0,design:0},sk:0,pts:0,start:G.day}];for(const e of G.emps)e.proj=null;G.speed=0;apDaily();UI.apWhy=null;});
+ const s=await pg.evaluate(()=>{const o={n:projStall().length};const D=G.day;for(let i=0;i<30&&!(UI.apWhy&&UI.apWhy.go==='@ata');i++){G.day++;G.speed=1;UI.apWhy=null;AP.due=null;apDaily();}o.t=UI.apWhy&&UI.apWhy.t;o.d=G.day-D;o.sp=G.speed;UI.force=true;act('tab',{tab:'dash'});return o;});await pg.waitForTimeout(400);
+ const sb=pg.locator('[data-act=nmassign]:visible').first(),hs=await sb.count();if(hs)await sb.click();await pg.waitForTimeout(150);
+ const s2=await pg.evaluate(()=>{const o={on:G.emps.filter(e=>e.proj===9001).length,n:projStall().length};/* meşgul ekip duruş sayılmaz */for(const e of G.emps)e.proj=e.role==='soft'?9002:null;o.half=projStall().length;for(const e of G.emps)if(e.proj==null&&e.role==='design')e.proj=9001;o.part=projStall().length;for(const e of G.emps)e.proj=9002;o.busy=projStall().length;G.projects=[];for(const e of G.emps)e.proj=null;UI.apWhy=null;return o;});
+ ok(ad+' duran proje iki haftada oyunu durduruyor, düğme ekibi atıyor',s.n===1&&s.d>=14&&s.d<=16&&s.sp===0&&(E?/^Stuck project: .*Nobody has worked on it for 1\d days/:/^Duran proje: .*1\d gündür/).test(s.t||'')&&hs&&s2.on===5&&s2.n===0&&s2.half===1&&s2.part===0&&s2.busy===0,{s,hs,s2});
+ /* 3: kazanç */
+ const g=await pg.evaluate(()=>{const mk=(cat,i,units)=>{const q=G.products.find(p=>p.cat===cat&&p.active);G.products.push({...JSON.parse(JSON.stringify(q)),id:88000+i,owner:'P',name:cat+i,launch:G.day-500,active:true,units,price:cat==='app'?0.18:9,ver:1});};G.products=G.products.filter(p=>p.owner!=='P');
+   mk('app',1,2e5);mk('saas',2,2e5);const o={a:catGain('app'),s:catGain('saas'),b1:devBest()};G.products.find(p=>p.id===88002).units=100;o.b2=devBest();G.products.find(p=>p.id===88002).units=2e5;for(const i of [3,4])G.products.push({...G.products.find(p=>p.id===88002),id:88000+i,launch:G.day-10,active:false});o.b3=devBest();return o;});
+ ok(ad+' öneri kazandıran kategoriyi seçiyor, art arda aynısını önermiyor',g.s>g.a*5&&g.b1==='saas'&&g.b2==='app'&&g.b3==='app',g);
+ /* 4: araştırma sırası */
+ await pg.evaluate(()=>{G.products=G.products.filter(p=>p.id<88000);UI.resF='all';const r=RES.find(r=>!has(r.id)&&(r.pre||[]).every(has)&&RES.some(x=>(x.pre||[]).length===1&&x.pre[0]===r.id));G.res.active={id:r.id,p:0,rp:resRP(r)};window.R0=r.id;window.R1=RES.find(x=>(x.pre||[]).length===1&&x.pre[0]===r.id).id;act('tab',{tab:'res:arastirma'});});await pg.waitForTimeout(300);
+ const R1=await pg.evaluate(()=>R1),dis=await pg.locator('.rcard [data-act=research]:visible').count();await pg.locator(`.rcard [data-act=resq][data-rid="${R1}"]`).click();await pg.waitForTimeout(150);
+ const q=await pg.evaluate(()=>{const o={q:[...G.res.q],strip:document.querySelectorAll('.rq-c').length,h:Math.min(...[...document.querySelectorAll('.rq-c')].map(e=>e.getBoundingClientRect().height)),ov:document.documentElement.scrollWidth-innerWidth};const sv=JSON.parse(saveJSON());o.sv=JSON.stringify(sv).includes('"q":["'+R1+'"');
+   /* süren bitince kendiliğinden başlar, parası ödenir */const c0=G.cash;G.res.done[R0]=G.day;G.res.active=null;resQNext();o.act=G.res.active&&G.res.active.id;o.paid=c0-G.cash>0;o.left=G.res.q.length;
+   /* nakit yoksa bekler */const y=RES.find(r=>rqCan(r.id));resQSet(y.id);G.res.done[R1]=G.day;G.res.active=null;const c=G.cash;G.cash=0;resQNext();o.wait=!G.res.active&&G.res.q.length===1;G.cash=c;resQNext();o.go=G.res.active&&G.res.active.id===y.id;
+   /* sınır, geri alma ve bağlılar */const z=RES.filter(r=>rqCan(r.id)).slice(0,4).map(r=>r.id);z.forEach(resQSet);o.max=G.res.q.length;o.lim=RQ_MAX;for(const i of [...G.res.q])resQSet(i);o.empty=G.res.q.length;return o;});
+ ok(ad+' araştırma sıraya alınıyor ve kendiliğinden başlıyor',dis===0&&q.q[0]===R1&&q.strip===1&&q.h>=40&&q.ov<=0&&q.sv&&q.act===R1&&q.paid&&q.left===0&&q.wait&&q.go&&q.max<=q.lim&&q.max>=1&&q.empty===0,{dis,q});
+ const i=await pg.evaluate(()=>{const o={};G.emps=[];['hw','hw','hw','res'].forEach((r,i)=>add(r,8,75000+i));for(const c in CAT_RES)if((REQ_ROLES[c]||[]).includes('hw'))delete G.res.done[CAT_RES[c]];G.res.q=[];const x=RES.find(r=>!has(r.id)&&(r.pre||[]).every(has)&&!Object.values(CAT_RES).includes(r.id));G.res.active={id:x.id,p:0,rp:900};o.lock=idleLocked();const a=idleQ();o.a=a;if(a.act==='resq')act('resq',{rid:a.rid});o.on=G.res.q.length;
+   for(let k=0;k<3&&idleRes()&&idleRes().st==='queue'&&rqCan(idleRes().r.id);k++)resQSet(idleRes().r.id);o.st=idleRes()&&idleRes().st;o.n=idleNote();o.b=idleQ();return o;});
+ ok(ad+' araştırma sürerken öneri kapalı sayfaya değil sıraya götürüyor',i.lock&&i.a.act==='resq'&&i.on===1&&i.st==='run'&&(E?/is finished/:/bitince iş/).test(i.n)&&i.b.act==='tab',i);
+ /* 5: halka arz hedefi */
+ await pg.evaluate(()=>{G.res.active=null;G.res.q=[];const v0=valuation;window.V=5e8;valuation=()=>V;G.rounds={};G.day=1200;UI._advT=null;G.adv.off=false;});
+ const p=await pg.evaluate(()=>{const o={a:ipoTip(),l:[...nmItems().top,...nmItems().rest].some(x=>x.id==='ipo')};V=1e6;o.low=ipoTip();V=1.2e9;for(const r of ROUNDS)if(r.id!=='ipo')G.rounds[r.id]={d:1,amt:1};o.ipo=ipoTip();const s=G.scn;G.scn=null;o.free=ipoTip();G.scn=s;UI._advT=null;G.day=G.scn.end-300;G.speed=0;act('tab',{tab:'dash'});const it=nmItems();o.t=[...it.top,...it.rest].filter(x=>x.id==='ipo').map(x=>x.t);act('tab',{tab:'fin:genel'});return o;});await pg.waitForTimeout(300);
+ const pb=pg.locator('.psum [data-act=round][data-rid=ipo]:visible'),hp=await pb.count();if(hp)await pb.click();await pg.waitForTimeout(200);const p2=await pg.evaluate(()=>({pub:!!G.pub,t:ipoTip()}));
+ ok(ad+' halka arz hedefi zamanında hatırlatılıyor',p.a&&p.a.pri<84&&p.l&&!p.low&&p.ipo&&p.ipo.pri===84&&!p.free&&p.t.length===1&&hp===1&&p2.pub&&!p2.t,{p,hp,p2});
+ console.log('ERRS',errs.length,errs[0]||'');bad+=errs.length;await b.close();};
+(async()=>{await Promise.all([run('telefon',390,844,'tr'),run('masaüstü',1366,768,'en')]);console.log('ERRS',bad);process.exit(bad?1:0);})();

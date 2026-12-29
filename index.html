@@ -1502,6 +1502,10 @@ body:has(#modal .modal-bg) .lmom{display:none}
 .dv-li{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--bad)}
 .cat .cat-lo{align-self:flex-start;margin-top:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:2px 7px;border-radius:99px}
 @media (max-width:700px){main .btn.sm,.ap-note .btn.sm,#modal .btn.sm,.grc .btn.sm{min-height:40px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}}
+/* v205: araştırma sırası */
+.rq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rq-c{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.rq-c:hover{border-color:var(--pt-res)}
 </style>
 
 <header class="top" id="top">
@@ -2876,7 +2880,7 @@ function finishUpdate(pr){
   const team=G.emps.filter(e=>e.proj===pr.id);for(const e of team){e.proj=null;e.xp=(e.xp||0)+15;}
   const p=prod(pr.upd.pid),kind=pr.upd.kind;
   if(!p||!(p.active||p.waitLaunch)){news((LANG_EN?`${pr.name} is done, but the product is no longer on the market.`:`${pr.name} tamamlandı ama ürün artık piyasada değil.`),'bad');return;}
-  const avg=pr.pts?pr.sk/pr.pts:3,q=pr.pts&&pr.qt?pr.qt/pr.pts:1;
+  const avg=projSk(pr),q=pr.pts&&pr.qt?pr.qt/pr.pts:1;
   if(kind==='refac'||kind==='rewrite'){const old=p.score,pl=updPlan(p,kind);
     if(kind==='refac'){p.debt=Math.round(tdOf(p)*0.4);p.bugs=Math.round((p.bugs||0)*0.5);if(p.sat!=null)p.sat=clamp(p.sat+3,0,95);news((LANG_EN?`Debt cleanup for ${p.name} complete: tech debt ${Math.round(p.debt)}.`:`${p.name} için borç temizliği tamamlandı: teknik borç ${Math.round(p.debt)}.`),'good');}
     else{p.debt=0;p.bugs=0;p.score=pl.after;if(p.sat!=null)p.sat=clamp(p.sat+6,0,95);p.ver=Math.floor(p.ver||1)+1;p.updN=0;p.updAt=G.day;news((LANG_EN?`${p.name} was rewritten (${verStr(p)}): tech debt reset${p.score>old*1.01?`, score ${Math.round(old)} → ${Math.round(p.score)}`:''}.`:`${p.name} baştan yazıldı (${verStr(p)}): teknik borç sıfırlandı${p.score>old*1.01?`, puan ${Math.round(old)} → ${Math.round(p.score)}`:''}.`),'good',true);tl('prod',(LANG_EN?`${p.name} rewritten`:`${p.name} yeniden yazıldı`));}
@@ -2910,7 +2914,7 @@ function finishProject(pr){
   if(pr.idea)return finishIdea(pr);
   if(pr.beta&&!pr.betaDone){if(!pr.betaUntil){const B=BETA[pr.beta];pr.betaUntil=G.day+B.days;pr.betaTeam=G.emps.filter(e=>e.proj===pr.id).map(e=>e.id);for(const e of G.emps)if(e.proj===pr.id)e.proj=null;news((LANG_EN?`${pr.name} development finished; ${B.n.toLocaleLowerCase(LOC)} started (${B.days} days).`:`${pr.name} geliştirmesi bitti; ${B.n.toLocaleLowerCase(LOC)} başladı (${B.days} gün).`));if(pr.beta==='open'&&pr.ev)pr.ev.leaked=true;else if(pr.ev&&Math.random()<0.1){pr.ev.leaked=true;news((LANG_EN?`Closed beta footage of ${pr.name} leaked online.`:`${pr.name} kapalı beta görüntüleri internete sızdı.`),'bad');}}
     if(G.day<pr.betaUntil)return;pr.betaDone=true;}
-  const avg=pr.pts?pr.sk/pr.pts:3;
+  const avg=projSk(pr);
   const r=spec(pr.d,avg);
   G.projects=G.projects.filter(x=>x!==pr);
   pr.team=pr.betaTeam||G.emps.filter(e=>e.proj===pr.id).map(e=>e.id);
@@ -4926,6 +4930,7 @@ function advTips(fresh){if(!fresh&&UI._advT&&UI._advT.d===G.day&&UI._advT.w===G.
   if(es.length>=X_MIN&&!Object.keys(G.execs||{}).length&&yrs>=1.5)add('execs','team',44,(LANG_EN?"Delegate work to executives":'İşleri yöneticilere devret'),(LANG_EN?`Your team has grown to ${es.length} people. You can hand recurring tasks like product updates, capacity, raises, hiring, and campaigns to executives with rules.`:`Ekibin ${es.length} kişi oldu. Ürün güncelleme, kapasite, zam, işe alım ve kampanya gibi tekrarlayan işleri kurallarla üst yöneticilere bırakabilirsin.`),'team:ust',(LANG_EN?"Executives":'Üst yönetim'));
   if(G.mega&&megaUnl()&&!G.mega.act.length&&!Object.keys(G.mega.done).length&&G.cash>MEGA[0].cost*infl()*0.5)add('mega','growth',40,(LANG_EN?"Turn idle cash into a lasting edge":'Biriken nakdi kalıcı avantaja çevir'),(LANG_EN?"Megaprojects (education foundation, campus, supercomputer…) are paid in installments and give a permanent bonus once complete.":'Büyük projeler (eğitim vakfı, kampüs, süper bilgisayar…) taksitle ödenir ve tamamlanınca kalıcı bonus verir.'),'mega',(LANG_EN?"Megaprojects":'Büyük projeler'));
   if(G.space&&(G.space.ready||0)>0)add('sat','ops',56,(LANG_EN?`${G.space.ready} satellites awaiting launch`:`${G.space.ready} uydu fırlatma bekliyor`),(LANG_EN?"Satellites sitting in storage earn nothing. Schedule a launch.":'Üretilen uydular depoda para kazandırmaz. Fırlatmayı planla.'),'space',(LANG_EN?"Space program":'Uzay programı'));
+  {const x=ipoTip();if(x)add('ipo','growth',x.pri,x.t,x.d,'fin:genel',(LANG_EN?"Go to Finance":'Finansa git'));}
   const A=ADV[G.adv.who]||ADV.ayla,sn=G.adv.snooze||{};
   const L=T.filter(t=>!(sn[t.id]>G.day)).map(t=>({...t,score:t.pri*(A.w[t.cat]||1)})).sort((a,b)=>b.score-a.score);UI._advT={d:G.day,w:G.adv.who,L};return L;}
 function advDaily(){const V=G.adv;if(!V||V.off||!PREF||G.over)return;if(G.day%7)return;const L=advTips(),top=L[0];
@@ -6117,6 +6122,7 @@ function nmQuick(x){
     if(id==='ar')return {act:'arpub',lab:(LANG_EN?"Prepare report":'Raporu hazırla')};
     if(id==='rack'&&G.cash>rackCost()*2)return {act:'rack',lab:(LANG_EN?`Add rack ${money(rackCost())}`:`Raf ekle ${money(rackCost())}`)};
     if(id==='mor')return ev();
+    if(id==='ipo'){const s=ipoStep();return s&&s.r.id!=='ipo'?{act:'pitchopen',rid:s.r.id,lab:LANG_EN?'Pitch investors':'Yatırımcı sunumu yap'}:null;}
     if(id==='office'){const o=offNext();return o&&G.cash>=o.c*2?{act:o.a,lab:`${o.lab} ${money(o.c)}`}:null;}
     return null;}
   if(x.q==='idle')return idleQ();
@@ -6128,7 +6134,7 @@ function nmQuick(x){
 function nmItems(){const out=[];const ic=ibCount();
   if(ic)out.push({k:'dec',sev:'bad',score:200,t:(LANG_EN?`${ic} decisions pending`:`${ic} karar bekliyor`),d:G.pending&&!G.pending.ib?(LANG_EN?"An urgent decision paused the game.":'Acil bir karar oyunu durdurdu.'):(LANG_EN?"Decide before time runs out; otherwise the default option applies.":'Süresi dolmadan karar ver; dolarsa varsayılan seçenek uygulanır.'),qa:G.pending&&!G.pending.ib?{act:'evopen',lab:(LANG_EN?"Decide":'Karar ver')}:{act:'ibbox',lab:(LANG_EN?"Review decisions":'Kararlara bak')}});
   for(const a of alerts()){/* "Müh. " kısaltması cümle sonu değildir */a.t=a.t.replace(/(Müh|Eng)\. /g,'$1.\u00a0');const i=a.t.indexOf('. ');out.push({k:'al',sev:a.s,score:a.s==='bad'?92:a.s==='warn'?62:28,t:i>0&&i<a.t.length-2?a.t.slice(0,i):a.t.replace(/\.$/,''),d:i>0&&i<a.t.length-2?a.t.slice(i+2):'',go:a.tab||null,q:a.q});}
-  if(G.adv&&!G.adv.off)for(const t of advTips())if(!(t.id==='office'&&!offFull())/* öneri gün boyu saklanır; yer açıldıysa düşer */&&!out.some(o=>o.k==='al'&&o.go&&o.go===t.go&&o.score>=t.score))out.push({k:'adv',sev:t.score>=80?'bad':t.score>=60?'warn':'info',score:t.score,t:t.t,d:t.d,go:t.go,btn:t.btn,id:t.id,cat:t.cat});
+  if(G.adv&&!G.adv.off)for(const t of advTips())if(!(t.id==='office'&&!offFull())/* öneri gün boyu saklanır; yer açıldıysa düşer */&&(t.id==='ipo'||!out.some(o=>o.k==='al'&&o.go&&o.go===t.go&&o.score>=t.score)))out.push({k:'adv',sev:t.score>=80?'bad':t.score>=60?'warn':'info',score:t.score,t:t.t,d:t.d,go:t.go,btn:t.btn,id:t.id,cat:t.cat});
   out.sort((a,b)=>b.score-a.score);const seen=new Set(),top=[],rest=[];
   for(const x of out){const key=x.go||x.t;if(top.length<3&&!seen.has(key)&&x.score>=40){seen.add(key);top.push(x);}else rest.push(x);}
   return {top,rest};}
@@ -6323,10 +6329,10 @@ function pageSum(){if(!G||G.over)return '';const L=curLeaf().leaf;try{
     if(!resHas())return psumCard((LANG_EN?"No researchers":'Araştırmacın yok'),(LANG_EN?"New categories and technologies unlock through research.":'Yeni kategoriler ve teknolojiler araştırmayla açılır.'),resGet(),'warn');
     const r=nmRes();return psumCard((LANG_EN?"Research is idle":'Araştırma boşta'),r?(LANG_EN?`My pick: ${esc(r.n)} (${money(resCostOf(r))}).`:`Önerim: ${esc(r.n)} (${money(resCostOf(r))}).`):(LANG_EN?"No affordable research.":'Uygun fiyatlı araştırma yok.'),r?(LANG_EN?`<button class="btn sm primary" data-act="research" data-rid="${r.id}">Start: ${esc(r.n)}</button>`:`<button class="btn sm primary" data-act="research" data-rid="${r.id}">Başlat: ${esc(r.n)}</button>`):'','warn');}
   if(L==='fin:genel'){const m=monthlyEst(),run=m.profit<0?G.cash/-m.profit:Infinity,val=valuation(),i=ROUNDS.findIndex((r,j)=>!G.rounds[r.id]&&(j===0||G.rounds[ROUNDS[j-1].id])),r=ROUNDS[i];
-    const lock=r&&G.pitch&&(G.pitch.lock[r.id]||0)>G.day,ok=r&&val>=r.min&&r.id!=='ipo'&&!lock;
+    const lock=r&&G.pitch&&(G.pitch.lock[r.id]||0)>G.day,ok=r&&val>=r.min&&!lock,want=ipoSoon()?ipoStep():null;
 const ls=lossInfo(),rich=cashRich(),T=LANG_EN,mo=run>=99?'99+':Math.max(0,Math.floor(run)),head=run===Infinity?(T?`Company is profitable: ${money(m.profit)} this month`:`Şirket kârda: bu ay ${money(m.profit)}`):ls?(T?`Losing ${money(ls.avg)} a month; cash lasts ${mo} months`:`Ayda ortalama ${money(ls.avg)} zarar; nakit ${mo} ay yetiyor`):(T?`Cash lasts ${mo} months`:`Nakit ${mo} ay yetiyor`);
-    const rt=!r?(T?"You've completed every funding round.":'Bütün yatırım turlarını tamamladın.'):!ok?(T?`Next round ${r.n}: valuation threshold ${money(r.min)}, currently ${money(val)}.${lock?" Funds won't meet with you for a while.":''}`:`Sonraki tur ${r.n}: değerleme eşiği ${money(r.min)}, şu an ${money(val)}.${lock?' Fonlar bir süre görüşmüyor.':''}`):(T?`Next round ${r.n}: about ${money(roundAmt(r))} for ${pct(r.pct,0)} of the company.${rich?' You have enough cash, so there is no hurry.':''}`:`Sonraki tur ${r.n}: şirketin ${pct(r.pct,0)}'i için yaklaşık ${money(roundAmt(r))}.${rich?' Nakdin yeterli, acelesi yok.':''}`);
-    return psumCard(head,(ls?ls.why+' ':'')+rt,ok?`<button class="btn sm ${rich?'':'primary'}" data-act="pitchopen" data-rid="${r.id}">${T?'Pitch investors':'Yatırımcı sunumu yap'}</button>`:'',run<6||(ls&&ls.sev==='bad')?'bad':run===Infinity?'ok':ls?'warn':'info');}
+    const rt=!r?(T?"You've completed every funding round.":'Bütün yatırım turlarını tamamladın.'):!ok?(T?`Next round ${r.n}: valuation threshold ${money(r.min)}, currently ${money(val)}.${lock?" Funds won't meet with you for a while.":''}`:`Sonraki tur ${r.n}: değerleme eşiği ${money(r.min)}, şu an ${money(val)}.${lock?' Fonlar bir süre görüşmüyor.':''}`):(T?`Next round ${r.n}: about ${money(roundAmt(r))} for ${pct(r.pct,0)} of the company.${want?` Needed for your "Go public" goal; ${daysTxt(want.days)} left.`:rich?' You have enough cash, so there is no hurry.':''}`:`Sonraki tur ${r.n}: şirketin ${pct(r.pct,0)}'i için yaklaşık ${money(roundAmt(r))}.${want?` Halka arz hedefin için gerekli; ${daysTxt(want.days)} kaldı.`:rich?' Nakdin yeterli, acelesi yok.':''}`);
+    return psumCard(head,(ls?ls.why+' ':'')+rt,ok?`<button class="btn sm ${rich&&!want?'':'primary'}" data-act="${r.id==='ipo'?'round':'pitchopen'}" data-rid="${r.id}">${r.id==='ipo'?(T?'Go public':'Halka arz ol'):T?'Pitch investors':'Yatırımcı sunumu yap'}</button>`:'',run<6||(ls&&ls.sev==='bad')?'bad':run===Infinity?'ok':ls?'warn':'info');}
   if(L==='infra:ofis'){const es=G.emps.length,cap=officeCap();
     if(srvShort())return psumCard(srvMsg(),(LANG_EN?`${G.racks} racks now; about ${srvNeed()} more needed.`:`Şu an ${G.racks} raf var; yaklaşık ${srvNeed()} raf daha gerekiyor.`),srvBtn(),'bad');
     return psumCard((LANG_EN?`Office ${es}/${cap} full · ${G.racks} server racks`:`Ofis ${es}/${cap} dolu · ${G.racks} sunucu rafı`),es>=cap?(LANG_EN?"Office full: move to a bigger office or add a floor.":'Ofis dolu: büyük ofise taşın ya da kat ekle.'):(LANG_EN?"Server capacity is sufficient.":'Sunucu kapasiten yeterli.'),es>=cap?offBtn():'',es>=cap?'warn':'ok');}
@@ -9030,7 +9036,7 @@ const AP_RULES=[
   ['cash',(LANG_EN?"Cash running low":'Nakit azaldı'),(LANG_EN?"When cash falls below 3 months of fixed costs.":'Nakit 3 aylık sabit giderin altına indiğinde.'),true],
   ['loss',(LANG_EN?"Company losing money":'Uzayan zarar'),(LANG_EN?"When the last 3 months add up to a loss; reminds you every 6 months while it lasts.":'Son 3 ayın toplamı zarar olduğunda; sürerse 6 ayda bir hatırlatır.'),true],
   ['cap',(LANG_EN?"Production or server shortage":'Üretim ya da sunucu sıkıntısı'),(LANG_EN?"When a hardware product runs short of capacity or parts, or your servers can't carry your subscribers.":'Bir donanım ürününde kapasite ya da parça, web servislerinde sunucu yetmemeye başladığında.'),true],
-  ['gap',(LANG_EN?"Project missing a role":'Projede eksik rol'),(LANG_EN?"When a project cannot finish because nobody on your team has the role; reminds you every 3 months.":'Ekipte o rolde kimse olmadığı için bir proje bitemiyorsa; sürerse 3 ayda bir hatırlatır.'),true],
+  ['gap',(LANG_EN?"Project stuck":'Duran proje'),(LANG_EN?"When a project cannot finish because nobody on your team has the role, or when nobody has worked on it for two weeks while suitable people are idle; reminds you every 3 months.":'Ekipte o rolde kimse olmadığı için bir proje bitemiyorsa ya da uygun kişiler boştayken iki haftadır üzerinde çalışan yoksa; sürerse 3 ayda bir hatırlatır.'),true],
   ['launch',(LANG_EN?"New product launched":'Yeni ürün çıktı'),(LANG_EN?"When one of your products launches.":'Bir ürünün piyasaya çıktığında.'),true],
   ['rival',(LANG_EN?"Rival move":'Rakip hamlesi'),(LANG_EN?"When a rival starts tearing down your product, bids for an alumni startup or goes into crisis in your market.":'Bir rakip ürününü sökmeye başladığında, mezun girişimine teklif verdiğinde ya da senin pazarında krize girdiğinde.'),true],
   ['good',(LANG_EN?"Important good news":'İyi önemli haber'),(LANG_EN?"Green notifications such as an award, a record, research or a grand goal.":'Ödül, rekor, araştırma ya da büyük hedef gibi yeşil bildirimler.'),false],
@@ -9066,7 +9072,7 @@ const apOffers=()=>{const q=G.quest&&G.quest.offer?'q'+(G.quest.offer.id||G.ques
 function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
   const mine=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).length,cash=cashTight()&&G.day>60,cap=myActive().some(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length))),
     idl=G.emps.some(e=>idle(e))||(!G.res.active&&G.emps.some(e=>e.role==='res'&&!e.leave)),of=apOffers();
-  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
+  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},stA:{},stS:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
   const was={...AP};Object.assign(AP,{cash,cap,idle:idl,n:mine,offers:of});
   /* başlayan sorun, o gün başka bir nedenle durulsa da unutulmaz; düzelirse düşer */
   const P=AP.pend||(AP.pend={});P.cash=cash&&(!was.cash||P.cash);P.cap=cap&&(!was.cap||P.cap);
@@ -9080,6 +9086,7 @@ function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const 
   {const gp=roleGap(),A=AP.gapA||(AP.gapA={}),S=AP.gapS||(AP.gapS={}),R=new Set(G.emps.map(e=>e.role));for(const r in A)if(!gp.some(g=>g.r===r)){delete A[r];delete S[r];}
     for(const g of gp)if(A[g.r]==null)A[g.r]=AP.roles&&AP.roles.has(g.r)?G.day-7:G.day;AP.roles=R;
     const g=gp.find(g=>G.day-A[g.r]>=7&&(S[g.r]==null||G.day-S[g.r]>=90));if(g&&apOn('gap')){if(apPause(gapTxt(g)+'.','team:ekip',1))S[g.r]=G.day;return;}}
+  if(stallStop())return;
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
   if(P.cap&&apOn('cap')){P.cap=false;const p=myActive().find(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length)));return apPause((LANG_EN?`${p?p.name+': ':''}production is short of capacity or parts.`:`${p?p.name+': ':''}üretimde kapasite ya da parça yetmiyor.`),'mfg');}
   if(mine>was.n&&apOn('launch')){const p=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).sort((a,b)=>(b.launch||0)-(a.launch||0))[0],sv=isSrv(p)&&srvNeed()>0;if(sv)AP.srvD=G.day;
@@ -9103,7 +9110,7 @@ function apAct(a,ds){
   if(a==='apoff'){const P=PREF.ap||(PREF.ap={});P.off=!P.off;prefSave();return;}
   if(a==='aprule'){const k=ds.k;if(!AP_RULES.some(r=>r[0]===k))return;const P=PREF.ap||(PREF.ap={});P[k]=!apOn(k);prefSave();}}
 /* haber şeridi: otomatik duraklatma nedeni */
-const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
+const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@ata'?stallBtn():W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
 function vApNote(){const W=UI.apWhy;if(!W||!G||G.speed)return '';
   return (LANG_EN?`<div class="ap-note" role="status"><span class="tk-chip c-dec">Paused</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Resume</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Close">✕</button></div>`:`<div class="ap-note" role="status"><span class="tk-chip c-dec">Duraklatıldı</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Devam</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Kapat">✕</button></div>`);}
 function vApPrefs(){const P=apPref(),off=!!P.off;
@@ -9150,9 +9157,9 @@ const idleFitN=()=>G.emps.filter(e=>G.projects.some(pr=>idleFit(pr,e))).length;
 /* boştaki rollerin hiçbirini isteyen açık kategori yoksa önce araştırma gerekir */
 const idleLocked=()=>{const R=[...new Set(G.emps.filter(idle).map(e=>e.role))];return R.length>0&&!okCats().some(c=>(REQ_ROLES[c]||[]).some(r=>R.includes(r)));};
 function idleWho(){const C={};for(const e of G.emps)if(idle(e))C[e.role]=(C[e.role]||0)+1;return Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${ROLES[r].n} (${n})`).join(', ');}
-const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':startGap()?startGapTxt(startGap())+'.':idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
+const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':startGap()?startGapTxt(startGap())+'.':idleLocked()?idleResTxt()||(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
   :(LANG_EN?`${idleWho()}: current projects have no work for them.`:`${idleWho()}: süren projelerde onlara iş yok.`);
-const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:startGap()?['team:ekip',roleLab(startGap())]:idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
+const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:startGap()?['team:ekip',roleLab(startGap())]:idleLocked()?['res:arastirma',G.res.active?(LANG_EN?'See research':'Araştırmayı gör'):(LANG_EN?'Go to research':'Araştırmaya git')]:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
 
 /* ---------- 4: uzayan zarar ---------- */
 /* son üç ayın toplamı ekside, en az ikisi ve sonuncusu zararda. İlk ürünün ilk 90 günü ve nakdin %1'inden küçük zarar sayılmaz */
@@ -9260,9 +9267,9 @@ function dvLow(d){const avg=devSk(d),R=devRev(d,avg);if(R.err)return null;const 
   const t=T?`Expected press score about ${fx(mid,1)}`:`Beklenen basın puanı yaklaşık ${fx(mid,1)}`,st=Math.round(S(d.cat)),mine=Math.round(R.r.score),gap=T?`Product power ${mine}, market level ${st}.`:`Ürün gücü ${mine}, pazar düzeyi ${st}.`;
   const F=draftFix(d,DV_OK+1);if(F.c>=DV_LOW+0.5)return {mid,t,s:gap+(T?' The chosen parts are too weak.':' Seçili parçalar zayıf.'),btn:`<button class="btn primary" data-act="dvfix">${T?'Pick better parts':'Daha iyi parça seç'}</button>`,fix:1};
   if(devRev(d,10).c>=DV_LOW+0.5)return {mid,t,s:gap+(T?` Your team's skill (${fx(avg,1)}) is too low for this.`:` Ekibin yeteneği (${fx(avg,1)}) buna yetmiyor.`),btn:`<button class="btn primary" data-act="tab" data-tab="team:ekip">${T?'View candidates':'Adaylara bak'}</button>`};
-  const rb=(r,cls='primary')=>{const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn ${cls}" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn ${cls}" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
-  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const a=G.res.active&&G.res.active.id===r.id;const W=resWay();
-    return {mid,t,s:(T?`You need the ${n.id} nm process.`:`${n.id} nm üretim süreci gerekiyor.`)+resWayTxt(W),need:W&&W.k>W.n?W.k-W.n:0,far:W&&W.far,btn:W&&W.far?'':W&&W.k>W.n?resMore()+(G.res.active||!resHas()?'':rb(r,'')):rb(r)};}}
+  const rb=(r,cls='primary')=>{const nq=G.res.active&&resAfter(r.id);if(nq&&rqCan(nq.id))return rqBtn(nq,cls);const k=resCostOf(r),go=!G.res.active&&resHas()&&G.cash>=k;return go?`<button class="btn ${cls}" data-act="research" data-rid="${r.id}">${T?'Research':'Araştır'}: ${esc(r.n)} (${money(k)})</button>`:`<button class="btn ${cls}" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`;};
+  if(d.cat==='cpu'){const n=nodeNeed(d),r=n&&resNext(n.r);if(r){const rn=G.res.active?RESD[n.r]:r,W=resWay();
+    return {mid,t,s:(T?`You need the ${n.id} nm process.`:`${n.id} nm üretim süreci gerekiyor.`)+resWayTxt(W),need:W&&W.k>W.n?W.k-W.n:0,far:W&&W.far,btn:W&&W.far?'':W&&W.k>W.n?resMore()+(!resHas()?'':rb(rn,'')):rb(rn)};}}
   return {mid,t,s:gap+(T?` Your technology is not ready for this ${cn} yet; better parts come from research.`:` Teknolojin bu ürüne henüz hazır değil (${cn}); daha iyi parçalar araştırmayla açılır.`),btn:`<button class="btn primary" data-act="tab" data-tab="res:arastirma">${T?'Go to research':'Araştırmaya git'}</button>`};}
 /* çipe giden yol: pazar her gün yükselir, bu yüzden araştırma yavaşsa hedef hep kaçar. Bugünkü hızla ve daha kalabalık bir ekiple kaç günde yetişilir */
 const resRate=k=>{const R=G.emps.filter(e=>e.role==='res'),n=R.length,sum=R.reduce((a,e)=>a+e.skill*effMult(e),0),one=n?sum/n:4.5;
@@ -9290,10 +9297,10 @@ const resMore=()=>offFull()?roomBtn('primary'):`<button class="btn primary" data
 
 /* ---------- 1b: umutsuz formdan çıkış ---------- */
 const okCats=()=>CAT_ORDER.filter(c=>catUnlocked(c)&&catLow(c)==null);
-/* ekibin yapabileceği, umutlu, uzun süredir çıkmamış ve boştakilere iş veren kategori */
+/* ekibin yapabileceği, umutlu, iyi kazandıran, uzun süredir çıkmamış ve boştakilere iş veren kategori */
 function devBest(not){const R=new Set(G.emps.map(e=>e.role)),I=new Set(G.emps.filter(idle).map(e=>e.role));let b=null;
-  for(const c of okCats()){if(c===not)continue;const q=REQ_ROLES[c]||[];if(!q.every(r=>R.has(r)))continue;const last=G.products.reduce((m,p)=>p.owner==='P'&&p.cat===c?Math.max(m,p.launch):m,-1e9);
-    let s=0;try{const e=devEst(defaultDraft(c));s=(e.rev[0]+e.rev[1])/2;}catch(e){}s+=q.filter(r=>I.has(r)).length*1.5-(G.projects.some(p=>p.cat===c)?4:0)-(G.day-last<365?2:0);if(!b||s>b.s)b={c,s};}
+  for(const c of okCats()){if(c===not)continue;const q=REQ_ROLES[c]||[];if(!q.every(r=>R.has(r)))continue;/* son bir yılda aynı kategoriden çıkanlar */const ny=G.products.filter(p=>p.owner==='P'&&p.cat===c&&G.day-p.launch<365).length;
+    let s=0;try{const e=devEst(defaultDraft(c));s=(e.rev[0]+e.rev[1])/2+gainPts(catGain(c,e));}catch(e){}s+=q.filter(r=>I.has(r)).length*1.5-(G.projects.some(p=>p.cat===c)?4:0)-(ny?0.5+1.5*ny:0);if(!b||s>b.s)b={c,s};}
   return b?b.c:null;}
 /* öneriden ya da başka sayfadan gelince: form umutsuz bir üründe kaldıysa yapılabilir olana döner. Oyuncunun değiştirdiği taslağa, öneriden gelmedikçe dokunulmaz */
 function dvFresh(sug){const d=UI.draft;if(!d)return;if(!sug&&UI.dv0&&UI.dv0!==JSON.stringify(d))return;let L=null;try{L=catUnlocked(d.cat)?dvLow(d):null;}catch(e){}
@@ -9320,8 +9327,8 @@ function startGap(){const I=new Set(G.emps.filter(idle).map(e=>e.role));if(!I.si
 const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none on your team`:`Yeni proje için ${roleLc(r)} gerekiyor; ekibinde yok`;
 /* boştakiler için tek dokunuşluk çözüm */
 function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
-  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
-const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
+  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
+const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 
 /* ---------- 3: dolu ofis ---------- */
@@ -9333,6 +9340,73 @@ const offBtn=()=>{const o=offNext();return o&&G.cash>=o.c?`<button class="btn sm
 const offBusy=()=>{const n=G.emps.filter(idle).length;return n<3||n<G.emps.length*0.25;};
 /* para bol, şirket kârda ve ekip meşgul: büyümenin önündeki tek engel ofis */
 const offRich=()=>{const o=offNext();return !!o&&offFull()&&G.cash>o.c*10&&offBusy()&&monthlyEst().profit>0;};
+/* ============================== DEPO YETENEĞİ, DURAN PROJE, ARAŞTIRMA SIRASI, HALKA ARZ YOLU (v205) ============================== */
+
+/* ---------- 1: projenin yeteneği ---------- */
+/* depodaki hazır parçalar işi tek başına bitirirse projede kişi emeği olmaz; parçaları kendi ekibin yaptığı için ekibin yeteneği geçerlidir */
+function projSk(pr){if(pr.pts)return pr.sk/pr.pts;let a=0,b=0;
+  for(const t in pr.req||{}){let w=0,s=0;for(const e of G.emps)if(e.role===t){const k=e.skill*effMult(e);w+=k;s+=k*e.skill;}if(w){a+=pr.req[t]*s/w;b+=pr.req[t];}}
+  return b?a/b:3;}
+
+/* ---------- 2: duran proje ---------- */
+/* işi kalmış ama üzerinde kimse çalışmayan, oysa uygun kişilerin boşta olduğu projeler */
+const projStall=()=>G.projects.filter(pr=>{let left=0;for(const t in pr.req)if((pr.prog[t]||0)<pr.req[t]){left++;if(G.emps.some(e=>e.proj===pr.id&&e.role===t))return false;}return left>0&&G.emps.some(e=>idleFit(pr,e));});
+const STALL_D=14;
+/* iki hafta süren duruş oyunu durdurur; çözülmezse 90 günde bir hatırlatır */
+function stallStop(){const L=projStall(),A=AP.stA||(AP.stA={}),S=AP.stS||(AP.stS={});for(const id in A)if(!L.some(p=>String(p.id)===id)){delete A[id];delete S[id];}
+  for(const p of L)if(A[p.id]==null)A[p.id]=G.day;
+  const due=L.filter(p=>G.day-A[p.id]>=STALL_D&&(S[p.id]==null||G.day-S[p.id]>=90));if(!due.length||!apOn('gap'))return false;
+  const p=due[0],k=L.length-1,T=LANG_EN,n=daysTxt(G.day-A[p.id]);
+  if(!apPause((T?`Stuck project: ${p.name}`:`Duran proje: ${p.name}`)+(k?(T?` (+${k} more)`:` (+${k} proje daha)`):'')+(T?`. Nobody has worked on it for ${n}`:`. ${n+(/gün$/.test(n)?'dür':'dır')} üzerinde çalışan yok`)+'.','@ata',1))return false;
+  for(const q of L)S[q.id]=G.day;return true;}
+const stallBtn=()=>{const n=idleFitN();return n?`<button class="btn sm primary" data-act="nmassign">${LANG_EN?`Assign ${n} idle ${n===1?'person':'people'}`:`Boştaki ${n} kişiyi ata`}</button>`:'';};
+
+/* ---------- 3: kazanca bakan öneri ---------- */
+/* kategorideki yeni bir ürünün aylık kazancı: orada ürünün varsa gerçek ortalaması, yoksa tahminin üçte biri (tahmin tek ürün varsayar) */
+function catGain(c,e){const L=myActive(c).filter(p=>G.day-p.launch>=90),hw=!SW_CATS.includes(c),m=hw&&e&&e.price>0?clamp(1-(e.r.uc||0)/e.price,0,1):1;
+  if(L.length)return L.reduce((a,p)=>a+prodRev(p),0)/L.length*m;return e?e.units*e.price*m/3:0;}
+/* on kat fazla kazandıran kategori 1,5 puan öne geçer */
+const gainPts=g=>1.5*Math.log10(Math.max(g,1e3)/1e3);
+
+/* ---------- 4: araştırma sırası ---------- */
+const RQ_MAX=3;
+const resQ=()=>(G.res.q||[]).filter(i=>RESD[i]&&!has(i));
+const rqSoon=i=>has(i)||(G.res.active&&G.res.active.id===i)||resQ().includes(i);
+const rqCan=id=>{const r=RESD[id];return !!r&&!!G.res.active&&!rqSoon(id)&&resQ().length<RQ_MAX&&(r.pre||[]).every(rqSoon);};
+/* sıradan çıkan araştırmaya bağlı olanlar da çıkar */
+function resQSet(id){const T=LANG_EN;if(resQ().includes(id)){let q=resQ().filter(x=>x!==id);for(let i=0;i<RQ_MAX;i++)q=q.filter((x,j)=>(RESD[x].pre||[]).every(p=>has(p)||(G.res.active&&G.res.active.id===p)||q.slice(0,j).includes(p)));G.res.q=q;return;}
+  if(!rqCan(id)){if(resQ().length>=RQ_MAX)showToast(T?`The queue holds ${RQ_MAX} items at most.`:`Sıraya en fazla ${RQ_MAX} araştırma konur.`,'bad');return;}
+  G.res.q=[...resQ(),id];showToast(T?`Queued: ${RESD[id].n}. It starts by itself when the current research ends.`:`Sıraya alındı: ${RESD[id].n}. Süren araştırma bitince kendiliğinden başlar.`,'good');}
+/* süren araştırma yokken sıradaki başlar; nakit yetmezse bekler ve bir kez haber verir */
+function resQNext(){if(G.res.active||!G.res.q||!G.res.q.length)return;G.res.q=resQ();const r=RESD[G.res.q[0]];if(!r)return;const T=LANG_EN;
+  if(!(r.pre||[]).every(has)){G.res.q.shift();return;}if(!resHas())return;const c=resCostOf(r);
+  if(G.cash<c){if(G.res.qw!==r.id){G.res.qw=r.id;news(T?`Queued research is waiting: ${r.n} needs ${money(c)}.`:`Sıradaki araştırma bekliyor: ${r.n} için ${money(c)} gerekiyor.`,'');}return;}
+  G.res.q.shift();delete G.res.qw;spend(c,'other');G.res.active={id:r.id,p:0,rp:resRP(r)};news(T?`Research started from the queue: ${r.n} (${money(c)}).`:`Sıradaki araştırma başladı: ${r.n} (${money(c)}).`);}
+/* hedefe giden yolda, süren ve sıradakilerden sonra gelen ilk araştırma */
+function resAfter(id){const seen=new Set(),f=i=>{const r=RESD[i];if(!r||rqSoon(i)||seen.has(i))return null;seen.add(i);for(const p of r.pre||[]){const x=f(p);if(x)return x;}return r;};return f(id);}
+const rqBtn=(r,cls)=>`<button class="btn ${cls||'primary'}" data-act="resq" data-rid="${r.id}">${LANG_EN?'Queue':'Sıraya al'}: ${esc(r.n)}</button>`;
+/* araştırma sayfasındaki sıra şeridi */
+const rqStrip=()=>{const q=resQ();return q.length?`<div class="rq"><span class="small muted">${LANG_EN?'Up next':'Sırada'}:</span>${q.map((i,n)=>`<button class="rq-c" data-act="resq" data-rid="${i}" title="${LANG_EN?'Remove from queue':'Sıradan çıkar'}" aria-label="${LANG_EN?`Remove ${esc(RESD[i].n)} from queue`:`${esc(RESD[i].n)} araştırmasını sıradan çıkar`}"><b class="num">${n+1}</b>${esc(RESD[i].n)}<span aria-hidden="true">✕</span></button>`).join('')}</div>`:'';};
+/* boştaki rollere iş açacak kategori araştırması: {c,id,st:'run'|'start'|'queue',r} */
+function idleRes(){const R=new Set(G.emps.filter(idle).map(e=>e.role)),L=Object.keys(CAT_RES).filter(c=>!has(CAT_RES[c])&&(REQ_ROLES[c]||[]).some(r=>R.has(r)));if(!L.length)return null;
+  const on=L.find(c=>rqSoon(CAT_RES[c]));if(on)return {c:on,id:CAT_RES[on],st:'run'};
+  let b=null;for(const c of L){const r=G.res.active?resAfter(CAT_RES[c]):resNext(CAT_RES[c]);if(!r||resEarly(r)>1.5)continue;const w=resRP(r)+(r.id===CAT_RES[c]?0:resRP(RESD[CAT_RES[c]]));if(!b||w<b.w)b={c,id:CAT_RES[c],r,w};}
+  return b?{...b,st:G.res.active?'queue':'start'}:null;}
+/* araştırma sürerken "araştırmaya git" boş kapıdır: bitişi bekle ya da gerekeni sıraya al */
+function idleResTxt(){if(!G.res.active)return null;const x=idleRes(),T=LANG_EN;if(!x)return null;const cn=CATS[x.c].n;
+  if(x.st==='run'){const a=G.res.active,left=a.id===x.id&&resHas()?Math.ceil(Math.max(0,actRP()-a.p)/Math.max(0.01,resRate(G.emps.filter(e=>e.role==='res').length))):null;return T?`${idleWho()}: work comes when ${RESD[x.id].n} is finished${left!=null?` (about ${daysTxt(Math.max(1,left))})`:''}. It unlocks ${cn}.`:`${idleWho()}: ${RESD[x.id].n} araştırması bitince iş çıkacak${left!=null?` (yaklaşık ${daysTxt(Math.max(1,left))})`:''}. ${cn} kategorisini açar.`;}
+  return T?`${idleWho()}: no unlocked category needs them yet. Queue ${x.r.n} on the way to ${cn}.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. ${cn} yolundaki ${x.r.n} araştırmasını sıraya al.`;}
+
+/* ---------- 5: halka arz hedefi ---------- */
+const nextRnd=()=>{const i=ROUNDS.findIndex(r=>!G.rounds[r.id]);return i<0?null:{r:ROUNDS[i],left:ROUNDS.length-i};};
+/* senaryo halka arz istiyorsa: sıradaki tur alınabilir durumda mı */
+function ipoStep(){const s=G.scn;if(!s||!s.end||s.won!=null||s.fail!=null||G.pub||!scnGoals().some(g=>g.pub))return null;const N=nextRnd();if(!N)return null;const v=valuation();
+  if(v<Math.max(N.r.min,3e6)||(G.pitch&&(G.pitch.lock[N.r.id]||0)>G.day))return null;return {...N,days:s.end-G.day,v};}
+function ipoTip(){const x=ipoStep();if(!x)return null;const T=LANG_EN,ipo=x.r.id==='ipo',n=x.left-1;
+  return {pri:x.days<730||ipo?84:x.v>=ROUNDS[ROUNDS.length-1].min?70:56,t:ipo?(T?'You can go public now':'Artık halka arz olabilirsin'):(T?`Goal "Go public": next step ${x.r.n}`:`Halka arz hedefi: sıradaki adım ${x.r.n}`),
+    d:(ipo?(T?'Your scenario goal. ':'Senaryo hedefin. '):(T?`${n} more funding round${n===1?' comes':'s come'} before the IPO${n===1?', including this one':''}. `:`Halka arzdan önce ${n} tur alman gerekiyor. `))+(T?`Time left: ${daysTxt(x.days)}. This round sells ${pct(x.r.pct,0)} of the company for about ${money(roundAmt(x.r))}.`:`Kalan süre: ${daysTxt(x.days)}. Bu tur ${pct(x.r.pct,0)} hisse karşılığında yaklaşık ${money(roundAmt(x.r))} getirir.`)};}
+/* hedef yakın: iki yıldan az kaldı, eşik aşıldı ya da son adım kaldı. Öncesinde tur düğmesi öne çıkarılmaz */
+const ipoSoon=()=>{const t=ipoTip();return !!t&&t.pri>=70;};
 /* ============================== TEARDOWN ============================== */
 /* Rakip ürün sökümü (Ar-Ge → Ürün sökümü): rakibin piyasadaki ürünü satın alınır ve laboratuvarda sökülür.
    Rapor: gerçek güncellik, birim maliyet ve marj, tasarım odağı, en güçlü ve en zayıf yönü, en çok sevdiği kitle.
@@ -13043,6 +13117,7 @@ function step0(){
     G.res.active.p+=rp*(ceoSk('v3')?1.1:1)*(ceoRD()?1.15:1)*cofRes()*(hasTool('resx')?1.08:1)*(myActive('qc').length?1.1:1)*bmRes()*(1+0.12*cvK('yenilik'))*(megaOn('hpc')?1.25:1);const r=RESD[G.res.active.id];
     if(G.res.active.p>=actRP()){sfx('res');G.res.done[r.id]=G.day;G.res.active=null;ceoXP(12+Math.min(40,resRP(r)/150),(LANG_EN?`Research: ${r.n}`:`Araştırma: ${r.n}`));for(const e of G.emps)if(e.role==='res'&&!e.leave)e.xp=(e.xp||0)+15;news((LANG_EN?`Research complete: ${r.n}. ${r.d}.`:`Araştırma tamamlandı: ${r.n}. ${r.d}.`),'good',true);}
   }
+  resQNext();
   if(!cyberDown())mk+=aiwMK();
   G.brand=clamp(G.brand+mk*0.003*(1-G.brand/100),0,100);if(G.brand>50)G.brand-=(G.brand-50)*0.0012;
   for(const c in G.px){const ev=G.pxEvt[c];const tg=(ev&&ev.until>G.day?ev.m:1)*(G.mods&&G.mods.px||1)*rawFx(c);G.px[c]=clamp(G.px[c]*Math.exp(rnd(-0.01,0.01))+(tg-G.px[c])*0.025,0.5,2.5);}
@@ -13113,7 +13188,7 @@ const lastRegRev=r=>(G.rl||{})[r]||0;
 const scnDur=y=>y%1?(LANG_EN?`${Math.round(y*12)} months`:`${Math.round(y*12)} ay`):(LANG_EN?`${y} years`:`${y} yıl`);
 const SCN_GOALS={
   val:t=>({n:(LANG_EN?`Company valuation ${money(t)}`:`Şirket değerlemesi ${money(t)}`),v:()=>valuation(),t,fmt:'money'}),
-  pub:()=>({n:(LANG_EN?"Go public":'Halka arz ol'),v:()=>G.pub?1:0,t:1,fmt:'bool'}),
+  pub:()=>({pub:1,n:(LANG_EN?"Go public":'Halka arz ol'),v:()=>G.pub?1:0,t:1,fmt:'bool'}),
   cpuShare:t=>({n:(LANG_EN?`${t*100}% processor market share`:`İşlemci pazarında %${t*100} pay`),hold:true,v:()=>myActive('cpu').reduce((a,p)=>a+p.share,0),t,fmt:'pct'}),
   fab:()=>({n:(LANG_EN?"Your own chip fab in production":'Kendi çip fabrikan üretimde'),v:()=>G.factories.some(f=>f.type==='fab'&&G.day>=f.ready)?1:0,t:1,fmt:'bool'}),
   debt:from=>({n:(LANG_EN?"Pay off the bank debt":'Bankaya olan borcu kapat'),v:()=>G.debt,t:0,from,fmt:'debt'}),
@@ -13788,6 +13863,7 @@ function act0(a,ds){
     case 'b2bsell':case 'b2bmacc':case 'b2bsacc':case 'b2bmove':case 'b2bbuy':case 'b2bfacc':case 'b2bracc':case 'b2bcancel':b2bAct(a,ds);break;
     case 'depauto':{const D=depOf();D.auto=!D.auto;break;}
     case 'flacc':case 'flrej':case 'flquit':case 'handson':flAct(a,id);break;
+    case 'resq':{resQSet(ds.rid);break;}
     case 'research':{
       const r=RESD[ds.rid];if(!r||G.res.active)break;
       if(!resHas()){showToast((LANG_EN?'Hire a researcher first; research can’t move without one.':'Önce bir araştırmacı al; o olmadan araştırma ilerlemez.'),'bad','team:ekip');break;}
@@ -15076,6 +15152,7 @@ function vRes(){
     else if(act)st=`<span class="chip r-res">${rp?'~'+Math.ceil((actRP()-a.p)/rp)+(LANG_EN?" days":' gün'):(LANG_EN?"No researchers":'Araştırmacı yok')}</span>`;
     else if(pre.length)st=(LANG_EN?`<span class="small muted">Requires: ${pre.map(x=>RESD[x].n).join(', ')}</span>`:`<span class="small muted">Önce: ${pre.map(x=>RESD[x].n).join(', ')}</span>`);
     else{const ef=resEarly(r);st=(LANG_EN?`<span class="num small${G.cash<resCostOf(r)?' neg':''}">${money(resCostOf(r))} · ${num(resRP(r))} RP</span>${ef>1.01?`<div class="small warn">Technology not yet mature: cost ×${fx(ef,1)}. Back to normal in ${dateOf((RES_NODE[r.id]?NODE_ERA[RES_NODE[r.id]]:r.era)*365).getFullYear()}.</div>`:''}`:`<span class="num small${G.cash<resCostOf(r)?' neg':''}">${money(resCostOf(r))} · ${num(resRP(r))} AP</span>${ef>1.01?`<div class="small warn">Teknoloji henüz olgun değil: maliyet ×${fx(ef,1)}. ${dateOf((RES_NODE[r.id]?NODE_ERA[RES_NODE[r.id]]:r.era)*365).getFullYear()} yılında normale döner.</div>`:''}`);btn=(LANG_EN?`<button class="btn sm ${rno?'':'primary'}" data-act="research" data-rid="${r.id}" ${rno?`disabled title="${esc(rno)}"`:''}>Start</button>`:`<button class="btn sm ${rno?'':'primary'}" data-act="research" data-rid="${r.id}" ${rno?`disabled title="${esc(rno)}"`:''}>Başlat</button>`);}
+    /* araştırma sürerken kapalı "Başlat" yerine sıraya alma */if(a&&!done&&!act){const q=resQ().indexOf(r.id);if(q>=0)btn=`<button class="btn sm" data-act="resq" data-rid="${r.id}" aria-pressed="true">${LANG_EN?`Queued: ${q+1}`:`Sırada: ${q+1}`} ✕</button>`;else if(rqCan(r.id))btn=`<button class="btn sm primary" data-act="resq" data-rid="${r.id}">${LANG_EN?'Queue':'Sıraya al'}</button>`;}
     return `<div class="proj rcard${done?' done':''}${act?' act':''}" style="--cc:${resCC(r)}"><div class="row between" style="gap:8px;align-items:flex-start"><span class="rc-n">${resIcon(r)}<b>${r.n}</b></span>${btn}</div><div class="small muted">${r.d}</div>${act?`<div class="bar res"><i style="width:${(a.p/actRP()*100).toFixed(1)}%"></i></div>`:''}<div>${st}</div>${resMeta(r,rp,done,act)}</div>`;
   };
   if(curSub('res')==='sokum')return subBar('res')+vTeardown();
@@ -15089,9 +15166,9 @@ function vRes(){
   const fb=[['avail',(LANG_EN?"Available":'Başlatılabilir')],['lock',(LANG_EN?"Locked":'Kilitli')],['done',(LANG_EN?"Completed":'Tamamlanan')],['all',(LANG_EN?"All":'Tümü')]].map(([k,n])=>`<button class="btn sm ${F===k?'primary':''}" data-act="resf" data-k="${k}" aria-pressed="${F===k}">${n} <span class="num">${k==='all'?RES.length:cnt[k]}</span></button>`).join('');
   const actR=a?RESD[a.id]:null;
   const top=(LANG_EN?`<section class="panel"><div class="ph"><h2>Research</h2><span class="sub"><b class="num">${fx(rp,1)}</b> RP/day · ${cnt.done}/${RES.length} completed · one project at a time</span></div><div class="pb col" style="gap:12px">
-    ${resHero(actR,a,rp)}
+    ${resHero(actR,a,rp)}${rqStrip()}
     <div class="row" style="gap:6px;flex-wrap:wrap" role="group" aria-label="Research filter">${fb}</div></div></section>`:`<section class="panel"><div class="ph"><h2>Araştırma</h2><span class="sub">günde <b class="num">${fx(rp,1)}</b> AP · ${cnt.done}/${RES.length} tamamlandı · aynı anda tek araştırma</span></div><div class="pb col" style="gap:12px">
-    ${resHero(actR,a,rp)}
+    ${resHero(actR,a,rp)}${rqStrip()}
     <div class="row" style="gap:6px;flex-wrap:wrap" role="group" aria-label="Araştırma filtresi">${fb}</div></div></section>`);
   const body=F!=='all'?(()=>{const L=RES.filter(inF);return L.length?(LANG_EN?`<section class="panel"><div class="ph"><h2>${{avail:"Available research",lock:"Locked research",done:"Completed research"}[F]}</h2><span class="sub">${L.length} projects</span></div><div class="pb"><div class="rgrid">${L.map(r=>card(r).replace('<div class="proj rcard','<div data-g="'+r.g+'" class="proj rcard')).join('')}</div></div></section>`:`<section class="panel"><div class="ph"><h2>${{avail:'Başlatılabilir araştırmalar',lock:'Kilitli araştırmalar',done:'Tamamlanan araştırmalar'}[F]}</h2><span class="sub">${L.length} araştırma</span></div><div class="pb"><div class="rgrid">${L.map(r=>card(r).replace('<div class="proj rcard','<div data-g="'+r.g+'" class="proj rcard')).join('')}</div></div></section>`):'';})():groups.map(g=>{const L=RES.filter(r=>r.g===g&&inF(r));if(!L.length)return '';const all=RES.filter(r=>r.g===g);
     return `<section class="panel"><div class="ph"><h2>${g}</h2><span class="sub">${all.filter(r=>has(r.id)).length}/${all.length}</span></div><div class="pb"><div class="rgrid">${L.map(card).join('')}</div></div></section>`;}).join('');
@@ -17207,7 +17284,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v204',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v205',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){

@@ -23,9 +23,9 @@ const idleFitN=()=>G.emps.filter(e=>G.projects.some(pr=>idleFit(pr,e))).length;
 /* boştaki rollerin hiçbirini isteyen açık kategori yoksa önce araştırma gerekir */
 const idleLocked=()=>{const R=[...new Set(G.emps.filter(idle).map(e=>e.role))];return R.length>0&&!okCats().some(c=>(REQ_ROLES[c]||[]).some(r=>R.includes(r)));};
 function idleWho(){const C={};for(const e of G.emps)if(idle(e))C[e.role]=(C[e.role]||0)+1;return Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${ROLES[r].n} (${n})`).join(', ');}
-const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':startGap()?startGapTxt(startGap())+'.':idleLocked()?(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
+const idleNote=()=>roleGap().length?gapTxt(roleGap()[0])+'.':startGap()?startGapTxt(startGap())+'.':idleLocked()?idleResTxt()||(LANG_EN?`${idleWho()}: no unlocked category needs them yet. Research a hardware category.`:`${idleWho()}: açık kategorilerin hiçbirinde onlara iş yok. Donanım açan bir araştırma başlat.`)
   :(LANG_EN?`${idleWho()}: current projects have no work for them.`:`${idleWho()}: süren projelerde onlara iş yok.`);
-const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:startGap()?['team:ekip',roleLab(startGap())]:idleLocked()?['res:arastirma',LANG_EN?'Go to research':'Araştırmaya git']:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
+const idleGo=()=>roleGap().length?['team:ekip',roleLab(roleGap()[0].r)]:startGap()?['team:ekip',roleLab(startGap())]:idleLocked()?['res:arastirma',G.res.active?(LANG_EN?'See research':'Araştırmayı gör'):(LANG_EN?'Go to research':'Araştırmaya git')]:['dev',LANG_EN?'Start new project':'Yeni proje başlat'];
 
 /* ---------- 4: uzayan zarar ---------- */
 /* son üç ayın toplamı ekside, en az ikisi ve sonuncusu zararda. İlk ürünün ilk 90 günü ve nakdin %1'inden küçük zarar sayılmaz */
