@@ -17,7 +17,7 @@ function deskStarTrack(){const sc=G.scn;if(!sc||!sc.end)return '';const used=Mat
   return `<div class="dst" role="img" aria-label="${LANG_EN?`Scenario time used: ${Math.round(used*100)}%`:`Senaryo süresinin %${Math.round(used*100)}'i geçti`}">${z(0,0.5,'color-mix(in srgb,var(--ok) 22%,transparent)','★★★')}${z(0.5,0.75,'color-mix(in srgb,var(--warn) 22%,transparent)','★★')}${z(0.75,1,'color-mix(in srgb,var(--bad) 18%,transparent)','★')}<i class="dst-now" style="left:${used*100}%"></i></div>`;}
 function deskGoals(){const sc=G.scn;if(!sc||!sc.end)return '';const S0=SCN[sc.id];
   const gl=scnGoals().map((g,i)=>{const st=goalState(g,i);const v=st.ok?1:Math.max(0,Math.min(1,st.p||0));
-    return `<div class="dgoal ${st.ok?'ok':''}">${deskRing(st.ok?1:v,st.ok?'var(--ok)':'var(--accent)',40,st.ok?'✓':Math.round(v*100)+'')}<div style="min-width:0"><div class="dgoal-n">${esc(g.n)}</div><div class="small muted num">${st.show}</div></div></div>`;}).join('');
+    return `<div class="dgoal ${st.ok?'ok':''}">${deskRing(st.ok?1:v,st.ok?'var(--ok)':'var(--accent)',40,st.ok?'✓':Math.round(v*100)+'')}<div style="min-width:0"><div class="dgoal-n">${esc(g.n)}</div><div class="small muted num">${st.show}</div>${g.pub&&!st.ok?ipoLine():''}</div></div>`;}).join('');
   return `<div class="dh-goal"><div class="row between"><b>${LANG_EN?'Goal':'Hedef'} · ${esc(S0.n)}</b><span class="small">${scnStatus()}</span></div><div class="dgoals">${gl}</div>${sc.won==null&&sc.fail==null?deskStarTrack():''}</div>`;}
 function deskHero(kp,intro){const st=deskStage(),es=G.emps;
   const logo=G.bi&&G.bi.lg?biSVG(G.bi.lg,G.name,48,false,G.name+(LANG_EN?' logo':' logosu')):'';

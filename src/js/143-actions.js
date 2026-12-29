@@ -124,7 +124,7 @@ function act0(a,ds){
     case 'rtopen':{UI.rtOpen=UI.rtOpen||{};if(UI.rtOpen[ds.k])delete UI.rtOpen[ds.k];else UI.rtOpen[ds.k]=1;break;}
     case 'navmore':{UI.navMore=UI.navMore===ds.h?null:ds.h;break;}
     case 'navpin':{const P=PREF.pins||(PREF.pins=[]),i=P.indexOf(ds.k);if(i>=0)P.splice(i,1);else{P.push(ds.k);if(P.length>12)P.shift();}prefSave();break;}
-    case 'devnew':UI.navMore=null;if(!UI.draft)UI.draft=defaultDraft(devBest()||'app');dvFresh(1);UI.tab='dev';window.scrollTo({top:0});break;
+    case 'devnew':UI.navMore=null;dvNew();UI.tab='dev';window.scrollTo({top:0});break;
     case 'dvother':dvOther();dvTop('.dv-steps');break;
     case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');if(t==='dev'&&UI.tab!=='dev'&&inInput)dvFresh();UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
     case 'statr':UI.statR=ds.k;break;

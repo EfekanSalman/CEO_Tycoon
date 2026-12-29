@@ -13,7 +13,7 @@ const STALL_D=14;
 /* iki hafta süren duruş oyunu durdurur; çözülmezse 90 günde bir hatırlatır */
 function stallStop(){const L=projStall(),A=AP.stA||(AP.stA={}),S=AP.stS||(AP.stS={});for(const id in A)if(!L.some(p=>String(p.id)===id)){delete A[id];delete S[id];}
   for(const p of L)if(A[p.id]==null)A[p.id]=G.day;
-  const due=L.filter(p=>G.day-A[p.id]>=STALL_D&&(S[p.id]==null||G.day-S[p.id]>=90));if(!due.length||!apOn('gap'))return false;
+  const due=L.filter(p=>G.day-A[p.id]>=STALL_D&&(S[p.id]==null||G.day-S[p.id]>=90));if(!due.length||!apOn('gap'))return tightStop();if(tightStop(due))return true;
   const p=due[0],k=L.length-1,T=LANG_EN,n=daysTxt(G.day-A[p.id]);
   if(!apPause((T?`Stuck project: ${p.name}`:`Duran proje: ${p.name}`)+(k?(T?` (+${k} more)`:` (+${k} proje daha)`):'')+(T?`. Nobody has worked on it for ${n}`:`. ${n+(/gün$/.test(n)?'dür':'dır')} üzerinde çalışan yok`)+'.','@ata',1))return false;
   for(const q of L)S[q.id]=G.day;return true;}
@@ -28,23 +28,25 @@ const gainPts=g=>1.5*Math.log10(Math.max(g,1e3)/1e3);
 
 /* ---------- 4: araştırma sırası ---------- */
 const RQ_MAX=3;
-const resQ=()=>(G.res.q||[]).filter(i=>RESD[i]&&!has(i));
+const resQ=()=>(G.res.q||[]).filter(i=>RESD[i]&&!has(i)&&!(G.res.active&&G.res.active.id===i));
+/* kendiliğinden başlayan araştırma, kasada 3 aylık sabit gider bırakır ("nakit azaldı" uyarısının eşiği) */
+const rqNeed=r=>resCostOf(r)+3*fixedMonthly();
 const rqSoon=i=>has(i)||(G.res.active&&G.res.active.id===i)||resQ().includes(i);
 const rqCan=id=>{const r=RESD[id];return !!r&&!!G.res.active&&!rqSoon(id)&&resQ().length<RQ_MAX&&(r.pre||[]).every(rqSoon);};
 /* sıradan çıkan araştırmaya bağlı olanlar da çıkar */
 function resQSet(id){const T=LANG_EN;if(resQ().includes(id)){let q=resQ().filter(x=>x!==id);for(let i=0;i<RQ_MAX;i++)q=q.filter((x,j)=>(RESD[x].pre||[]).every(p=>has(p)||(G.res.active&&G.res.active.id===p)||q.slice(0,j).includes(p)));G.res.q=q;return;}
   if(!rqCan(id)){if(resQ().length>=RQ_MAX)showToast(T?`The queue holds ${RQ_MAX} items at most.`:`Sıraya en fazla ${RQ_MAX} araştırma konur.`,'bad');return;}
-  G.res.q=[...resQ(),id];showToast(T?`Queued: ${RESD[id].n}. It starts by itself when the current research ends.`:`Sıraya alındı: ${RESD[id].n}. Süren araştırma bitince kendiliğinden başlar.`,'good');}
-/* süren araştırma yokken sıradaki başlar; nakit yetmezse bekler ve bir kez haber verir */
-function resQNext(){if(G.res.active||!G.res.q||!G.res.q.length)return;G.res.q=resQ();const r=RESD[G.res.q[0]];if(!r)return;const T=LANG_EN;
-  if(!(r.pre||[]).every(has)){G.res.q.shift();return;}if(!resHas())return;const c=resCostOf(r);
-  if(G.cash<c){if(G.res.qw!==r.id){G.res.qw=r.id;news(T?`Queued research is waiting: ${r.n} needs ${money(c)}.`:`Sıradaki araştırma bekliyor: ${r.n} için ${money(c)} gerekiyor.`,'');}return;}
-  G.res.q.shift();delete G.res.qw;spend(c,'other');G.res.active={id:r.id,p:0,rp:resRP(r)};news(T?`Research started from the queue: ${r.n} (${money(c)}).`:`Sıradaki araştırma başladı: ${r.n} (${money(c)}).`);}
+  G.res.q=[...resQ(),id];const nd=rqNeed(RESD[id]),lo=G.cash<nd;showToast((T?`Queued: ${RESD[id].n}. It starts by itself when the current research ends`:`Sıraya alındı: ${RESD[id].n}. Süren araştırma bitince kendiliğinden başlar`)+(lo?(T?`, once you have ${money(nd)} in cash.`:`; bunun için kasada ${money(nd)} olmalı.`):'.'),'good');}
+/* süren araştırma yokken sırada parası yeten ilk araştırma başlar; hiçbirine yetmezse bekler ve bir kez haber verir */
+function resQNext(){if(G.res.active||!G.res.q||!G.res.q.length)return;const T=LANG_EN;let q=resQ();q=q.filter((x,i)=>(RESD[x].pre||[]).every(p=>has(p)||q.slice(0,i).includes(p)));G.res.q=q;if(!q.length||!resHas())return;
+  const L=q.map(i=>RESD[i]).filter(r=>(r.pre||[]).every(has)),r=L.find(r=>G.cash>=rqNeed(r));
+  if(!r){const w=L[0];if(w&&G.res.qw!==w.id){G.res.qw=w.id;news(T?`Queued research is waiting for cash: ${w.n} starts when you have ${money(rqNeed(w))}. You can start a cheaper one meanwhile.`:`Sıradaki araştırma nakit bekliyor: ${w.n}, kasada ${money(rqNeed(w))} olunca başlar. Bu arada daha ucuz bir araştırma başlatabilirsin.`,'',false,'res:arastirma');}return;}
+  const c=resCostOf(r);G.res.q=q.filter(i=>i!==r.id);delete G.res.qw;spend(c,'other');G.res.active={id:r.id,p:0,rp:resRP(r)};news(T?`Research started from the queue: ${r.n} (${money(c)}).`:`Sıradaki araştırma başladı: ${r.n} (${money(c)}).`);}
 /* hedefe giden yolda, süren ve sıradakilerden sonra gelen ilk araştırma */
 function resAfter(id){const seen=new Set(),f=i=>{const r=RESD[i];if(!r||rqSoon(i)||seen.has(i))return null;seen.add(i);for(const p of r.pre||[]){const x=f(p);if(x)return x;}return r;};return f(id);}
 const rqBtn=(r,cls)=>`<button class="btn ${cls||'primary'}" data-act="resq" data-rid="${r.id}">${LANG_EN?'Queue':'Sıraya al'}: ${esc(r.n)}</button>`;
 /* araştırma sayfasındaki sıra şeridi */
-const rqStrip=()=>{const q=resQ();return q.length?`<div class="rq"><span class="small muted">${LANG_EN?'Up next':'Sırada'}:</span>${q.map((i,n)=>`<button class="rq-c" data-act="resq" data-rid="${i}" title="${LANG_EN?'Remove from queue':'Sıradan çıkar'}" aria-label="${LANG_EN?`Remove ${esc(RESD[i].n)} from queue`:`${esc(RESD[i].n)} araştırmasını sıradan çıkar`}"><b class="num">${n+1}</b>${esc(RESD[i].n)}<span aria-hidden="true">✕</span></button>`).join('')}</div>`:'';};
+const rqStrip=()=>{const q=resQ();return q.length?`<div class="rq"><span class="small muted">${LANG_EN?'Up next':'Sırada'}:</span>${q.map((i,n)=>`<button class="rq-c" data-act="resq" data-rid="${i}" title="${LANG_EN?'Remove from queue':'Sıradan çıkar'}" aria-label="${LANG_EN?`Remove ${esc(RESD[i].n)} from queue`:`${esc(RESD[i].n)} araştırmasını sıradan çıkar`}"><b class="num">${n+1}</b>${esc(RESD[i].n)}<span aria-hidden="true">✕</span></button>`).join('')}${!G.res.active&&resHas()?`<span class="small warn">${LANG_EN?`Waiting for cash: starts at ${money(rqNeed(RESD[q[0]]))}.`:`Nakit bekliyor: kasada ${money(rqNeed(RESD[q[0]]))} olunca başlar.`}</span>`:''}</div>`:'';};
 /* boştaki rollere iş açacak kategori araştırması: {c,id,st:'run'|'start'|'queue',r} */
 function idleRes(){const R=new Set(G.emps.filter(idle).map(e=>e.role)),L=Object.keys(CAT_RES).filter(c=>!has(CAT_RES[c])&&(REQ_ROLES[c]||[]).some(r=>R.has(r)));if(!L.length)return null;
   const on=L.find(c=>rqSoon(CAT_RES[c]));if(on)return {c:on,id:CAT_RES[on],st:'run'};
@@ -61,7 +63,30 @@ const nextRnd=()=>{const i=ROUNDS.findIndex(r=>!G.rounds[r.id]);return i<0?null:
 function ipoStep(){const s=G.scn;if(!s||!s.end||s.won!=null||s.fail!=null||G.pub||!scnGoals().some(g=>g.pub))return null;const N=nextRnd();if(!N)return null;const v=valuation();
   if(v<Math.max(N.r.min,3e6)||(G.pitch&&(G.pitch.lock[N.r.id]||0)>G.day))return null;return {...N,days:s.end-G.day,v};}
 function ipoTip(){const x=ipoStep();if(!x)return null;const T=LANG_EN,ipo=x.r.id==='ipo',n=x.left-1;
-  return {pri:x.days<730||ipo?84:x.v>=ROUNDS[ROUNDS.length-1].min?70:56,t:ipo?(T?'You can go public now':'Artık halka arz olabilirsin'):(T?`Goal "Go public": next step ${x.r.n}`:`Halka arz hedefi: sıradaki adım ${x.r.n}`),
-    d:(ipo?(T?'Your scenario goal. ':'Senaryo hedefin. '):(T?`${n} more funding round${n===1?' comes':'s come'} before the IPO${n===1?', including this one':''}. `:`Halka arzdan önce ${n} tur alman gerekiyor. `))+(T?`Time left: ${daysTxt(x.days)}. This round sells ${pct(x.r.pct,0)} of the company for about ${money(roundAmt(x.r))}.`:`Kalan süre: ${daysTxt(x.days)}. Bu tur ${pct(x.r.pct,0)} hisse karşılığında yaklaşık ${money(roundAmt(x.r))} getirir.`)};}
+  return {pri:x.days<365?97:x.days<=1095||ipo?84:x.v>=ROUNDS[ROUNDS.length-1].min?80:56,t:ipo?(T?'You can go public now':'Artık halka arz olabilirsin'):(T?`Goal "Go public": next step ${x.r.n}`:`Halka arz hedefi: sıradaki adım ${x.r.n}`),
+    d:(ipo?(T?'Your scenario goal. ':'Senaryo hedefin. '):(T?`${n} more funding round${n===1?' comes':'s come'} before the IPO${n===1?', including this one':''}. `:`Halka arzdan önce ${n} tur alman gerekiyor. `))+(T?`Time left: ${daysTxt(x.days)}. This round sells ${pct(x.r.pct,0)} of the company for about ${money(roundAmt(x.r))}; your stake goes from ${pct(G.equity,0)} to ${pct(G.equity*(1-x.r.pct),0)}.`:`Kalan süre: ${daysTxt(x.days)}. Bu tur ${pct(x.r.pct,0)} hisse karşılığında yaklaşık ${money(roundAmt(x.r))} getirir; payın ${pct(G.equity,0)} yerine ${pct(G.equity*(1-x.r.pct),0)} olur.`)};}
 /* hedef yakın: iki yıldan az kaldı, eşik aşıldı ya da son adım kaldı. Öncesinde tur düğmesi öne çıkarılmaz */
 const ipoSoon=()=>{const t=ipoTip();return !!t&&t.pri>=70;};
+/* hedefin altındaki satır: halka arza kaç adım kaldı, sıradaki alınabiliyorsa düğmesi */
+function ipoLine(){const s=G.scn;if(!s||s.won!=null||s.fail!=null||G.pub)return '';const N=nextRnd();if(!N)return '';const T=LANG_EN,x=ipoStep(),v=valuation(),lk=G.pitch&&(G.pitch.lock[N.r.id]||0)-G.day;
+  return `<div class="small muted">${T?`${N.left} step${N.left===1?'':'s'} left, next: ${esc(N.r.n)}`:`${N.left} adım kaldı, sıradaki: ${esc(N.r.n)}`}${x?'':lk>0?(T?` (in ${lk} days)`:` (${lk} gün sonra)`):v<N.r.min?(T?` (from ${money(N.r.min)} valuation)`:` (${money(N.r.min)} değerlemeden sonra)`):''}</div>${x?ipoBtn(x,ipoSoon()?'primary':'ghost'):''}`;}
+const ipoBtn=(x,cls)=>x.r.id==='ipo'?`<button class="btn sm ${cls}" data-act="tab" data-tab="fin:genel">${LANG_EN?'Go to IPO':'Halka arza git'}</button>`:`<button class="btn sm ${cls}" data-act="pitchopen" data-rid="${x.r.id}">${LANG_EN?'Pitch investors':'Yatırımcı sunumu yap'}</button>`;
+/* süre daralırken oyun 3, 2, 1 yıl ve 6 ay kala birer kez durur; sıradaki tur alınabilir değilse alınabilir olunca durur */
+const IPO_AT=[180,365,730,1095];
+function ipoStop(){const x=ipoStep();if(!x||!apOn('dec'))return false;const k=IPO_AT.find(d=>x.days<=d);if(!k||(G.scn.ipw!=null&&G.scn.ipw<=k))return false;const T=LANG_EN,n=x.left-1,w=daysTxt(x.days);
+  if(!apPause(T?`${w} left to go public: ${n?`${n} funding round${n===1?'':'s'} first`:'you can do it now'}.`:`Halka arz hedefine ${w} kaldı: ${n?`önce ${n} tur gerekiyor`:'şimdi yapabilirsin'}.`,'@tur',1))return false;G.scn.ipw=k;return true;}
+
+/* ---------- 6: darboğaz ---------- */
+/* biriken işi öteki rollerden kat kat uzun sürecek rol: {r, n: onu bekleyen proje, h: o roldeki kişi, d: gün} */
+const RTG={g:null,k:'',v:null};
+function roleTight(){if(!G||!G.projects.length||cashTight())return null;const k=G.day+'|'+G.emps.length+'|'+G.projects.length+'|'+G.emps.filter(e=>e.proj).length;if(RTG.g===G&&RTG.k===k)return RTG.v;RTG.g=G;RTG.k=k;RTG.v=null;
+  const L={},N={},D={};for(const p of G.projects)for(const t in p.req){const l=p.req[t]-(p.prog[t]||0);if(l>0){L[t]=(L[t]||0)+l;if(!G.emps.some(e=>e.proj===p.id&&e.role===t))N[t]=(N[t]||0)+1;}}
+  for(const t in L){const E=G.emps.filter(e=>e.role===t);D[t]=E.length?L[t]/Math.max(0.01,workRate(E,G.projects[0])[t]||0):0;}
+  const S=Object.keys(D).sort((a,b)=>D[b]-D[a]),r=S[0];if(r&&N[r]&&D[r]>=60&&D[r]>=3*Math.max(10,S[1]?D[S[1]]:0))RTG.v={r,n:N[r],h:G.emps.filter(e=>e.role===r).length,d:Math.round(D[r])};
+  return RTG.v;}
+const tightTxt=x=>LANG_EN?`${x.n} project${x.n===1?' is':'s are'} waiting for a ${roleLc(x.r)}: ${x.h} can't keep up`:`${x.n} proje ${roleLc(x.r)} bekliyor: ${x.h} kişi yetişemiyor`;
+const tightSub=x=>LANG_EN?`About ${daysTxt(x.d)} of work has piled up for that role. Hire before starting a new project.`:`Bu rolde yaklaşık ${(w=>w+(/gün$/.test(w)?'lük':'lık'))(daysTxt(x.d))} iş birikti. Yeni projeden önce birini işe al.`;
+const hireBtn=r=>qBtn(hireQ(r));
+/* bir aydır süren darboğaz oyunu durdurur, 180 günde bir. Aynı günlerde "duran proje" için ayrıca durmaz */
+function tightStop(due){const x=roleTight(),B=AP.tg||(AP.tg={});if(!x){B.r=null;return false;}if(B.r!==x.r){B.r=x.r;B.d=G.day;}if(!apOn('gap')||G.day-B.d<30||(B.at&&B.at[x.r]!=null&&G.day-B.at[x.r]<180))return false;
+  if(!apPause(tightTxt(x)+'.','@al',1))return false;(B.at||(B.at={}))[x.r]=G.day;for(const q of due||[])AP.stS[q.id]=G.day-76;return true;}

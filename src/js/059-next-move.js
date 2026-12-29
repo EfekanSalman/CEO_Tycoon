@@ -4,7 +4,7 @@ const nmEvCost=()=>400*G.emps.length*infl();
 const nmEvOk=()=>G.day-G.teamEventAt>=60&&G.cash>nmEvCost()*3&&G.emps.length>2;
 function nmQuick(x){
   if(x.k==='dec')return x.qa;
-  if(x.q&&x.q.startsWith('hire:')){const r=x.q.slice(5);return {act:'candgo',r,lab:roleLab(r)};}
+  if(x.q&&x.q.startsWith('hire:')){return hireQ(x.q.slice(5));}
   const ev=()=>nmEvOk()?{act:'teamevent',lab:(LANG_EN?`Team event ${money(nmEvCost())}`:`Takım etkinliği ${money(nmEvCost())}`)}:null;
   if(x.k==='adv'){const id=x.id;
     if(id==='res'){const r=nmRes();return r?{act:'research',rid:r.id,lab:(LANG_EN?`Start: ${r.n}`:`Başlat: ${r.n}`)}:null;}

@@ -58,6 +58,9 @@ function devBest(not){const R=new Set(G.emps.map(e=>e.role)),I=new Set(G.emps.fi
 /* öneriden ya da başka sayfadan gelince: form umutsuz bir üründe kaldıysa yapılabilir olana döner. Oyuncunun değiştirdiği taslağa, öneriden gelmedikçe dokunulmaz */
 function dvFresh(sug){const d=UI.draft;if(!d)return;if(!sug&&UI.dv0&&UI.dv0!==JSON.stringify(d))return;let L=null;try{L=catUnlocked(d.cat)?dvLow(d):null;}catch(e){}
   if(!L&&!(sug&&(REQ_ROLES[d.cat]||[]).some(r=>!G.emps.some(e=>e.role===r))))return;dvOther();}
+/* öneriden gelen "Yeni proje başlat": oyuncunun kendi değiştirdiği taslak korunur; öyle değilse formda kalan eski tür değil, bugün en iyi olan kategori açılır */
+const dvTouched=()=>{const d=UI.draft;return !!d&&JSON.stringify(d)!==(UI.dv0||JSON.stringify(defaultDraft(d.cat)));};
+function dvNew(){if(dvTouched()){dvFresh(1);return;}const b=devBest();if(b){UI.dvAsk=null;UI.devStep=1;UI.draft=defaultDraft(b);UI.dv0=JSON.stringify(UI.draft);}else if(!UI.draft)UI.draft=defaultDraft('app');}
 function dvOther(){const b=devBest(UI.draft&&UI.draft.cat);UI.dvAsk=null;UI.devStep=1;if(b){UI.draft=defaultDraft(b);UI.dv0=JSON.stringify(UI.draft);}}
 const dvAsked=d=>!!UI.dvAsk&&UI.dvAsk.g===G&&UI.dvAsk.c===d.cat;
 function dvLowCard(d){let L=null;try{L=dvLow(d);}catch(e){}if(!L)return '';const T=LANG_EN;
@@ -79,8 +82,9 @@ function startGap(){const I=new Set(G.emps.filter(idle).map(e=>e.role));if(!I.si
   return b?b[0]:null;}
 const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none on your team`:`Yeni proje için ${roleLc(r)} gerekiyor; ekibinde yok`;
 /* boştakiler için tek dokunuşluk çözüm */
+const hireQ=r=>offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};
 function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
-  if(r)return offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
+  if(r)return hireQ(r);const tg=roleTight();if(tg)return hireQ(tg.r);const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
 const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 

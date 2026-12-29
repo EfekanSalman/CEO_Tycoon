@@ -45,7 +45,7 @@ const apOffers=()=>{const q=G.quest&&G.quest.offer?'q'+(G.quest.offer.id||G.ques
 function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const W=UI.apWhy;UI.apWhy=null;if(W.k&&AP.g===G&&!AP.due)AP.due={t:W.t,go:W.go};}
   const mine=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).length,cash=cashTight()&&G.day>60,cap=myActive().some(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length))),
     idl=G.emps.some(e=>idle(e))||(!G.res.active&&G.emps.some(e=>e.role==='res'&&!e.leave)),of=apOffers();
-  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},stA:{},stS:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
+  if(AP.g!==G){const g0=roleGap();Object.assign(AP,{g:G,gapA:Object.fromEntries(g0.map(g=>[g.r,G.day])),gapS:Object.fromEntries(g0.map(g=>[g.r,G.day])),roles:new Set(G.emps.map(e=>e.role)),cash,cap,idle:idl,n:mine,offers:of,cd:{},pend:{},stA:{},stS:{},tg:{},due:null,srvD:null,loss:!!ls,lossD:ls?G.day:null});vwDaily();return;}
   const was={...AP};Object.assign(AP,{cash,cap,idle:idl,n:mine,offers:of});
   /* başlayan sorun, o gün başka bir nedenle durulsa da unutulmaz; düzelirse düşer */
   const P=AP.pend||(AP.pend={});P.cash=cash&&(!was.cash||P.cash);P.cap=cap&&(!was.cap||P.cap);
@@ -59,7 +59,6 @@ function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const 
   {const gp=roleGap(),A=AP.gapA||(AP.gapA={}),S=AP.gapS||(AP.gapS={}),R=new Set(G.emps.map(e=>e.role));for(const r in A)if(!gp.some(g=>g.r===r)){delete A[r];delete S[r];}
     for(const g of gp)if(A[g.r]==null)A[g.r]=AP.roles&&AP.roles.has(g.r)?G.day-7:G.day;AP.roles=R;
     const g=gp.find(g=>G.day-A[g.r]>=7&&(S[g.r]==null||G.day-S[g.r]>=90));if(g&&apOn('gap')){if(apPause(gapTxt(g)+'.','team:ekip',1))S[g.r]=G.day;return;}}
-  if(stallStop())return;
   if(P.cash&&apOn('cash')){if(apPause((LANG_EN?`Cash fell below 3 months of fixed costs (${money(G.cash)}).`:`Nakit 3 aylık sabit giderin altına indi (${money(G.cash)}).`),'fin:genel',1))P.cash=false;return;}
   if(P.cap&&apOn('cap')){P.cap=false;const p=myActive().find(p=>isHW(p)&&(p.capShort||(p.short&&p.short.length)));return apPause((LANG_EN?`${p?p.name+': ':''}production is short of capacity or parts.`:`${p?p.name+': ':''}üretimde kapasite ya da parça yetmiyor.`),'mfg');}
   if(mine>was.n&&apOn('launch')){const p=G.products.filter(p=>p.owner==='P'&&!p.waitLaunch).sort((a,b)=>(b.launch||0)-(a.launch||0))[0],sv=isSrv(p)&&srvNeed()>0;if(sv)AP.srvD=G.day;
@@ -67,6 +66,8 @@ function apDaily(){if(!G)return;const ls=lossInfo();if(UI.apWhy&&G.speed){const 
     /* lansman kartı ekrandaysa ikisi tek duraktır; raf sayısı ilk günün talebiyle güncellenir */const L=document.getElementById('lmom');if(ok&&L){UI.apWhy.lm=1;const rb=L.querySelector('[data-act=rack]');if(rb)rb.outerHTML=srvBtn('primary');}return;}
   /* sunucu yetmiyor: en çok 90 günde bir hatırlatır */
   if(apOn('cap')&&srvShort()&&(AP.srvD==null||G.day-AP.srvD>=90)){AP.srvD=G.day;return apPause(srvMsg(),'@raf');}
+  /* bekleyebilenler lansmandan sonra gelir: o günün lansman durağını yutmasınlar */
+  if(stallStop()||ipoStop())return;
   /* uzayan zarar: başladığında ve sürdükçe 180 günde bir */
   if(ls&&apOn('loss')&&(AP.lossD==null||G.day-AP.lossD>=180)){if(apPause(lossTxt(ls)+'. '+ls.why,ls.go,1))AP.lossD=G.day;return;}
   if(vwStop())return;
@@ -83,7 +84,7 @@ function apAct(a,ds){
   if(a==='apoff'){const P=PREF.ap||(PREF.ap={});P.off=!P.off;prefSave();return;}
   if(a==='aprule'){const k=ds.k;if(!AP_RULES.some(r=>r[0]===k))return;const P=PREF.ap||(PREF.ap={});P[k]=!apOn(k);prefSave();}}
 /* haber şeridi: otomatik duraklatma nedeni */
-const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@ata'?stallBtn():W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
+const apGoBtn=W=>!W.go?'':W.go==='@raf'?(srvNeed()>0?srvBtn():''):W.go==='@ata'?stallBtn():W.go==='@al'?(roleTight()?hireBtn(roleTight().r):''):W.go==='@tur'?(ipoStep()?ipoBtn(ipoStep(),'primary'):''):W.go==='@karar'?`<button class="btn sm primary" data-act="ibbox">${LANG_EN?'Decide':'Karar ver'}</button>`:`<button class="btn sm ghost" data-act="tab" data-tab="${W.go}">${LANG_EN?'Go':'Git'}</button>`;
 function vApNote(){const W=UI.apWhy;if(!W||!G||G.speed)return '';
   return (LANG_EN?`<div class="ap-note" role="status"><span class="tk-chip c-dec">Paused</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Resume</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Close">✕</button></div>`:`<div class="ap-note" role="status"><span class="tk-chip c-dec">Duraklatıldı</span><span class="ap-t">${esc(W.t)}</span>${W.go==='@karar'?'':decBtn()}${apGoBtn(W)}<button class="btn sm ${W.go==='@karar'?'ghost':'primary'}" data-act="apgo">Devam</button><button class="btn sm ghost ap-x" data-act="apx" aria-label="Kapat">✕</button></div>`);}
 function vApPrefs(){const P=apPref(),off=!!P.off;
