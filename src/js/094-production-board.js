@@ -16,9 +16,9 @@ function bdGiveTo(pr,k){const D=depOf(),have=D.inv[k]||0;if(!have)return 0;const
 /* sürükle-bırak ya da iki dokunuş: kaynak 'e:ID' (çalışan) ya da 'k:KEY' (depodaki bileşen); hedef 'p:ID', 'c:KEY', 'auto:ROLE' */
 function bdDrop(src,dst){if(!src||!dst)return false;const [st,sv]=src.split(':'),[dt,dv]=dst.split(':');
   if(st==='e'){const e=G.emps.find(x=>x.id===+sv);if(!e||!DEV_ROLES.includes(e.role))return false;
-    if(dt==='p'){const pr=G.projects.find(p=>p.id===+dv);if(!pr||!pr.req[e.role]){showToast((LANG_EN?`This project has no ${BD_ROLE[e.role].toLocaleLowerCase(LOC)} work.`:`Bu projede ${BD_ROLE[e.role].toLocaleLowerCase(LOC)} işi yok.`),'bad');return false;}e.proj=pr.id;e.mk=null;}
-    else if(dt==='c'){if(!COMP[dv]||COMP[dv].r!==e.role){showToast((LANG_EN?"This employee cannot produce that component.":'Bu çalışan o bileşeni üretemez.'),'bad');return false;}e.proj=null;e.mk=dv;}
-    else if(dt==='auto'){e.proj=null;e.mk=null;}else return false;
+    if(dt==='p'){const pr=G.projects.find(p=>p.id===+dv);if(!pr||!pr.req[e.role]){showToast((LANG_EN?`This project has no ${BD_ROLE[e.role].toLocaleLowerCase(LOC)} work.`:`Bu projede ${BD_ROLE[e.role].toLocaleLowerCase(LOC)} işi yok.`),'bad');return false;}e.proj=pr.id;e.mk=null;e.hold=0;}
+    else if(dt==='c'){if(!COMP[dv]||COMP[dv].r!==e.role){showToast((LANG_EN?"This employee cannot produce that component.":'Bu çalışan o bileşeni üretemez.'),'bad');return false;}e.proj=null;e.mk=dv;e.hold=1;}
+    else if(dt==='auto'){e.proj=null;e.mk=null;e.hold=1;}else return false;
     return true;}
   if(st==='k'&&dt==='p'){const pr=G.projects.find(p=>p.id===+dv);if(!pr)return false;const n=bdGiveTo(pr,sv);if(!n){showToast((LANG_EN?"This project doesn't need that component or has no room for it.":'Bu proje o bileşene ihtiyaç duymuyor ya da yeri yok.'),'bad');return false;}
     showToast((LANG_EN?`${pr.name}: ${n} × ${COMP[sv].n.toLocaleLowerCase(LOC)} given.`:`${pr.name}: ${n} ${COMP[sv].n.toLocaleLowerCase(LOC)} verildi.`));return true;}

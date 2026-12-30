@@ -1,12 +1,16 @@
 /* ============================== ACTIONS ============================== */
 function idle(e){return ['soft','design','hw'].includes(e.role)&&!e.proj&&!e.leave;}
+/* otomatik ad: o kategoride kullanılmış en büyük numaranın bir fazlası (süren güncellemeler sayılmaz, numara hiç geri dönmez) */
+const AUTO_N={app:(LANG_EN?"App":'Uygulama'),saas:(LANG_EN?"Service":'Servis'),os:'OS',cpu:(LANG_EN?"Chips":'Çip'),phone:(LANG_EN?"Phone":'Telefon'),pc:'PC',wear:(LANG_EN?"Watch":'Saat'),console:(LANG_EN?"Console":'Konsol'),ai:(LANG_EN?"Assistant":'Asistan'),xr:(LANG_EN?"Glasses":'Gözlük'),car:(LANG_EN?"Drive":'Sürüş'),robo:(LANG_EN?"Robot":'Robot'),iot:(LANG_EN?"Home":'Ev'),qc:(LANG_EN?"Quantum":'Kuantum')};
+const ownNames=cat=>[...G.products.filter(p=>p.owner==='P'&&p.cat===cat),...G.projects.filter(p=>p.cat===cat&&!p.upd)].map(p=>p.name||'');
+function autoName(cat){const L=ownNames(cat),b=' '+AUTO_N[cat]+' ';let n=L.length;for(const x of L){const i=x.indexOf(b);if(i>=0){const k=parseInt(x.slice(i+b.length),10);if(k<9999&&k>n)n=k;}}return `${G.name.split(' ')[0]}${b}${n+1}`;}
+/* taslak beklerken numarası başka projeye verildiyse yenisini al; oyuncunun yazdığı ada dokunmaz */
+const freshName=(cat,x)=>ownNames(cat).includes(x)&&x.includes(' '+AUTO_N[cat]+' ')?autoName(cat):x;
 function defaultDraft(cat){
   const cpus=G.products.filter(p=>p.cat==='cpu'&&p.active&&alive(p.owner)).sort((a,b)=>b.score-a.score);
   const oss=G.products.filter(p=>p.cat==='os'&&p.active&&alive(p.owner)).sort((a,b)=>(b.owner==='P')-(a.owner==='P')||b.score-a.score);
   const nodes=NODES.filter(n=>has(n.r));const n=nodes[nodes.length-1]||NODES[0];
-  const cnt=G.products.filter(p=>p.owner==='P'&&p.cat===cat).length+G.projects.filter(p=>p.cat===cat).length;
-  const base={app:(LANG_EN?"App":'Uygulama'),saas:(LANG_EN?"Service":'Servis'),os:'OS',cpu:(LANG_EN?"Chips":'Çip'),phone:(LANG_EN?"Phone":'Telefon'),pc:'PC',wear:(LANG_EN?"Watch":'Saat'),console:(LANG_EN?"Console":'Konsol'),ai:(LANG_EN?"Assistant":'Asistan'),xr:(LANG_EN?"Glasses":'Gözlük'),car:(LANG_EN?"Drive":'Sürüş'),robo:(LANG_EN?"Robot":'Robot'),iot:(LANG_EN?"Home":'Ev'),qc:(LANG_EN?"Quantum":'Kuantum')}[cat];
-  return draftGood({cat,name:`${G.name.split(' ')[0]} ${base} ${cnt+1}`,price:0,node:n.id,cores:Math.min(4,n.cores),clock:Math.min(2.8,n.clk),
+  return draftGood({cat,name:autoName(cat),price:0,node:n.id,cores:Math.min(4,n.cores),clock:Math.min(2.8,n.clk),
     focus:faDef(cat),feats:ftDefault(cat),cpu:(cpus.find(p=>p.owner==='P')||cpus[0]||{}).id||null,os:(oss[0]||{}).id||null,screen:1,camera:1,battery:1,ram:1,storage:0,sensor:1,wbat:1,gpu:1,optic:1,rsense:1,actuator:1,radio:1,qubit:0,cryo:0,assign:true});
 }
 function facBuildCost(type,region){const inc=G.incentive&&G.incentive.until>G.day&&G.incentive.region===region?1-G.incentive.pct:1;const si=type==='fab'&&region==='turkiye'&&G.mods&&G.mods.fabInc?1-G.mods.fabInc:1;return FTYPES[type].cost*FREG[region].build*infl()*inc*si;}
@@ -192,7 +196,7 @@ function act0(a,ds){
       const tool=toolCost(d);if(tool>0&&G.cash<tool){showToast((LANG_EN?`${d.cat==='cpu'?"Mask set":"Production tooling"} requires ${money(tool)}.`:`${d.cat==='cpu'?'Maske seti':'Üretim kalıpları'} için ${money(tool)} gerekli.`),'bad');break;}
       if(tool>0){spend(tool,'capex');news((LANG_EN?`${d.cat==='cpu'?"Mask set":"Production tooling"} ordered: ${money(tool)}.`:`${d.cat==='cpu'?'Maske seti':'Üretim kalıpları'} sipariş edildi: ${money(tool)}.`));}
       const apf=(TD_AP[d.ap]||TD_AP.bal).f,req0={};for(const t in r.req)req0[t]=Math.max(1,Math.round(r.req[t]*apf));
-      const pr={id:nid(),cat:d.cat,name:(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
+      const pr={id:nid(),cat:d.cat,name:freshName(d.cat,(d.name||(LANG_EN?"Untitled":'İsimsiz')).slice(0,40)),d:{...d},ap:d.ap||'bal',req:req0,prog:Object.fromEntries(Object.keys(req0).map(t=>[t,0])),sk:0,pts:0,start:G.day};
       G.projects.push(pr);if(d.assign)assignIdle(pr);
       news((LANG_EN?`Development started: ${pr.name} (${CATS[pr.cat].n}).`:`Geliştirme başladı: ${pr.name} (${CATS[pr.cat].n}).`));UI.draft=defaultDraft(d.cat);UI.dv0=JSON.stringify(UI.draft);UI.devStep=1;if(UI.tab==='dev')dvTop('.pj-now');break;}
     case 'ossopen':{const r=RESD[ds.rid];if(!r||!ossOk(r))break;G.dev.oss.push({rid:r.id,since:G.day,stars:0});
@@ -664,7 +668,7 @@ function act0(a,ds){
   UI.force=true;if(!UI.quiet){render();/* ürün penceresindeki işlemler yerinde görünür */if(UI.modal&&UI.modal.kind==='pdet')renderModal();}
 }
 function assignIdle(pr,quiet){
-  let n=0;for(const e of G.emps)if(idleFit(pr,e)){e.proj=pr.id;n++;}
+  let n=0;for(const e of G.emps)if(idleFit(pr,e)){e.proj=pr.id;e.hold=0;n++;}
   if(!n&&!quiet){const g=Object.keys(pr.req).find(t=>(pr.prog[t]||0)<pr.req[t]&&!G.emps.some(e=>e.role===t));showToast(g?(LANG_EN?`This project needs a ${roleLc(g)}; there is none on your team.`:`Bu projeye ${roleLc(g)} gerekiyor; ekibinde yok.`):(LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');}
   return n;
 }

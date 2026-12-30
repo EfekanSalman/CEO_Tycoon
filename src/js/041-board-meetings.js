@@ -39,7 +39,12 @@ function bmReady(){if(!bmBase())return false;if(!gradOn()||G.bm.hist.length)retu
 /* ilk kaçırılan toplantının cezası yoktur */
 const bmPen=()=>G.bm&&G.bm.hist.length?6:0;
 const bmMissTxt=()=>bmPen()?(LANG_EN?"you're marked absent, board confidence −6":'katılmamış sayılırsın, kurul güveni −6'):(LANG_EN?'the board decides without you (no penalty the first time)':'kurul sensiz karar verir (ilk seferde ceza yok)');
-function bmOpen(){const B=G.bm;bmSync();const ks=Object.keys(BM_PROP).filter(k=>BM_PROP[k].ok());B.next=G.day+90;if(!ks.length||!B.mem.length)return;
+/* gündem tekrarı: konuşulan madde sıradaki toplantıda gelmez, kabul edilen Ar-Ge bütçesi iki, reddedilen temettü iki, dağıtılan temettü dört toplantı bekler.
+   Geriye madde kalmazsa en uzun süredir konuşulmayan tek madde gelir (temettü beklemedeyse o hariç) */
+const bmAgo=k=>{const i=G.bm.hist.findIndex(h=>h.items.some(x=>x.k===k));return i<0?[99,false]:[i,G.bm.hist[i].items.find(x=>x.k===k).pass];};
+const bmRest=k=>{const [i,p]=bmAgo(k);return i<(k==='div'?(p?4:2):k==='rnd'&&p?2:1);};
+function bmPool(){const ks=Object.keys(BM_PROP).filter(k=>BM_PROP[k].ok()),L=ks.filter(k=>!bmRest(k));if(L.length)return L;const o=ks.filter(k=>k!=='div').sort((a,b)=>bmAgo(b)[0]-bmAgo(a)[0])[0];return o?[o]:[];}
+function bmOpen(){const B=G.bm;bmSync();const ks=bmPool();B.next=G.day+90;if(!ks.length||!B.mem.length)return;
   for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}
   const used=new Set(),sc=(m,P)=>P.like[m.p]-(used.has(m.id)?0.35:0)+rnd(-0.1,0.1);const items=ks.slice(0,Math.min(3,ks.length)).map(k=>{const P=BM_PROP[k],best=B.mem.map(m=>[m,sc(m,P)]).sort((a,b)=>b[1]-a[1])[0][0];used.add(best.id);return {k,by:best.id,st:0};});
   B.cur={d:G.day,items,lob:null,res:null};if(ibOn()){news((LANG_EN?`The board has convened: ${items.length} items on the agenda. If you don't attend within 14 days, the board decides without you.`:`Yönetim kurulu toplandı: gündemde ${items.length} madde var. 14 gün içinde katılmazsan kurul sensiz karar verir.`),'',true);return;}if(G.speed){G.prevSpeed=G.speed;G.speed=0;}openModal('bm');}
@@ -55,10 +60,10 @@ function bmDaily(){const B=G.bm;if(!B||!G.life||G.over)return;if(!boardOn()){if(
 function bmVote(absent){const B=G.bm,C=B.cur,L=G.life;if(!C||C.res)return;if(absent)for(const it of C.items)it.st=0;
   const res=C.items.map(it=>{const votes=B.mem.map(m=>({id:m.id,y:Math.random()<bmProb(m,it,C)}));let y=votes.filter(v=>v.y).length,n=votes.length-y;
     if(it.st>0)y+=bmVotesMe();else if(it.st<0)n+=bmVotesMe();const pass=y>n;
-    if(pass){BM_PROP[it.k].run();if(['cut','div','pay'].includes(it.k))tl('board',(LANG_EN?`Board decision: ${BM_PROP[it.k].n}`:`Kurul kararı: ${BM_PROP[it.k].n}`));}
+    const dt=pass?BM_PROP[it.k].d():'';/* tutar, para çıkmadan önceki kasaya göre */if(pass){if(it.k==='div'){const a=G.cash*0.1;news(LANG_EN?`The board approved a special dividend: ${money(a)} left the cash balance; your share is ${money(a*G.equity)}.`:`Kurul özel temettüyü kabul etti: kasadan ${money(a)} çıktı, payına ${money(a*G.equity)} düştü.`);}BM_PROP[it.k].run();if(['cut','div','pay'].includes(it.k))tl('board',(LANG_EN?`Board decision: ${BM_PROP[it.k].n}`:`Kurul kararı: ${BM_PROP[it.k].n}`));}
     if(it.st){const win=pass===(it.st>0);L.conf=clamp(L.conf+(win?1.5:-2),0,100);if(win)B.won++;else B.lost++;
       for(const v of votes){const m=B.mem.find(x=>x.id===v.id);if(!m)continue;if(v.y===(it.st>0))m.rel=clamp(m.rel+1,0,100);else if(it.by===m.id&&win)m.rel=clamp(m.rel-5,0,100);}}
-    return {k:it.k,by:it.by,st:it.st,pass,y,n,votes};});
+    return {k:it.k,by:it.by,st:it.st,pass,y,n,votes,dt};});
   const pen=absent?bmPen():0;if(pen)L.conf=clamp(L.conf-pen,0,100);
   C.res=res;const np=res.filter(r=>r.pass).length;
   B.hist.unshift({d:C.d,items:res.map(r=>({k:r.k,n:BM_PROP[r.k].n,by:(B.mem.find(m=>m.id===r.by)||{}).n||'',pass:r.pass,y:r.y,no:r.n,st:r.st})),abs:!!absent});if(B.hist.length>12)B.hist.pop();
@@ -73,11 +78,11 @@ function vBmModal(){const B=G.bm,C=B.cur,L=G.life;if(!C)return '';const mem=B.me
   if(C.res){return (LANG_EN?`<div class="eyebrow">Board · ${fmtDate(C.d)}</div><h2>Vote results</h2>
     <div class="col" style="gap:10px">${C.res.map(r=>{const P=BM_PROP[r.k];return `<div class="bm-item ${r.pass?'ok':'no'}"><div class="row between" style="gap:8px;align-items:flex-start"><b>${esc(P.n)}</b><span class="chip ${r.pass?'st-ok':'st-bad'}">${r.pass?"Passed":"Rejected"} · ${r.y}–${r.n}</span></div>
       <div class="bm-votes">${r.votes.map(v=>{const m=mid(v.id);return `<span class="bm-v ${v.y?'y':'n'}" title="${esc(m.n)}: ${v.y?'evet':"no"}">${bmAva(m,26)}<i>${v.y?'✓':'✕'}</i></span>`;}).join('')}${r.st&&bmVotesMe()?`<span class="bm-v ${r.st>0?'y':'n'} me" title="You: ${r.st>0?'evet':"no"}"><span class="bm-ava me" style="width:26px;height:26px;font-size:10px">YOU</span><i>${r.st>0?'✓':'✕'}</i></span>`:''}</div>
-      <div class="small muted">${r.st?(r.pass===(r.st>0)?"You got your way · board confidence +1.5":"The board overruled you · confidence −2"):"You abstained"}${r.pass?' · '+esc(P.d()):''}</div></div>`;}).join('')}</div>
+      <div class="small muted">${r.st?(r.pass===(r.st>0)?"You got your way · board confidence +1.5":"The board overruled you · confidence −2"):"You abstained"}${r.pass?' · '+esc(r.dt||P.d()):''}</div></div>`;}).join('')}</div>
     <p class="small">Board confidence is now <b>${Math.round(L.conf)}</b>.</p><div class="row"><button class="btn primary" data-act="bmdone">Continue</button><button class="btn" data-act="bmgo">Board page</button></div>`:`<div class="eyebrow">Yönetim kurulu · ${fmtDate(C.d)}</div><h2>Oylama sonuçları</h2>
     <div class="col" style="gap:10px">${C.res.map(r=>{const P=BM_PROP[r.k];return `<div class="bm-item ${r.pass?'ok':'no'}"><div class="row between" style="gap:8px;align-items:flex-start"><b>${esc(P.n)}</b><span class="chip ${r.pass?'st-ok':'st-bad'}">${r.pass?'Kabul':'Ret'} · ${r.y}–${r.n}</span></div>
       <div class="bm-votes">${r.votes.map(v=>{const m=mid(v.id);return `<span class="bm-v ${v.y?'y':'n'}" title="${esc(m.n)}: ${v.y?'evet':'hayır'}">${bmAva(m,26)}<i>${v.y?'✓':'✕'}</i></span>`;}).join('')}${r.st&&bmVotesMe()?`<span class="bm-v ${r.st>0?'y':'n'} me" title="Sen: ${r.st>0?'evet':'hayır'}"><span class="bm-ava me" style="width:26px;height:26px;font-size:10px">SEN</span><i>${r.st>0?'✓':'✕'}</i></span>`:''}</div>
-      <div class="small muted">${r.st?(r.pass===(r.st>0)?'Senin istediğin oldu · kurul güveni +1,5':'Kurul sana rağmen karar verdi · güven −2'):'Çekimser kaldın'}${r.pass?' · '+esc(P.d()):''}</div></div>`;}).join('')}</div>
+      <div class="small muted">${r.st?(r.pass===(r.st>0)?'Senin istediğin oldu · kurul güveni +1,5':'Kurul sana rağmen karar verdi · güven −2'):'Çekimser kaldın'}${r.pass?' · '+esc(r.dt||P.d()):''}</div></div>`;}).join('')}</div>
     <p class="small">Kurul güveni şimdi <b>${Math.round(L.conf)}</b>.</p><div class="row"><button class="btn primary" data-act="bmdone">Devam et</button><button class="btn" data-act="bmgo">Kurul sayfası</button></div>`);}
   const its=C.items.map((it,i)=>{const P=BM_PROP[it.k],by=mid(it.by),ex=mem.reduce((a,m)=>a+bmProb(m,it,C),0),me=it.st>0?bmVotesMe():0,meN=it.st<0?bmVotesMe():0;
     return (LANG_EN?`<div class="bm-item"><div class="row between" style="gap:8px;align-items:flex-start"><div><b>${esc(P.n)}</b><div class="small muted">Proposed by: ${esc(by.n)} · ${BM_T[by.t]||''}</div></div><span class="small muted">Forecast: <b>${Math.round(ex+me)}</b> yes · <b>${Math.round(mem.length-ex+meN)}</b> no</span></div>

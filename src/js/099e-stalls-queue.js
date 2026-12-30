@@ -19,6 +19,15 @@ function stallStop(){const L=projStall(),A=AP.stA||(AP.stA={}),S=AP.stS||(AP.stS
   for(const q of L)S[q.id]=G.day;return true;}
 const stallBtn=()=>{const n=idleFitN();return n?`<button class="btn sm primary" data-act="nmassign">${LANG_EN?`Assign ${n} idle ${n===1?'person':'people'}`:`Boştaki ${n} kişiyi ata`}</button>`:'';};
 
+/* işi biten ya da boşta kalan kişi, kendi rolünü bekleyen projeye geçer: önce o rolde kimsenin olmadığı proje, sonra kişi başına en çok işi kalan.
+   Oyuncunun elle Boşta yaptığı (e.hold) kişiye dokunmaz; Kayıt sayfasından kapatılabilir */
+function autoMove(){if(PREF.moveOff||!G.projects.length)return 0;let n=0;const C={},by={};
+  for(const e of G.emps){if(e.hold||!idle(e))continue;const r=e.role,L=G.projects.filter(p=>idleFit(p,e));if(!L.length)continue;
+    const cnt=p=>{const k=p.id+'|'+r;return k in C?C[k]:C[k]=G.emps.filter(x=>x.proj===p.id&&x.role===r&&!x.leave).length;},left=p=>(p.req[r]-(p.prog[r]||0))/Math.max(1,cnt(p));
+    const O=L.filter(p=>!cnt(p)),p=(O.length?O:L).reduce((a,b)=>left(b)>left(a)?b:a);e.proj=p.id;C[p.id+'|'+r]++;n++;(by[p.id]=by[p.id]||{p,n:0}).n++;}
+  for(const k in by){const {p,n:m}=by[k];if(p.mv)continue;p.mv=1;news(LANG_EN?`${m} ${m===1?'person':'people'} moved to ${p.name}.`:`${m} kişi ${p.name} projesine geçti.`);}
+  return n;}
+
 /* ---------- 3: kazanca bakan öneri ---------- */
 /* kategorideki yeni bir ürünün aylık kazancı: orada ürünün varsa gerçek ortalaması, yoksa tahminin üçte biri (tahmin tek ürün varsayar) */
 function catGain(c,e){const L=myActive(c).filter(p=>G.day-p.launch>=90),hw=!SW_CATS.includes(c),m=hw&&e&&e.price>0?clamp(1-(e.r.uc||0)/e.price,0,1):1;
@@ -89,7 +98,7 @@ const RTG={g:null,k:'',v:null};
 function roleTight(){if(!G||!G.projects.length||cashTight())return null;const k=G.day+'|'+G.emps.length+'|'+G.projects.length+'|'+G.emps.filter(e=>e.proj).length;if(RTG.g===G&&RTG.k===k)return RTG.v;RTG.g=G;RTG.k=k;RTG.v=null;
   const L={},N={},D={};for(const p of G.projects)for(const t in p.req){const l=p.req[t]-(p.prog[t]||0);if(l>0){L[t]=(L[t]||0)+l;if(!G.emps.some(e=>e.proj===p.id&&e.role===t))N[t]=(N[t]||0)+1;}}
   for(const t in L){const E=G.emps.filter(e=>e.role===t);D[t]=E.length?L[t]/Math.max(0.01,workRate(E,G.projects[0])[t]||0):0;}
-  const S=Object.keys(D).sort((a,b)=>D[b]-D[a]),r=S[0];if(r&&N[r]&&D[r]>=60&&D[r]>=3*Math.max(10,S[1]?D[S[1]]:0))RTG.v={r,n:N[r],h:G.emps.filter(e=>e.role===r).length,d:Math.round(D[r])};
+  const S=Object.keys(D).sort((a,b)=>D[b]-D[a]),r=S[0];if(r&&N[r]&&D[r]>=60&&D[r]>=3*Math.max(10,S[1]?D[S[1]]:0)&&/* boşta uygun biri varken işe alım değil atama gerekir */!G.emps.some(e=>e.role===r&&G.projects.some(p=>idleFit(p,e))))RTG.v={r,n:N[r],h:G.emps.filter(e=>e.role===r).length,d:Math.round(D[r])};
   return RTG.v;}
 const tightTxt=x=>LANG_EN?`${x.n} project${x.n===1?' is':'s are'} waiting for a ${roleLc(x.r)}: ${x.h} can't keep up`:`${x.n} proje ${roleLc(x.r)} bekliyor: ${x.h} kişi yetişemiyor`;
 const tightSub=x=>LANG_EN?`About ${daysTxt(x.d)} of work has piled up for that role. Hire before starting a new project.`:`Bu rolde yaklaşık ${(w=>w+(/gün$/.test(w)?'lük':'lık'))(daysTxt(x.d))} iş birikti. Yeni projeden önce birini işe al.`;

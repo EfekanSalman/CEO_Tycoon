@@ -40,7 +40,7 @@ $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   if(el.dataset.movefl){moveFloor(+el.dataset.movefl,+el.value);}
   if(el.dataset.shopcity){(UI.shopCity=UI.shopCity||{})[el.dataset.shopcity]=el.value;}
   if(el.dataset.deppick){const D=depOf(),t=el.dataset.deppick;if(D.pick[t]!=null){D.pick[t]=el.value;D.w[t].c=null;}}
-  if(el.dataset.assign){const e2=G.emps.find(x=>x.id===+el.dataset.assign);if(e2)e2.proj=el.value?(el.value[0]==='m'?el.value:+el.value):null;}
+  if(el.dataset.assign){const e2=G.emps.find(x=>x.id===+el.dataset.assign);if(e2){e2.proj=el.value?(el.value[0]==='m'?el.value:+el.value):null;e2.hold=e2.proj?0:1;}}
   if(el.dataset.price)setPrice(el);
   if(el.dataset.fairp){(UI.fairP=UI.fairP||{})[el.dataset.fairp]=el.value;}
   if(el.dataset.planSite){const p=prod(+el.dataset.planSite);if(p)p.plan.site=el.value;}

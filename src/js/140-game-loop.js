@@ -52,6 +52,7 @@ function step0(){
       if(hasT(e,'creative')&&Math.random()<0.004){const ex=Math.min(e.skill*8,compLeft(pr,t));if(ex>0){compWork(pr,t,e,ex);pr.pts+=ex;pr.sk+=e.skill*ex;pr.qt+=ex*traitQ(e);news((LANG_EN?`${e.name} had a brilliant idea: ${pr.name} sped up.`:`${e.name} parlak bir fikir buldu: ${pr.name} hızlandı.`),'good');}}}
   }
   for(const pr of [...G.projects])if(projDone(pr))finishProject(pr);
+  autoMove();
   if(!cyberDown())rp+=brRP()+divRP()+devRP()+aiwRP();
   if(G.res.active){
     G.res.active.p+=rp*(ceoSk('v3')?1.1:1)*(ceoRD()?1.15:1)*cofRes()*(hasTool('resx')?1.08:1)*(myActive('qc').length?1.1:1)*bmRes()*(1+0.12*cvK('yenilik'))*(megaOn('hpc')?1.25:1);const r=RESD[G.res.active.id];
