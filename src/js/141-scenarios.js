@@ -85,6 +85,8 @@ function goalState(g,i){const v=g.v();let ok,p;
   if(!ok&&got&&!g.hold)return {ok:true,p:1,show:(LANG_EN?`Reached · ${fmtDate(sc.got[i])}`:`Ulaşıldı · ${fmtDate(sc.got[i])}`),latched:true};
   const show=g.fmt==='money'||g.fmt==='debt'?money(v):g.fmt==='pct'?pct(v,1):g.fmt==='bool'?(v?(LANG_EN?"Done":'Tamam'):(LANG_EN?"Not yet":'Henüz değil')):g.fmt==='num'?num(v):`${Math.floor(v)}/${g.t}`;
   return {ok,p,show};}
+/* tek yıldızlı bitişin yazısı: gerçekten son üç aydaysa "son dakika", değilse kalan süre */
+const scnLate=sc=>{const n=sc.end-sc.won;return n<=90?(LANG_EN?'You made it, even if at the last minute.':'Son dakikada da olsa başardın.'):LANG_EN?`You made it with ${daysTxt(n)} to spare.`:`Süreye ${daysTxt(n)} kala başardın.`;};
 const starsFor=(used,total)=>used<=total*0.5?3:used<=total*0.75?2:1;
 const starHtml=n=>(LANG_EN?`<span class="stars" aria-label="${n} stars">${[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')}</span>`:`<span class="stars" aria-label="${n} yıldız">${[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')}</span>`);
 function scnCheck(){

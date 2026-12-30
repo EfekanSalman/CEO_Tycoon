@@ -178,7 +178,7 @@ function act0(a,ds){
       G.perks[k]=!G.perks[k];news(`${pk.n} ${G.perks[k]?(LANG_EN?"started":'başladı'):(LANG_EN?"removed":'kaldırıldı')}.`);if(!G.perks[k])for(const e of G.emps)e.morale=Math.max(0,e.morale-4);break;}
     case 'teamevent':{if(G.day-G.teamEventAt<60)break;const cost=400*G.emps.length*infl();if(G.cash<cost){showToast((LANG_EN?"Not enough cash for the event.":'Etkinlik için yeterli nakit yok.'),'bad');break;}
       spend(cost,'other');G.teamEventAt=G.day;G.teamEventUntil=G.day+30;for(const e of G.emps){e.morale=Math.min(100,e.morale+10);e.energy=Math.min(100,e.energy+10);}news((LANG_EN?"Team event held. Great vibe at the office.":'Takım etkinliği düzenlendi. Ofiste hava çok iyi.'),'good',true);break;}
-    case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day};act('tab',{tab:'team:ekip'});break;}
+    case 'candgo':{const r=ds.r;if(!ROLES[r])break;if(!G.cands.some(c=>c.role===r)){if(G.cash<2000){showToast((LANG_EN?'Not enough cash.':'Yeterli nakit yok.'),'bad');break;}spend(2000,'other');candPut(r);}UI.candW={g:G,r,d:G.day,n:G.emps.filter(e=>e.role===r).length};act('tab',{tab:'team:ekip'});candShow(r);break;}
     case 'refresh':spend(2000,'other');G.cands=G.cands.filter(c=>c.hh&&c.hhUntil>G.day);for(let i=0;i<6;i++)G.cands.push(genCand());break;
     case 'devstep':{UI.devStep=clamp(+ds.k||1,1,3);dvTop('.dv-steps');break;}
     case 'upsel':upvPick(ds.k);return;
@@ -669,7 +669,7 @@ function act0(a,ds){
 }
 function assignIdle(pr,quiet){
   let n=0;for(const e of G.emps)if(idleFit(pr,e)){e.proj=pr.id;e.hold=0;n++;}
-  if(!n&&!quiet){const g=Object.keys(pr.req).find(t=>(pr.prog[t]||0)<pr.req[t]&&!G.emps.some(e=>e.role===t));showToast(g?(LANG_EN?`This project needs a ${roleLc(g)}; there is none on your team.`:`Bu projeye ${roleLc(g)} gerekiyor; ekibinde yok.`):(LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'),'bad');}
+  if(!n&&!quiet){const g=Object.keys(pr.req).find(t=>(pr.prog[t]||0)<pr.req[t]&&!G.emps.some(e=>e.role===t));showToast(g?(LANG_EN?`This project needs a ${roleLc(g)}; there is none on your team.`:`Bu projeye ${roleLc(g)} gerekiyor; ekibinde yok.`):PREF.moveOff?(LANG_EN?"No idle employee fits this project.":'Bu projeye uygun boşta çalışan yok.'):(LANG_EN?'Everyone who fits is busy. They move to this project when their part is done.':'Uygun herkes meşgul. İşi biten bu projeye kendiliğinden geçer.'),g||PREF.moveOff?'bad':'');}
   return n;
 }
 

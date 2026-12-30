@@ -49,7 +49,9 @@ const lossTxt=L=>LANG_EN?`You are losing money: ${money(L.avg)} a month on avera
 /* son 7 günün en yüksek değeriyle bugünkünü karşılaştırır; kayda yazılmaz, yalnızca ekranda gösterilir */
 const VW={g:null,L:[],at:-999};
 const vwOff=()=>!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet;
-const vwSnap=()=>({d:G.day,v:marketCap(),c:G.cash,pe:macPE(),u:Object.fromEntries(myActive().map(p=>[p.id,isHW(p)?p.sr*p.price:p.units*revPerUser(p)])),h:G.hist.length});
+/* oyuncunun kendi kararıyla büyüyen aylık gider: maaşlar ve pazarlama bütçesi */
+const vwOwn=()=>G.emps.reduce((a,e)=>a+(e.salary||0),0)+mktBudget();
+const vwSnap=()=>({d:G.day,v:marketCap(),c:G.cash,o:vwOwn(),pe:macPE(),u:Object.fromEntries(myActive().map(p=>[p.id,isHW(p)?p.sr*p.price:p.units*revPerUser(p)])),h:G.hist.length});
 function valDrop(min){if(!G||VW.g!==G||VW.L.length<2)return null;const top=VW.L.reduce((a,x)=>x.v>a.v?x:a),v=marketCap();if(top.v<1e6||v>=top.v*(1-(min||0.1)))return null;return {top,v,p:1-v/top.v,days:Math.max(1,G.day-top.d)};}
 const ddosLeft=()=>G.cyber&&G.cyber.ddos>G.day?G.cyber.ddos-G.day:0;
 function valWhy(D){const T=LANG_EN,n=ddosLeft(),top=D.top;
@@ -57,12 +59,15 @@ function valWhy(D){const T=LANG_EN,n=ddosLeft(),top=D.top;
   if(cyberDown())return [`${G.cyber.downKind}: ${T?'systems are down':'sistemler kapalı'}`,'infra:guvenlik'];
   if(strikeOn())return [T?'strike':'grev sürüyor','team:sendika'];
   const lost=top.v-D.v;if(top.c-G.cash>lost*0.5)return [T?`you spent ${money(top.c-G.cash)} of cash`:`kasadan ${money(top.c-G.cash)} çıktı`,'fin:genel',1];
+  const own=vwOwn()-(top.o==null?vwOwn():top.o);if(own>0&&top.c-G.cash+own*12*6*macPE()>lost*0.4)return [T?`your monthly costs grew by ${money(own)} (pay and marketing)`:`maaş ve pazarlama giderin ayda ${money(own)} arttı`,'team:ekip',1];
   if(macPE()<top.pe*0.92)return [T?'investors are paying less for every company':'yatırımcılar bütün şirketlere daha düşük değer biçiyor','fin:ekonomi'];
   let w=null;for(const p of G.products.filter(p=>p.owner==='P'&&top.u[p.id]>0)){const now=!p.active?0:isHW(p)?p.sr*p.price:p.units*revPerUser(p),x=top.u[p.id]-now;if(x>0&&(!w||x>w.x))w={p,x};}
   if(w&&w.x*12*6>lost*0.3)return [T?`${w.p.name} is earning ${money(w.x)} less a month`:`${w.p.name} ayda ${money(w.x)} daha az kazandırıyor`,'prod'];
   return [T?'monthly profit fell':'aylık kâr düştü','fin:genel'];}
 function vwDaily(){if(vwOff())return;if(VW.g!==G){VW.g=G;VW.L=[];VW.at=-999;}VW.L.push(vwSnap());while(VW.L.length&&VW.L[0].d<G.day-7)VW.L.shift();}
-function vwStop(){const D=valDrop(0.25);if(!D||G.day-VW.at<60||!apOn('bad')||apSkip())return false;const [w,go,own]=valWhy(D);if(own)return false;/* kendi harcaması: oyuncu zaten biliyor */
+/* küçük şirkette tek bir maaş bile değeri oynatır: 5 milyon doların altında durdurmaz, üst çubuktaki etiket yine gösterir */
+const VW_MIN=5e6;
+function vwStop(){const D=valDrop(0.25);if(!D||D.top.v<VW_MIN||G.day-VW.at<60||!apOn('bad')||apSkip())return false;const [w,go,own]=valWhy(D);if(own)return false;/* kendi harcaması: oyuncu zaten biliyor */
   if(apPause(LANG_EN?`Company value fell ${Math.round(D.p*100)}% in ${D.days} day${D.days===1?'':'s'}: ${w}.`:`Şirket değeri ${D.days} günde %${Math.round(D.p*100)} düştü: ${w}.`,go,1)){VW.at=G.day;return true;}return false;}
 /* üst çubuktaki değer kutusunun etiketi */
 function valLab(n){const D=vwOff()?null:valDrop();if(!D)return `<span>${n}</span>`;const w=valWhy(D)[0];return `<span class="vd" title="${esc(w)}"><i class="vdl">${n}</i><i class="vds">${LANG_EN?'Value':'Değer'}</i> <b>▼${LANG_EN?Math.round(D.p*100)+'%':'%'+Math.round(D.p*100)}</b></span>`;}

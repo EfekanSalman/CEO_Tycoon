@@ -14,8 +14,11 @@ const tutFull=()=>G.emps.length>=officeCap()?{d:(LANG_EN?'The office is full. Mo
 const tutCur=()=>{const T=G&&G.tut,st=T&&T.on&&TUT[T.step];return st?{...st,...(st.now&&st.now()||{})}:null;};
 /* öğretici yalnızca ilk ürün çıkana kadar otomatik duraklatmayı ve yeni bölümleri bekletir; bir adımda takılmak oyunu susturmaz */
 const tutBusy=()=>!!(G&&G.tut&&G.tut.on&&G.tut.step<=5&&G.day<200);
-/* adaylarda öne çıkarılacak rol: öğreticinin istediği ya da Araştırma sayfasından aranan */
-function candWant(){const st=tutCur(),has=r=>G.emps.some(e=>e.role===r);if(st&&st.role&&!has(st.role))return st.role;const w=UI.candW;return w&&w.g===G&&G.day-w.d<30&&!has(w.r)?w.r:null;}
+/* adaylarda öne çıkarılacak rol: öğreticinin istediği ya da bir düğmeyle aranan (o rolde biri işe alınınca biter) */
+function candWant(){const st=tutCur(),has=r=>G.emps.some(e=>e.role===r);if(st&&st.role&&!has(st.role))return st.role;const w=UI.candW;return w&&w.g===G&&G.day-w.d<30&&G.emps.filter(e=>e.role===w.r).length<=(w.n||0)?w.r:null;}
+/* aranan aday sayfanın aşağısında kalmasın: kartı üst çubuğun altına getirir, bölüm kapalıysa açar */
+function candShow(r){if(UI.quiet)return;requestAnimationFrame(()=>{const e=document.querySelector('#main .cd.tut-pick[data-r="'+r+'"]'),t=document.getElementById('top');if(!e)return;const k=e.closest('.panel.collapsed');if(k){const b=k.querySelector('.pcol-b');if(b)b.click();}
+  requestAnimationFrame(()=>{const q=document.querySelector('#main .cd.tut-pick[data-r="'+r+'"]');if(!q)return;const y=q.getBoundingClientRect().top+window.scrollY-(t?t.offsetHeight:0)-70;window.scrollTo(0,Math.max(0,y));mctaSync();});});}
 /* istenen rolde işe yarar aday (yetenek 2,5+) yoksa listeye bir tane eklenir, en son adayın yerine */
 function candPut(role){let c=genCand();for(let i=0;i<30&&c.skill<2.5;i++)c=genCand();c.role=role;const L=G.cands,i=L.map(x=>!x.hh&&!x.alum).lastIndexOf(true);if(L.length>=6&&i>=0)L.splice(i,1);L.unshift(c);return c;}
 /* araştırma ilerleyebilir mi: araştırmacı ya da başka bir puan kaynağı var */
