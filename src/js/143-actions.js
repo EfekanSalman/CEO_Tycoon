@@ -126,7 +126,7 @@ function act0(a,ds){
     case 'navpin':{const P=PREF.pins||(PREF.pins=[]),i=P.indexOf(ds.k);if(i>=0)P.splice(i,1);else{P.push(ds.k);if(P.length>12)P.shift();}prefSave();break;}
     case 'devnew':UI.navMore=null;dvNew();UI.tab='dev';window.scrollTo({top:0});break;
     case 'dvother':dvOther();dvTop('.dv-steps');break;
-    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');if(t==='dev'&&UI.tab!=='dev'&&inInput)dvFresh();UI.tab=t;if(sb)(UI.sub=UI.sub||{})[t]=sb;window.scrollTo({top:0});break;}
+    case 'tab':{UI.navMore=null;const [t,sb]=String(ds.tab).split(':');if(t==='dev'&&UI.tab!=='dev'&&inInput)dvFresh();UI.tab=t;/* alt sayfa söylenmediyse bölümün ana sayfası açılır, en son bakılan değil */if(sb||SUBTABS[t])(UI.sub=UI.sub||{})[t]=sb||SUBTABS[t][0][0];window.scrollTo({top:0});break;}
     case 'statr':UI.statR=ds.k;break;
     case 'tlf':UI.tlF=ds.k;break;
     case 'sndtoggle':{sndInit();PREF.mute=!(PREF.mute||(!PREF.sfx&&!PREF.music));if(!PREF.mute&&!PREF.sfx&&!PREF.music)PREF.sfx=true;prefSave();sndVol();sndBtnUpdate();if(!PREF.mute)sfx('good');break;}
@@ -345,7 +345,7 @@ function act0(a,ds){
     case 'clear':{const p=prod(id);if(!p||!p.fg)break;const v=p.fg*p.price*0.35;G.cash+=v;G.month.rev+=v;news((LANG_EN?`${p.name} inventory (${num(p.fg)} units) sold to a wholesaler for ${money(v)}.`:`${p.name} stoğu (${num(p.fg)} adet) ${money(v)} karşılığında toptancıya satıldı.`));p.fg=0;p.fgv=0;break;}
     case 'round':{
       const i=ROUNDS.findIndex(r=>r.id===ds.rid),r=ROUNDS[i];
-      if(!r||G.rounds[r.id]||(i>0&&!G.rounds[ROUNDS[i-1].id])||valuation()<r.min||(G.pitch&&(G.pitch.lock[r.id]||0)>G.day))break;
+      if(!r||G.rounds[r.id]||(i>0&&!G.rounds[ROUNDS[i-1].id])||valuation()<r.min||rndWait(r.id)>0)break;
       roundExec(i,roundAmt(r));break;}
     case 'loan':{const amt=+ds.amt;if(G.debt+amt>loanLimit()){showToast((LANG_EN?"The bank won't lend that much.":'Banka bu kadar kredi vermiyor.'),'bad');break;}G.debt+=amt;G.cash+=amt;news((LANG_EN?`Took out a ${money(amt)} bank loan. Monthly interest: ${fx(loanRate()*100,2)}%.`:`${money(amt)} banka kredisi çekildi. Aylık faiz %${fx(loanRate()*100,2)}.`));break;}
     case 'repay':{const amt=Math.min(G.debt,ds.amt==='all'?G.debt:+ds.amt);if(G.cash<amt){showToast((LANG_EN?"Not enough cash to repay.":'Geri ödeme için yeterli nakit yok.'),'bad');break;}G.cash-=amt;G.debt-=amt;break;}

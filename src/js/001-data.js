@@ -215,7 +215,7 @@ const OFFICES=[
 const officeCap=()=>Math.round(OFFICES[G.office].cap*(G.floors||1)*(typeof wCapM==='function'&&G?wCapM():1));
 const officeRent=()=>OFFICES[G.office].rent*(G.floors||1)*(G&&G.wpol&&WPOL[G.wpol]?WPOL[G.wpol].rent:1);
 const ROUNDS=[
-  {id:'seed',n:(LANG_EN?"Angel Investor":'Melek Yatırımcı'),min:0,pct:0.15,fixed:300000},
+  {id:'seed',n:(LANG_EN?"Angel Investor":'Melek Yatırımcı'),min:0,pct:0.15,fixed:300000,cap:1e7},
   {id:'a',n:(LANG_EN?"Series A":'Seri A'),min:3e6,pct:0.15},
   {id:'b',n:(LANG_EN?"Series B":'Seri B'),min:25e6,pct:0.12},
   {id:'c',n:(LANG_EN?"Series C":'Seri C'),min:150e6,pct:0.10},

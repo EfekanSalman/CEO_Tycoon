@@ -13,7 +13,14 @@ function vEvSure(){const i=evSureI(),o=EVD[G.pending.id].view(G.pending.d).o[i],
 
 /* ---------- 2: yatırım turu ---------- */
 /* melek yatırım en az sabit tutarı verir; büyümüş şirkette öteki turlar gibi hissenin gerçek değerini öder */
-const roundAmt=r=>Math.max(r.fixed||0,valuation()*r.pct)*roundMult();
+const roundAmt=r=>Math.max(r.fixed||0,valuation()*rndPct(r))*roundMult();
+/* melek yatırımcının cebi sınırlıdır: büyük şirkete üst sınır kadar koyar, karşılığında o kadar az hisse alır */
+const rndPct=r=>r.cap?Math.min(r.pct,r.cap*infl()/Math.max(1,valuation())):r.pct;
+const rndPctTxt=r=>{const p=rndPct(r);return pct(p,p<0.1&&p<r.pct?1:0);};
+/* iki tur arasında en az 6 ay geçer; reddedilen fonların küslüğü de beklenir. Kalan gün, yoksa 0 */
+const RND_GAP=180;
+const rndLast=()=>Object.values(G.rounds||{}).reduce((a,x)=>Math.max(a,x&&x.d||0),0);
+const rndWait=id=>{const l=rndLast();return Math.max(0,l>0?l+RND_GAP-G.day:0,((G.pitch&&G.pitch.lock[id])||0)-G.day);};
 /* nakit bir yıllık gideri karşılıyor ve küçük şirket eşiğini aşmış: tur acil değil */
 const cashRich=()=>{const m=monthlyEst();return G.cash>1e6*infl()&&G.cash>12*Math.max(1,m.rev-m.profit);};
 

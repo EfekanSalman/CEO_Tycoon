@@ -905,7 +905,7 @@ function vDC(){
 }
 function vRes(){
   const groups=[...new Set(RES.map(r=>r.g))];
-  const rp=G.emps.filter(e=>e.role==='res').reduce((a,e)=>a+e.skill,0)+brRP();
+  /* verim ve bonuslar dahil gerçek günlük hız */const rp=resRate(G.emps.filter(e=>e.role==='res').length);
   const a=G.res.active,canR=resHas();
   const card=r=>{
     const done=has(r.id),act=a&&a.id===r.id,pre=(r.pre||[]).filter(x=>!has(x));
@@ -1070,8 +1070,8 @@ function vFin(){
   const rounds=ROUNDS.map((r,i)=>{const done=G.rounds[r.id],prevOk=i===0||G.rounds[ROUNDS[i-1].id],ok=!done&&prevOk&&val>=r.min;
     const amt=roundAmt(r);
     return `<div class="proj"><div class="row between"><b>${r.n}</b>${done?(LANG_EN?"<span class=\"chip st-ok\">Raised</span>":'<span class="chip st-ok">Alındı</span>'):''}</div>
-      <div class="small muted">${done?`${fmtDate(done.d)} · ${money(done.amt)}`:(LANG_EN?`${pct(r.pct,0)} of valuation${r.fixed?` (at least ${money(r.fixed)})`:''} for ${pct(r.pct,0)} equity${r.min?` · min. valuation ${money(r.min)}`:''}`:`${pct(r.pct,0)} hisse karşılığı değerlemenin ${pct(r.pct,0)}'i${r.fixed?` (en az ${money(r.fixed)})`:''}${r.min?` · en az ${money(r.min)} değerleme`:''}`)}</div>
-      ${done?'':(G.pitch&&(G.pitch.lock[r.id]||0)>G.day)?(LANG_EN?`<button class="btn sm" disabled>Funds will meet in ${G.pitch.lock[r.id]-G.day} days</button>`:`<button class="btn sm" disabled>Fonlar ${G.pitch.lock[r.id]-G.day} gün sonra görüşür</button>`):`<span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ${ok?'primary':''}" data-act="round" data-rid="${r.id}" ${ok?'':'disabled'}>${ok?money(amt)+(LANG_EN?" · Raise":' al'):prevOk?(LANG_EN?"Valuation too low":'Değerleme yetersiz'):(LANG_EN?"Previous round required":'Önceki tur gerekli')}</button>${ok&&r.id!=='ipo'?(LANG_EN?`<button class="btn sm" data-act="pitchopen" data-rid="${r.id}" title="Pitch to investors: valuation may drop 20% or rise up to 25%">Pitch</button>`:`<button class="btn sm" data-act="pitchopen" data-rid="${r.id}" title="Yatırımcılara sunum yap: değerleme %20 düşebilir ya da %25'e kadar artabilir">Sunum yap</button>`):''}</span>`}</div>`;}).join('');
+      <div class="small muted">${done?`${fmtDate(done.d)} · ${money(done.amt)}`:(LANG_EN?`${rndPctTxt(r)} of valuation${r.fixed?` (${money(r.fixed)} to ${money(r.cap*infl())})`:''} for ${rndPctTxt(r)} equity${r.min?` · min. valuation ${money(r.min)}`:''}`:`${rndPctTxt(r)} hisse karşılığı, değerlemenin aynı oranı${r.fixed?` (${money(r.fixed)} ile ${money(r.cap*infl())} arası)`:''}${r.min?` · en az ${money(r.min)} değerleme`:''}`)}</div>
+      ${done?'':prevOk&&rndWait(r.id)>0?(LANG_EN?`<button class="btn sm" disabled>Funds will meet in ${daysTxt(rndWait(r.id))}</button>`:`<button class="btn sm" disabled>Fonlar ${daysTxt(rndWait(r.id))} sonra görüşür</button>`):`<span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ${ok?'primary':''}" data-act="round" data-rid="${r.id}" ${ok?'':'disabled'}>${ok?money(amt)+(LANG_EN?" · Raise":' al'):prevOk?(LANG_EN?"Valuation too low":'Değerleme yetersiz'):(LANG_EN?"Previous round required":'Önceki tur gerekli')}</button>${ok&&r.id!=='ipo'?(LANG_EN?`<button class="btn sm" data-act="pitchopen" data-rid="${r.id}" title="Pitch to investors: valuation may drop 20% or rise up to 25%">Pitch</button>`:`<button class="btn sm" data-act="pitchopen" data-rid="${r.id}" title="Yatırımcılara sunum yap: değerleme %20 düşebilir ya da %25'e kadar artabilir">Sunum yap</button>`):''}</span>`}</div>`;}).join('');
   const h=G.hist.slice(-12).reverse();
   const pts=G.hist.slice(-36).map(x=>({v:x.profit,l:fmtMonth(x.d)}));
   const loanBtns=[250000,1e6,10e6,50e6].map(a=>`<button class="btn sm" data-act="loan" data-amt="${a}" ${G.debt+a>lim?'disabled':''}>+${money(a)}</button>`).join('');

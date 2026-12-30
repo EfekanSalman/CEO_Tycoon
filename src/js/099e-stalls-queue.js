@@ -47,6 +47,10 @@ function resAfter(id){const seen=new Set(),f=i=>{const r=RESD[i];if(!r||rqSoon(i
 const rqBtn=(r,cls)=>`<button class="btn ${cls||'primary'}" data-act="resq" data-rid="${r.id}">${LANG_EN?'Queue':'Sıraya al'}: ${esc(r.n)}</button>`;
 /* araştırma sayfasındaki sıra şeridi */
 const rqStrip=()=>{const q=resQ();return q.length?`<div class="rq"><span class="small muted">${LANG_EN?'Up next':'Sırada'}:</span>${q.map((i,n)=>`<button class="rq-c" data-act="resq" data-rid="${i}" title="${LANG_EN?'Remove from queue':'Sıradan çıkar'}" aria-label="${LANG_EN?`Remove ${esc(RESD[i].n)} from queue`:`${esc(RESD[i].n)} araştırmasını sıradan çıkar`}"><b class="num">${n+1}</b>${esc(RESD[i].n)}<span aria-hidden="true">✕</span></button>`).join('')}${!G.res.active&&resHas()?`<span class="small warn">${LANG_EN?`Waiting for cash: starts at ${money(rqNeed(RESD[q[0]]))}.`:`Nakit bekliyor: kasada ${money(rqNeed(RESD[q[0]]))} olunca başlar.`}</span>`:''}</div>`:'';};
+/* süren araştırma mevcut ekiple 8 aydan uzun sürecekse: {nm, left, n: araştırmacı, k: önerilen sayı, kd: o sayıyla gün, hot: bir yıldan uzun ve para bol} */
+function resSlow(){const a=G.res.active;if(!a||!RESD[a.id])return null;const n=G.emps.filter(e=>e.role==='res').length,L=actRP()-a.p,left=L/Math.max(resRate(n),0.01);if(!n||left<=240||G.cash<=12*12*12e3*infl())return null;
+  let k=n+1;while(k<n+8&&L/resRate(k)>120)k++;return {nm:RESD[a.id].n,left:Math.ceil(left),n,k,kd:Math.ceil(L/resRate(k)),hot:left>365&&n<4&&cashRich()};}
+const slowTxt=x=>LANG_EN?`You have ${x.n} researcher${x.n===1?'':'s'}: about ${daysTxt(x.left)} left. With ${x.k} it takes about ${daysTxt(x.kd)}.`:`${x.n} araştırmacıyla yaklaşık ${daysTxt(x.left)} kaldı. ${x.k} araştırmacıyla yaklaşık ${daysTxt(x.kd)} sürer.`;
 /* boştaki rollere iş açacak kategori araştırması: {c,id,st:'run'|'start'|'queue',r} */
 function idleRes(){const R=new Set(G.emps.filter(idle).map(e=>e.role)),L=Object.keys(CAT_RES).filter(c=>!has(CAT_RES[c])&&(REQ_ROLES[c]||[]).some(r=>R.has(r)));if(!L.length)return null;
   const on=L.find(c=>rqSoon(CAT_RES[c]));if(on)return {c:on,id:CAT_RES[on],st:'run'};
@@ -61,20 +65,23 @@ function idleResTxt(){if(!G.res.active)return null;const x=idleRes(),T=LANG_EN;i
 const nextRnd=()=>{const i=ROUNDS.findIndex(r=>!G.rounds[r.id]);return i<0?null:{r:ROUNDS[i],left:ROUNDS.length-i};};
 /* senaryo halka arz istiyorsa: sıradaki tur alınabilir durumda mı */
 function ipoStep(){const s=G.scn;if(!s||!s.end||s.won!=null||s.fail!=null||G.pub||!scnGoals().some(g=>g.pub))return null;const N=nextRnd();if(!N)return null;const v=valuation();
-  if(v<Math.max(N.r.min,3e6)||(G.pitch&&(G.pitch.lock[N.r.id]||0)>G.day))return null;return {...N,days:s.end-G.day,v};}
+  if(v<Math.max(N.r.min,3e6)||rndWait(N.r.id)>0)return null;const days=s.end-G.day,need=(N.left-1)*RND_GAP;return {...N,days,v,need,late:days<need};}
 function ipoTip(){const x=ipoStep();if(!x)return null;const T=LANG_EN,ipo=x.r.id==='ipo',n=x.left-1;
-  return {pri:x.days<365?97:x.days<=1095||ipo?84:x.v>=ROUNDS[ROUNDS.length-1].min?80:56,t:ipo?(T?'You can go public now':'Artık halka arz olabilirsin'):(T?`Goal "Go public": next step ${x.r.n}`:`Halka arz hedefi: sıradaki adım ${x.r.n}`),
-    d:(ipo?(T?'Your scenario goal. ':'Senaryo hedefin. '):(T?`${n} more funding round${n===1?' comes':'s come'} before the IPO${n===1?', including this one':''}. `:`Halka arzdan önce ${n} tur alman gerekiyor. `))+(T?`Time left: ${daysTxt(x.days)}. This round sells ${pct(x.r.pct,0)} of the company for about ${money(roundAmt(x.r))}; your stake goes from ${pct(G.equity,0)} to ${pct(G.equity*(1-x.r.pct),0)}.`:`Kalan süre: ${daysTxt(x.days)}. Bu tur ${pct(x.r.pct,0)} hisse karşılığında yaklaşık ${money(roundAmt(x.r))} getirir; payın ${pct(G.equity,0)} yerine ${pct(G.equity*(1-x.r.pct),0)} olur.`)};}
+  return {pri:x.late?56:x.days<365?97:x.days<=1095||ipo?84:x.v>=ROUNDS[ROUNDS.length-1].min?80:56,t:ipo?(T?'You can go public now':'Artık halka arz olabilirsin'):(T?`Goal "Go public": next step ${x.r.n}`:`Halka arz hedefi: sıradaki adım ${x.r.n}`),
+    d:(ipo?(T?'Your scenario goal. ':'Senaryo hedefin. '):(T?`${n} more funding round${n===1?' comes':'s come'} before the IPO${n===1?', including this one':''}. `:`Halka arzdan önce ${n} tur alman gerekiyor. `)+(x.late?(T?`Rounds are at least 6 months apart, so the goal no longer fits: it takes ${daysTxt(x.need)}. `:`Turlar arasında en az 6 ay geçmeli; bunun için ${daysTxt(x.need)} gerekir, hedef artık yetişmiyor. `):(T?'Rounds are at least 6 months apart. ':'Turlar arasında en az 6 ay geçmeli. ')))+(T?`Time left: ${daysTxt(x.days)}. This round sells ${rndPctTxt(x.r)} of the company for about ${money(roundAmt(x.r))}; your stake goes from ${pct(G.equity,0)} to ${pct(G.equity*(1-rndPct(x.r)),0)}.`:`Kalan süre: ${daysTxt(x.days)}. Bu tur ${rndPctTxt(x.r)} hisse karşılığında yaklaşık ${money(roundAmt(x.r))} getirir; payın ${pct(G.equity,0)} yerine ${pct(G.equity*(1-rndPct(x.r)),0)} olur.`)};}
 /* hedef yakın: iki yıldan az kaldı, eşik aşıldı ya da son adım kaldı. Öncesinde tur düğmesi öne çıkarılmaz */
 const ipoSoon=()=>{const t=ipoTip();return !!t&&t.pri>=70;};
 /* hedefin altındaki satır: halka arza kaç adım kaldı, sıradaki alınabiliyorsa düğmesi */
-function ipoLine(){const s=G.scn;if(!s||s.won!=null||s.fail!=null||G.pub)return '';const N=nextRnd();if(!N)return '';const T=LANG_EN,x=ipoStep(),v=valuation(),lk=G.pitch&&(G.pitch.lock[N.r.id]||0)-G.day;
-  return `<div class="small muted">${T?`${N.left} step${N.left===1?'':'s'} left, next: ${esc(N.r.n)}`:`${N.left} adım kaldı, sıradaki: ${esc(N.r.n)}`}${x?'':lk>0?(T?` (in ${lk} days)`:` (${lk} gün sonra)`):v<N.r.min?(T?` (from ${money(N.r.min)} valuation)`:` (${money(N.r.min)} değerlemeden sonra)`):''}</div>${x?ipoBtn(x,ipoSoon()?'primary':'ghost'):''}`;}
-const ipoBtn=(x,cls)=>x.r.id==='ipo'?`<button class="btn sm ${cls}" data-act="tab" data-tab="fin:genel">${LANG_EN?'Go to IPO':'Halka arza git'}</button>`:`<button class="btn sm ${cls}" data-act="pitchopen" data-rid="${x.r.id}">${LANG_EN?'Pitch investors':'Yatırımcı sunumu yap'}</button>`;
-/* süre daralırken oyun 3, 2, 1 yıl ve 6 ay kala birer kez durur; sıradaki tur alınabilir değilse alınabilir olunca durur */
+function ipoLine(){const s=G.scn;if(!s||s.won!=null||s.fail!=null||G.pub)return '';const N=nextRnd();if(!N)return '';const T=LANG_EN,x=ipoStep(),v=valuation(),lk=rndWait(N.r.id);
+  return `<div class="small muted">${T?`${N.left} step${N.left===1?'':'s'} left, next: ${esc(N.r.n)}`:`${N.left} adım kaldı, sıradaki: ${esc(N.r.n)}`}${x?'':lk>0?(T?` (in ${daysTxt(lk)})`:` (${daysTxt(lk)} sonra)`):v<N.r.min?(T?` (from ${money(N.r.min)} valuation)`:` (${money(N.r.min)} değerlemeden sonra)`):''}</div>${x?ipoBtn(x,ipoSoon()?'primary':'ghost'):''}`;}
+const ipoBtn=(x,cls)=>x.r.id==='ipo'?`<button class="btn sm ${cls}" data-act="tab" data-tab="fin:genel">${LANG_EN?'Go to IPO':'Halka arz'}</button>`:`<button class="btn sm ${cls}" data-act="pitchopen" data-rid="${x.r.id}">${LANG_EN?'Pitch investors':'Sunum yap'}</button>`;
+/* hedefe 3 yıl kala ilk turda, sonra sıradaki tur her açıldığında oyun bir kez durur; ertelenirse 2 yıl, 1 yıl ve 6 ay kala hatırlatır. Yetişmeyecekse durdurmaz */
 const IPO_AT=[180,365,730,1095];
-function ipoStop(){const x=ipoStep();if(!x||!apOn('dec'))return false;const k=IPO_AT.find(d=>x.days<=d);if(!k||(G.scn.ipw!=null&&G.scn.ipw<=k))return false;const T=LANG_EN,n=x.left-1,w=daysTxt(x.days);
-  if(!apPause(T?`${w} left to go public: ${n?`${n} funding round${n===1?'':'s'} first`:'you can do it now'}.`:`Halka arz hedefine ${w} kaldı: ${n?`önce ${n} tur gerekiyor`:'şimdi yapabilirsin'}.`,'@tur',1))return false;G.scn.ipw=k;return true;}
+const ipoStopTxt=x=>{const n=x.left-1,w=daysTxt(x.days);return LANG_EN?(n?`${w} to the IPO goal, ${n} round${n===1?'':'s'} first.`:`${w} left: you can go public now.`):n?`Halka arza ${w} var, önce ${n} tur.`:`Halka arz olabilirsin: ${w} kaldı.`;};
+/* durağın şu anki yazısı: tur alındıysa sıradaki tur ne zaman */
+function ipoNow(){const T=LANG_EN;if(G.pub)return T?'You are public now.':'Halka açıldın.';const x=ipoStep();if(x)return ipoStopTxt(x);const N=nextRnd(),w=N?rndWait(N.r.id):0;return w?(T?`Next: ${N.r.n}, in ${daysTxt(w)}.`:`Sıradaki: ${N.r.n}, ${daysTxt(w)} sonra.`):'';}
+function ipoStop(){const x=ipoStep();if(!x||x.late||!apOn('dec'))return false;const s=G.scn,k=IPO_AT.find(d=>x.days<=d);if(!k||(s.ipw!=null&&s.ipw<=k&&s.ipr===x.r.id))return false;
+  if(!apPause(ipoStopTxt(x),'@tur',1))return false;s.ipw=k;s.ipr=x.r.id;return true;}
 
 /* ---------- 6: darboğaz ---------- */
 /* biriken işi öteki rollerden kat kat uzun sürecek rol: {r, n: onu bekleyen proje, h: o roldeki kişi, d: gün} */
