@@ -70,7 +70,7 @@ const VW_MIN=5e6;
 function vwStop(){const D=valDrop(0.25);if(!D||D.top.v<VW_MIN||G.day-VW.at<60||!apOn('bad')||apSkip())return false;const [w,go,own]=valWhy(D);if(own)return false;/* kendi harcaması: oyuncu zaten biliyor */
   if(apPause(LANG_EN?`Company value fell ${Math.round(D.p*100)}% in ${D.days} day${D.days===1?'':'s'}: ${w}.`:`Şirket değeri ${D.days} günde %${Math.round(D.p*100)} düştü: ${w}.`,go,1)){VW.at=G.day;return true;}return false;}
 /* üst çubuktaki değer kutusunun etiketi */
-function valLab(n){const D=vwOff()?null:valDrop();if(!D)return `<span>${n}</span>`;const w=valWhy(D)[0];return `<span class="vd" title="${esc(w)}"><i class="vdl">${n}</i><i class="vds">${LANG_EN?'Value':'Değer'}</i> <b>▼${LANG_EN?Math.round(D.p*100)+'%':'%'+Math.round(D.p*100)}</b></span>`;}
+function valLab(n){const D=vwOff()?null:valDrop();if(!D)return G.pub?`<span><i class="vdl">${n}</i><i class="vds">${LANG_EN?'Value':'Değer'}</i></span>`:`<span>${n}</span>`;const w=valWhy(D)[0];return `<span class="vd" title="${esc(w)}"><i class="vdl">${n}</i><i class="vds">${LANG_EN?'Value':'Değer'}</i> <b>▼${LANG_EN?Math.round(D.p*100)+'%':'%'+Math.round(D.p*100)}</b></span>`;}
 
 /* ---------- 6: aynı olay üst üste gelmesin ---------- */
 const evRest=(id,days)=>!!(G.evAt&&G.evAt[id]!=null&&G.day-G.evAt[id]<days);

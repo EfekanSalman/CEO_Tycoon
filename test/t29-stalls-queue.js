@@ -30,7 +30,7 @@ const run=async(ad,w,h,lang)=>{const {b,pg,errs}=await open({seed:5,w,h,lang});c
    for(let k=0;k<3&&idleRes()&&idleRes().st==='queue'&&rqCan(idleRes().r.id);k++)resQSet(idleRes().r.id);o.st=idleRes()&&idleRes().st;o.n=idleNote();o.b=idleQ();return o;});
  ok(ad+' araştırma sürerken öneri kapalı sayfaya değil sıraya götürüyor',i.lock&&i.a.act==='resq'&&i.on===1&&i.st==='run'&&(E?/is finished/:/bitince iş/).test(i.n)&&i.b.act==='tab',i);
  /* 5: halka arz hedefi */
- await pg.evaluate(()=>{G.res.active=null;G.res.q=[];const v0=valuation;window.V=5e8;valuation=()=>V;G.rounds={};G.day=1200;UI._advT=null;G.adv.off=false;});
+ await pg.evaluate(()=>{G.res.active=null;G.res.q=[];const v0=valuation;window.V=5e8;valuation=()=>V;G.rounds={};G.day=1000;/* yıldız süresine bir yıldan çok var */UI._advT=null;G.adv.off=false;});
  const p=await pg.evaluate(()=>{const o={a:ipoTip(),l:[...nmItems().top,...nmItems().rest].some(x=>x.id==='ipo')};V=1e6;o.low=ipoTip();V=1.2e9;for(const r of ROUNDS)if(r.id!=='ipo')G.rounds[r.id]={d:1,amt:1};o.ipo=ipoTip();const s=G.scn;G.scn=null;o.free=ipoTip();G.scn=s;UI._advT=null;G.day=G.scn.end-300;G.speed=0;act('tab',{tab:'dash'});const it=nmItems();o.t=[...it.top,...it.rest].filter(x=>x.id==='ipo').map(x=>x.t);act('tab',{tab:'fin:genel'});return o;});await pg.waitForTimeout(300);
  const pb=pg.locator('.psum [data-act=round][data-rid=ipo]:visible'),hp=await pb.count();if(hp)await pb.click();await pg.waitForTimeout(200);const p2=await pg.evaluate(()=>({pub:!!G.pub,t:ipoTip()}));
  ok(ad+' halka arz hedefi zamanında hatırlatılıyor',p.a&&p.a.pri<84&&p.l&&!p.low&&p.ipo&&p.ipo.pri===84&&!p.free&&p.t.length===1&&hp===1&&p2.pub&&!p2.t,{p,hp,p2});

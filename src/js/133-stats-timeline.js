@@ -19,25 +19,27 @@ function statsSnap(){
   for(const n of [10,25,50,100,200])if(G.emps.length>=n&&!G.ms['e'+n]){G.ms['e'+n]=1;tl('emp',(LANG_EN?`Team reached ${n} people`:`Ekip ${n} kişiye ulaştı`));}
 }
 const CHD={};
+/* eksen yazıları: sıfır, en alttaki ya da en üstteki değere çok yakınsa yazısı içeri kayar (çizgisi yerinde kalır) */
+function axGap(ticks,y,g=14){const P=ticks.map(y);if(P.length===3){if(P[2]-P[1]<g)P[1]=P[2]-g;else if(P[1]-P[0]<g)P[1]=P[0]+g;}return P;}
 function lineChart(id,labels,series,opt={}){
   const n=labels.length;if(n<2)return `<div class="empty">${opt.empty||(LANG_EN?"The chart needs a few months of data.":'Grafik için birkaç ay veri gerekiyor.')}</div>`;
   const W=1000,H=opt.h||200;
   const all=series.flatMap(s=>s.v);let mn=Math.min(0,...all),mx=Math.max(...all,opt.minMax||1);if(mx===mn)mx=mn+1;
   const x=i=>W*i/(n-1),yp=v=>(1-(v-mn)/(mx-mn)),y=v=>H*yp(v);
-  const fmt=opt.fmt||money,ticks=[mx,mn<0&&mx>0?0:null,mn].filter(v=>v!==null);
+  const fmt=opt.fmt||money,ticks=[mx,mn<0&&mx>0?0:null,mn].filter(v=>v!==null),ty=axGap(ticks,y);
   CHD[id]={labels,series:series.map(s=>({n:s.n,c:s.c,v:s.v})),fmt,mn,mx,H};
   const lines=series.map(s=>{const pts=s.v.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
     return (s.area?`<path d="M0,${y(Math.max(mn,0))} L${pts.join(' L')} L${W},${y(Math.max(mn,0))}Z" fill="${s.c}" opacity=".12"/>`:'')+`<polyline points="${pts.join(' ')}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;}).join('');
   const xl=[0,Math.floor((n-1)/2),n-1];
   return (LANG_EN?`<div class="chbox" data-ch="${id}" tabindex="0" aria-label="${esc(opt.label||"Graphics")}: use the arrow keys to move between months">
-    <div class="chplot"><div class="chy" aria-hidden="true">${ticks.map(v=>`<span style="top:${(yp(v)*100).toFixed(2)}%">${fmt(v)}</span>`).join('')}</div>
+    <div class="chplot"><div class="chy" aria-hidden="true">${ticks.map((v,i)=>`<span style="top:${ty[i].toFixed(1)}px">${fmt(v)}</span>`).join('')}</div>
     <div class="chp" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" role="img" aria-label="${esc(opt.label||"Graphics")}">
     ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" vector-effect="non-scaling-stroke" stroke-dasharray="${v===0?'0':'3 3'}"/>`).join('')}
     ${lines}</svg><div class="hov" aria-hidden="true"></div></div></div>
     <div class="chx" aria-hidden="true">${xl.map((i,k)=>`<span class="${k===0?'a':k===2?'z':''}" style="left:${(100*i/(n-1)).toFixed(2)}%">${esc(labels[i])}</span>`).join('')}</div>
   </div>
   ${series.length>1?`<div class="chleg">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`:''}`:`<div class="chbox" data-ch="${id}" tabindex="0" aria-label="${esc(opt.label||'Grafik')}: ok tuşlarıyla aylar arasında gezin">
-    <div class="chplot"><div class="chy" aria-hidden="true">${ticks.map(v=>`<span style="top:${(yp(v)*100).toFixed(2)}%">${fmt(v)}</span>`).join('')}</div>
+    <div class="chplot"><div class="chy" aria-hidden="true">${ticks.map((v,i)=>`<span style="top:${ty[i].toFixed(1)}px">${fmt(v)}</span>`).join('')}</div>
     <div class="chp" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" role="img" aria-label="${esc(opt.label||'Grafik')}">
     ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" vector-effect="non-scaling-stroke" stroke-dasharray="${v===0?'0':'3 3'}"/>`).join('')}
     ${lines}</svg><div class="hov" aria-hidden="true"></div></div></div>
@@ -83,7 +85,7 @@ function vStatsCharts(){
       <div class="kpi"><span>Peak valuation</span><b>${money(peakV)}</b></div>
       <div class="kpi"><span>Products launched</span><b>${launched}</b></div></div></section>
     <section class="panel"><div class="ph"><h2>Monthly revenue and profit</h2><span class="sub">hover, or focus and use the arrow keys</span></div><div class="pb">
-      ${lineChart('rev',h.map(x=>fmtMonth(x.d)),[{n:"Revenue",c:'var(--ch1)',v:h.map(x=>x.rev)},{n:'Kâr',c:'var(--ch2)',v:h.map(x=>x.profit)}],{label:"Monthly revenue and profit",empty:"Will be drawn once the first months close."})}
+      ${lineChart('rev',h.map(x=>fmtMonth(x.d)),[{n:"Revenue",c:'var(--ch1)',v:h.map(x=>x.rev)},{n:'Profit',c:'var(--ch2)',v:h.map(x=>x.profit)}],{label:"Monthly revenue and profit",empty:"Will be drawn once the first months close."})}
       ${tbl?`<details style="margin-top:10px"><summary class="small">Show as table</summary><div class="tw"><table><thead><tr><th>Month</th><th class="r">Revenue</th><th class="r">Profit</th><th class="r">Cash</th></tr></thead><tbody>${tbl}</tbody></table></div></details>`:''}</div></section>
     <div class="grid">
       <section class="panel"><div class="ph"><h2>Company valuation</h2></div><div class="pb">${lineChart('val',st.map(x=>fmtMonth(x.d)),[{n:"Valuation",c:'var(--ch1)',v:st.map(x=>x.v),area:true}],{label:"Valuation",h:180})}</div></section>
