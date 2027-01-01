@@ -85,7 +85,7 @@ const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none 
 const hireQ=r=>offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};
 function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
   if(r)return hireQ(r);const tg=roleTight();if(tg)return hireQ(tg.r);const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
-const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
+const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.id!=null?` data-id="${q.id}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 
 /* ---------- 3: dolu ofis ---------- */

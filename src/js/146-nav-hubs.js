@@ -124,6 +124,7 @@ function alerts(){
   if(G.aw&&G.aw.noms&&awMine().length)add('info',(LANG_EN?`You have ${awMine().length} nominations at the tech awards. The ceremony is on December 10${G.aw.camp?"; your campaign is running":"; you can run a campaign"}.`:`Teknoloji ödüllerinde ${awMine().length} adaylığın var. Tören 10 Aralık'ta${G.aw.camp?'; kampanyan sürüyor':'; kampanya yürütebilirsin'}.`),'stats:odul');
   if(!G.speed&&G.day===0)add('info',(LANG_EN?"The game is paused. Press the play button at the top or hit the space bar to start.":'Oyun duraklatılmış. Başlamak için üstteki oynat düğmesine bas ya da boşluk tuşunu kullan.'));
   if(!roles.has('design')&&!gap.some(g=>g.r==='design'))add('info',(LANG_EN?"Making an app requires design points. Hire a designer.":'Uygulama yapmak için tasarım puanı gerekir. Bir tasarımcı işe al.'),'team');
+  {const l=prodLoss();if(l)add(l.bad?'bad':'warn',l.t+'. '+l.d,'prod','ploss');}
   {const W=weakInfo();if(W)add('warn',weakTxt(W)+'. '+weakSub(W),'prod');}
   if(!G.projects.length&&!myActive().length)add('info',(LANG_EN?"Start your first Mobile App.":'İlk Mobil Uygulamanı başlat.'),'dev');
   for(const p of G.products){

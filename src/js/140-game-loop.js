@@ -27,7 +27,8 @@ function newGame(sid='free'){
   market();
   UI.draft=null;UI.tab='office';UI.selEmp=null;
 }
-function step(){if(chalOn()){rngSeed('d'+G.day);try{step0();}finally{rngFree();}chalCheck();}else if(crnOn()){const R=Math.random;try{step0();}finally{Math.random=R;}}else step0();}
+function step(){LS.on=1;LS.L.length=0;try{step1();}finally{LS.on=0;LS.L.length=0;}}
+function step1(){if(chalOn()){rngSeed('d'+G.day);try{step0();}finally{rngFree();}chalCheck();}else if(crnOn()){const R=Math.random;try{step0();}finally{Math.random=R;}}else step0();}
 function step0(){
   if(G.over||G.pending)return;
   const pm=dateOf(G.day).getMonth();

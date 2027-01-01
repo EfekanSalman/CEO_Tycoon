@@ -5,8 +5,8 @@ const isSrv=p=>!!p&&(p.cat==='saas'||p.cat==='ai');
 const srvLoadOf=(cat,units)=>units*(cat==='ai'?AI_LOAD:1);
 /* şu anki yükü yüzde 10 payla taşımak için eksik raf */
 function srvNeed(extra){const load=(G.capLoad||0)+(extra||0),cap=capacity(),lack=load*1.1-cap;if(lack>0&&load>cap)return Math.max(1,Math.ceil(lack/rackCap()));return cap<=0&&(extra||myActive().some(isSrv))?1:0;}
-/* tek seferde önerilen raf: eksik kadar, en çok nakdin yarısı kadar */
-const srvPlan=need=>Math.max(1,Math.min(500,need||1,Math.floor(G.cash*0.5/rackCost())));
+/* tek seferde önerilen raf: eksik kadar, en çok nakdin yarısı kadar; kasada 4 aylık sabit gider kalır ki öneri "nakit azaldı" uyarısını tetiklemesin */
+const srvPlan=need=>Math.max(1,Math.min(500,need||1,Math.floor(Math.min(G.cash*0.5,G.cash-fixedMonthly()*4)/rackCost())));
 const srvShort=()=>myActive().some(isSrv)&&(capacity()<=0||(G.capLoad||0)>capacity());
 function srvBtn(cls,need){const n=srvPlan(need==null?srvNeed():need),c=rackCost()*n;return `<button class="btn ${cls||'sm primary'}" data-act="rack" data-n="${n}" ${G.cash<c?'disabled':''}>${LANG_EN?`Add ${n>1?n+' racks':'rack'}`:`${n>1?n+' raf':'Raf'} ekle`} ${money(c)}</button>`;}
 const srvMsg=()=>capacity()<=0?(LANG_EN?'You have no server racks: nobody can subscribe.':'Sunucu rafın yok: kimse abone olamıyor.'):(LANG_EN?'Your servers are full: new subscribers are turned away.':'Sunucuların dolu: yeni aboneler geri çevriliyor.');

@@ -34,9 +34,11 @@ const hwBiz=()=>G.products.some(p=>p.owner==='P'&&HW.includes(p.cat)&&(p.active|
 let AP_CR=0;const critNews=(f,go)=>{AP_CR=go||'fin:genel';try{return f();}finally{AP_CR=0;}};
 function apCrit(t,go){if(!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet||!(apOn('bad')||apOn('cash')))return;const W=UI.apWhy;
   if(G.speed||UI.apRun){apStop(t,go,1);return;}
-  if(W&&W.d===G.day){if(W.go==='@karar')AP.due={t:W.t,go:W.go};UI.apWhy={t,go,d:G.day,k:1};UI.force=true;return;}
+  if(W&&W.d===G.day){/* yerini aldığı kalıcı uyarı ertesi gün gelir */if(W.k||W.go==='@karar')AP.due={t:W.t,go:W.go};UI.apWhy={t,go,d:G.day,k:1};UI.force=true;return;}
   AP.due={t,go};}
-function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,AP_CR);return;}if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
+function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,AP_CR);return;}
+  /* büyük ceza ya da tazminat: bekleme süresine takılmaz, o günkü küçük durağın önüne geçer */if(n&&n.imp&&n.k==='bad'&&apOn('bad')&&!apSkip()&&lsNews(n.t)){apCrit(n.t,n.go||navFind(n.t)||'fin:genel');return;}
+  if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
   if(!((n.k==='bad'&&apOn('bad'))||(n.k==='good'&&apOn('good'))||run))return;
   const key=(n.c||newsCat(n))+'|'+n.k,cd=AP.cd||(AP.cd={});if(!run&&cd[key]!=null&&G.day-cd[key]<AP_CD&&AP.g===G)return;
   if(!G.speed&&!UI.apRun)return;cd[key]=G.day;const L=document.getElementById('lmom');/* lansmanın kendi haberi (kötü basın puanı) kartla aynı duraktır */if(apPause(n.t,n.go||navFind(n.t))&&L&&L._n&&n.t.startsWith(L._n))UI.apWhy.lm=1;}

@@ -1516,6 +1516,9 @@ body:has(#modal .modal-bg) .lmom{display:none}
 .rq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rq-c{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .rq-c:hover{border-color:var(--pt-res)}
+/* v211: dar telefonda süs simgesi yerini şirket adına bırakır, tarih tek satırda kalır */
+.date{white-space:nowrap}
+@media (max-width:380px){.top .logo-mark{display:none}}
 </style>
 
 <header class="top" id="top">
@@ -1855,7 +1858,7 @@ function empSkill(role){const K=ESK;if(K.d!==G.day||K.n!==G.emps.length||K.c!==(
   const c=K.m[role];if(c!=null)return c;return K.m[role]=G.emps.filter(e=>e.role===role&&!e.leave).reduce((a,e)=>a+e.skill*(e.morale!=null?effMult(e):1),0);}
 const opsDefect=()=>Math.min(0.015,empSkill('ops')*0.0007);
 const leadRed=()=>(has('logi')?0.25:0)+Math.min(0.2,empSkill('ops')*0.008)+(G.furn&&G.furn.some(f=>f.t==='r_ops')?0.1:0);
-function spend(a,k){G.cash-=a;G.month[k]+=a;}
+function spend(a,k){G.cash-=a;G.month[k]+=a;if(k==='other')lsAdd(a);}
 
 const NEWS_C=[['urun',(LANG_EN?"Products":'Ürünler')],['ekip',(LANG_EN?"Team":'Ekip')],['uretim',(LANG_EN?"Production & supply":'Üretim ve tedarik')],['finans',(LANG_EN?"Finance & legal":'Finans ve hukuk')],['pazar',(LANG_EN?"Market & rivals":'Pazar ve rakipler')],['diger',(LANG_EN?"Other":'Diğer')]];
 const NEWS_RX=[['uretim',(LANG_EN?/liman|deprem|kasırga|tayfun|port|earthquake|hurricane|typhoon/i:/liman|deprem|kasırga|tayfun/i)],
@@ -4917,7 +4920,9 @@ function advTips(fresh){if(!fresh&&UI._advT&&UI._advT.d===G.day&&UI._advT.w===G.
   const revBy={};for(const p of mine){const r=isHW(p)?p.sr*p.price:p.units*revPerUser(p);revBy[p.cat]=(revBy[p.cat]||0)+r;}const rt=Object.values(revBy).reduce((a,b)=>a+b,0),topC=Object.entries(revBy).sort((a,b)=>b[1]-a[1])[0];
   if(rt>0&&topC&&topC[1]/rt>0.85&&yrs>2)add('div','growth',52,(LANG_EN?"You're standing on one leg":'Tek ayak üstündesin'),(LANG_EN?`${Math.round(topC[1]/rt*100)}% of your revenue comes from ${CATS[topC[0]].n}. One crisis or strong rival could shake everything; expand into a new category.`:`Gelirin %${Math.round(topC[1]/rt*100)}'i ${CATS[topC[0]].n} kategorisinden. Bir kriz ya da güçlü rakip her şeyi sallar; yeni bir kategoriye açıl.`),'dev',(LANG_EN?"Go to Development":'Geliştirmeye git'));
   const newCat=CAT_ORDER.find(c=>catUnlocked(c)&&catLow(c)==null&&!myActive(c).length&&!G.projects.some(p=>p.cat===c));if(newCat&&mine.length&&G.cash>1e6)add('cat','product',46,(LANG_EN?`${CATS[newCat].n} category unlocked`:`${CATS[newCat].n} kategorisi açık`),(LANG_EN?"You don't have a product in this category yet. Ecosystem links strengthen all your products.":'Bu kategoride henüz ürünün yok. Ekosistem bağlantıları bütün ürünlerini güçlendirir.'),'dev',(LANG_EN?"Go to Development":'Geliştirmeye git'));
-  const exp=mine.find(p=>{const ref=CATS[p.cat].ref,v=p.score/S(p.cat);return ref&&p.cat!=='app'&&ref*Math.pow(v,1.2)/Math.max(p.price,0.01)<0.82;});if(exp)add('price','cash',60,(LANG_EN?`${exp.name} is overpriced`:`${exp.name} pahalı kalıyor`),(LANG_EN?"Its price is high for its quality; budget buyers are walking away. Try lowering the price a bit.":'Fiyatı kalitesine göre yüksek; fiyat odaklı alıcılar uzaklaşıyor. Fiyatı biraz indirmeyi dene.'),'prod',(LANG_EN?"Adjust price":'Fiyatı ayarla'));
+  {const l=prodLoss();if(l)add('ploss','cash',l.bad?84:70,l.t,l.d,'prod',LANG_EN?'Go to Products':'Ürünlere git');}
+  {const x=profDrop();if(x&&run===Infinity)add('pdrop','cash',73,x.t,x.why,x.go,LANG_EN?'See why':'Nedenine bak');}
+  const exp=mine.find(p=>{if(lossProds().some(x=>x.p===p))return false;/* maliyetinin altında satılana indirim önerilmez */const ref=CATS[p.cat].ref,v=p.score/S(p.cat);return ref&&p.cat!=='app'&&ref*Math.pow(v,1.2)/Math.max(p.price,0.01)<0.82;});if(exp)add('price','cash',60,(LANG_EN?`${exp.name} is overpriced`:`${exp.name} pahalı kalıyor`),(LANG_EN?"Its price is high for its quality; budget buyers are walking away. Try lowering the price a bit.":'Fiyatı kalitesine göre yüksek; fiyat odaklı alıcılar uzaklaşıyor. Fiyatı biraz indirmeyi dene.'),'prod',(LANG_EN?"Adjust price":'Fiyatı ayarla'));
   if(m.profit>0&&G.cash>Math.max(5e6,(m.rev-m.profit)*14))add('idlecash','growth',50,(LANG_EN?"Your cash is sitting idle":'Nakdin boşta duruyor'),(LANG_EN?`${money(G.cash)} in cash isn't turning into growth. Consider investing in a new product, research, a factory, or a region.`:`${money(G.cash)} nakit büyümeye dönüşmüyor. Yeni bir ürün, araştırma, fabrika ya da bölge yatırımı düşün.`),'map',(LANG_EN?"See options":'Seçeneklere bak'));
   if(G.debt>0&&G.cash>G.debt*3&&m.profit>0)add('debt','cash',48,(LANG_EN?"Pay off your debt":'Borcunu kapat'),(LANG_EN?"Your cash is three times your debt. Instead of paying interest, you could pay off the loan.":'Nakdin borcunun üç katı. Faiz ödemeye devam etmek yerine krediyi kapatabilirsin.'),'fin:genel',(LANG_EN?"Go to Finance":'Finansa git'));
   const near=G.projects.find(p=>!p.upd&&!p.idea&&!p.ev&&projFrac(p)>0.5&&G.brand>=15);if(near)add('stage','brand',44,(LANG_EN?`Plan a launch for ${near.name}`:`${near.name} için lansman planla`),(LANG_EN?"A stage event or keynote clearly boosts sales in a product's first 60 days; a strong presentation on stage amplifies the effect.":'Sahne etkinliği ya da keynote ürünün ilk 60 gününde satışları belirgin artırır; sahnede iyi bir sunum etkiyi büyütür.'),'dev',(LANG_EN?"Go to project":'Projeye git'));
@@ -6143,6 +6148,7 @@ function nmQuick(x){
     if(id==='office'){const o=offNext();return o&&G.cash>=o.c*2?{act:o.a,lab:`${o.lab} ${money(o.c)}`}:null;}
     return null;}
   if(x.q==='idle')return idleQ();
+  if(x.q==='ploss'){const l=prodLoss();return l?plossQ(l):null;}
   if(x.q==='promo'){const n=G.emps.filter(e=>e.readySince!=null&&canPromote(e).ok).length;return n?{act:'nmpromo',lab:(LANG_EN?`Promote (${n})`:`Terfi et (${n})`)}:null;}
   if(x.q==='rack'){const n=srvPlan(srvNeed()),c=rackCost()*n;return G.cash>=c?{act:'rack',n,lab:LANG_EN?`Add ${n>1?n+' racks':'rack'} ${money(c)}`:`${n>1?n+' raf':'Raf'} ekle ${money(c)}`}:null;}
   if(x.q==='quit')return ev();
@@ -6150,14 +6156,14 @@ function nmQuick(x){
   return null;}
 function nmItems(){const out=[];const ic=ibCount();
   if(ic)out.push({k:'dec',sev:'bad',score:200,t:(LANG_EN?`${ic} decisions pending`:`${ic} karar bekliyor`),d:G.pending&&!G.pending.ib?(LANG_EN?"An urgent decision paused the game.":'Acil bir karar oyunu durdurdu.'):(LANG_EN?"Decide before time runs out; otherwise the default option applies.":'Süresi dolmadan karar ver; dolarsa varsayılan seçenek uygulanır.'),qa:G.pending&&!G.pending.ib?{act:'evopen',lab:(LANG_EN?"Decide":'Karar ver')}:{act:'ibbox',lab:(LANG_EN?"Review decisions":'Kararlara bak')}});
-  for(const a of alerts()){/* "Müh. " kısaltması cümle sonu değildir */a.t=a.t.replace(/(Müh|Eng)\. /g,'$1.\u00a0');const i=a.t.indexOf('. ');out.push({k:'al',sev:a.s,score:a.s==='bad'?92:a.s==='warn'?62:28,t:i>0&&i<a.t.length-2?a.t.slice(0,i):a.t.replace(/\.$/,''),d:i>0&&i<a.t.length-2?a.t.slice(i+2):'',go:a.tab||null,q:a.q});}
-  if(G.adv&&!G.adv.off)for(const t of advTips())if(!(t.id==='office'&&!offFull())/* öneri gün boyu saklanır; yer açıldıysa düşer */&&(t.id==='ipo'||t.id==='resslow'||!out.some(o=>o.k==='al'&&o.go&&o.go===t.go&&o.score>=t.score)))out.push({k:'adv',sev:t.score>=80?'bad':t.score>=60?'warn':'info',score:t.score,t:t.t,d:t.d,go:t.go,btn:t.btn,id:t.id,cat:t.cat});
+  for(const a of alerts()){/* "Müh. " kısaltması cümle sonu değildir */a.t=a.t.replace(/(Müh|Eng)\. /g,'$1.\u00a0');const i=a.t.indexOf('. ');out.push({k:'al',sev:a.s,score:a.s==='bad'?(a.q==='ploss'?94:92)/* süren para kaybı öndedir */:a.s==='warn'?62:28,t:i>0&&i<a.t.length-2?a.t.slice(0,i):a.t.replace(/\.$/,''),d:i>0&&i<a.t.length-2?a.t.slice(i+2):'',go:a.tab||null,q:a.q});}
+  if(G.adv&&!G.adv.off)for(const t of advTips())if(!(t.id==='office'&&!offFull())/* öneri gün boyu saklanır; yer açıldıysa düşer */&&t.id!=='ploss'/* uyarı olarak zaten listede */&&(t.id==='ipo'||t.id==='resslow'||!out.some(o=>o.k==='al'&&o.go&&o.go===t.go&&o.score>=t.score)))out.push({k:'adv',sev:t.score>=80?'bad':t.score>=60?'warn':'info',score:t.score,t:t.t,d:t.d,go:t.go,btn:t.btn,id:t.id,cat:t.cat});
   out.sort((a,b)=>b.score-a.score);const seen=new Set(),top=[],rest=[];
   for(const x of out){const key=x.go||x.t;if(top.length<3&&!seen.has(key)&&x.score>=40){seen.add(key);top.push(x);}else rest.push(x);}
   return {top,rest};}
 function vNextMove(){const {top,rest}=nmItems(),V=G.adv,adv=V&&!V.off,A=adv?ADV[V.who]||ADV.ayla:null;
   const lead=top.find(x=>x.k==='adv'),say=adv?(top.length?(lead?A.say[lead.cat]:(LANG_EN?"Let's look at these first.":'Önce şunlara bakalım.')):A.hi):'';
-  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&(q.act==='tab'||q.act==='devnew'))?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
+  const btns=x=>{const q=nmQuick(x);return `${q?`<button class="btn sm primary" data-act="${q.act}"${q.rid?` data-rid="${q.rid}"`:''}${q.r?` data-r="${q.r}"`:''}${q.n?` data-n="${q.n}"`:''}${q.id!=null?` data-id="${q.id}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`:''}${x.go&&!(q&&(q.act==='tab'||q.act==='devnew'))?`<button class="btn sm ${q?'ghost':''}" data-act="tab" data-tab="${x.go}">${q?(LANG_EN?"Go":'Git'):esc(x.btn||leafName(x.go))+' →'}</button>`:''}`;};
   /* görsel modda satır: konu simgesi + başlık; başlığa dokununca açıklaması açılır */
   const vr=visOn(),row=x=>{const on=vr&&UI.nmd===x.t;return `<div class="nm-row s-${x.sev}"><span class="nm-ic" aria-hidden="true">${vr?(x.go?leafIc(opLeaf(x.go)):icP(OP_IC.ask)):x.sev==='bad'?'!':x.sev==='warn'?'•':'i'}</span><div class="nm-tx">${vr&&x.d?`<button class="nm-t" data-act="nmd" data-k="${esc(x.t)}" aria-expanded="${on}">${esc(x.t)}</button>`:`<b>${esc(x.t)}</b>`}${x.d&&(!vr||on)?`<span class="small muted nm-d">${esc(x.d)}</span>`:''}</div><div class="nm-act">${btns(x)}</div></div>`;};
   return (LANG_EN?`<section class="panel nm-panel"><div class="ph"><div class="row" style="gap:12px;flex-wrap:nowrap;min-width:0">${adv?advAvatar(V.who,40):''}<div style="min-width:0"><h2>Next move</h2><span class="sub">${adv?`${esc(A.n.split(' ')[0])}: ${esc(say)}`:"By priority"}</span></div></div><span class="row" style="gap:6px">${aiOn()?"<button class=\"btn sm\" data-act=\"ask\">Ask Ayla</button>":''}${adv?"<button class=\"btn sm ghost\" data-act=\"advopen\">Advisor</button>":''}</span></div>
@@ -6323,13 +6329,15 @@ function pageSum(){if(!G||G.over)return '';const L=curLeaf().leaf;try{
   if(L==='prod'){const A=myActive();if(!A.length)return '';const m=monthlyEst(),old=A.slice().sort((a,b)=>a.score/S(a.cat)-b.score/S(b.cat))[0],ov=old.score/S(old.cat),bug=A.slice().sort((a,b)=>(b.bugs||0)-(a.bugs||0))[0];
     const busy=p=>G.projects.some(x=>x.upd&&x.upd.pid===p.id);
     if(srvShort())return psumCard(srvMsg(),(LANG_EN?'Your web and AI services run on servers.':'Web servisi ve yapay zekâ hizmeti sunucuda çalışır.'),srvBtn(),'bad');
-    const wk=weakAsked()||weakInfo();if(wk)return psumCard(weakTxt(wk),weakSub(wk),weakBtns(wk),'warn');
+    const ask=weakAsked(),ls=ask?null:prodLoss();if(ls)return plossCard(ls);
+    const wk=ask||weakInfo();if(wk)return psumCard(weakTxt(wk),weakSub(wk),weakBtns(wk),'warn');
     if(ov<0.8&&!busy(old))return psumCard((LANG_EN?`${esc(old.name)} is aging: freshness ${Math.round(ov*100)}%`:`${esc(old.name)} eskiyor: güncelliği %${Math.round(ov*100)}`),(LANG_EN?"Without an update, market share will keep eroding.":'Güncelleme yapmazsan pazar payı erimeye devam eder.'),(LANG_EN?`<button class="btn sm primary" data-act="updopen" data-id="${old.id}">Update</button>`:`<button class="btn sm primary" data-act="updopen" data-id="${old.id}">Güncelle</button>`),'warn');
     if((bug.bugs||0)>20&&!busy(bug))return psumCard((LANG_EN?`${Math.round(bug.bugs)} open bugs in ${esc(bug.name)}`:`${esc(bug.name)} ürününde ${Math.round(bug.bugs)} açık hata`),(LANG_EN?"Bugs are hurting satisfaction and social media. A small update fixes half of them.":'Hatalar memnuniyeti ve sosyal medyayı vuruyor. Küçük bir güncelleme hataların yarısını kapatır.'),(LANG_EN?`<button class="btn sm primary" data-act="updopen" data-id="${bug.id}">Plan update</button>`:`<button class="btn sm primary" data-act="updopen" data-id="${bug.id}">Güncelleme planla</button>`),'warn');
     return psumCard((LANG_EN?`${A.length} products on the market; ${m.profit>=0?"in profit":"losing money"} this month: ${money(Math.abs(m.profit))}`:`${A.length} ürün piyasada; şirket bu ay ${money(Math.abs(m.profit))} ${m.profit>=0?'kârda':'zararda'}`),(LANG_EN?`Your oldest product is ${esc(old.name)} (freshness ${Math.round(ov*100)}%).`:`En eski ürünün ${esc(old.name)} (güncellik %${Math.round(ov*100)}).`),'',m.profit>=0?'ok':'info');}
   if(L==='mfg'){const H=myActive().filter(p=>isHW(p));if(!H.length)return '';const sh=H.find(p=>p.short&&p.short.length),cp=H.find(p=>p.capShort);
     if(sh)return psumCard((LANG_EN?`Parts missing for ${esc(sh.name)}: ${esc(keyLabel(sh.short[0]))}`:`${esc(sh.name)} için parça eksik: ${esc(keyLabel(sh.short[0]))}`),(LANG_EN?"Production is halted until parts arrive; sales are slipping away.":'Parça gelene kadar üretim duruyor; satışlar kaçıyor.'),(LANG_EN?"<button class=\"btn sm primary\" data-act=\"tab\" data-tab=\"supply:satin\">Go to Purchasing</button>":'<button class="btn sm primary" data-act="tab" data-tab="supply:satin">Satın almaya git</button>'),'bad');
     if(cp)return psumCard((LANG_EN?`${esc(cp.name)}: not enough production capacity`:`${esc(cp.name)}: üretim kapasitesi yetmiyor`),(LANG_EN?"Demand exceeds production. Consider a new line or factory; the factories section is below.":'Talep üretimi aşıyor. Yeni hat ya da fabrika kurmayı düşün; aşağıda fabrikalar bölümü var.'),'','warn');
+    {const l=prodLoss();if(l&&isHW(l.p))return plossCard(l);}
     return psumCard((LANG_EN?`Production normal: ${H.length} products, ~${num(Math.round(H.reduce((a,p)=>a+(p.made||0),0)))} units/month`:`Üretim normal: ${H.length} ürün, ayda ~${num(Math.round(H.reduce((a,p)=>a+(p.made||0),0)))} adet`),(LANG_EN?"Parts inventory and facilities look sufficient.":'Parça stokları ve tesisler yeterli görünüyor.'),'','ok');}
   if(L==='market:pay'){const A=myActive();if(!A.length)return '';let best=null;
     for(const cat of [...new Set(A.map(p=>p.cat))]){const by={};for(const p of G.products)if(p.active&&p.cat===cat)by[p.owner]=(by[p.owner]||0)+(p.share||0);const me=by.P||0;delete by.P;const R=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];const gap=(R?R[1]:0)-me;if(!best||gap>best.gap)best={cat,me,R,gap};}
@@ -6348,9 +6356,9 @@ function pageSum(){if(!G||G.over)return '';const L=curLeaf().leaf;try{
     const r=nmRes();return psumCard((LANG_EN?"Research is idle":'Araştırma boşta'),r?(LANG_EN?`My pick: ${esc(r.n)} (${money(resCostOf(r))}).`:`Önerim: ${esc(r.n)} (${money(resCostOf(r))}).`):(LANG_EN?"No affordable research.":'Uygun fiyatlı araştırma yok.'),r?(LANG_EN?`<button class="btn sm primary" data-act="research" data-rid="${r.id}">Start: ${esc(r.n)}</button>`:`<button class="btn sm primary" data-act="research" data-rid="${r.id}">Başlat: ${esc(r.n)}</button>`):'','warn');}
   if(L==='fin:genel'){const m=monthlyEst(),run=m.profit<0?G.cash/-m.profit:Infinity,val=valuation(),i=ROUNDS.findIndex((r,j)=>!G.rounds[r.id]&&(j===0||G.rounds[ROUNDS[j-1].id])),r=ROUNDS[i];
     const lock=r?rndWait(r.id):0,ok=r&&val>=r.min&&!lock,want=ipoSoon()?ipoStep():null;
-const ls=lossInfo(),rich=cashRich(),T=LANG_EN,mo=run>=99?'99+':Math.max(0,Math.floor(run)),head=run===Infinity?(T?`Company is profitable: ${money(m.profit)} this month`:`Şirket kârda: bu ay ${money(m.profit)}`):ls?(T?`Losing ${money(ls.avg)} a month; cash lasts ${mo} months`:`Ayda ortalama ${money(ls.avg)} zarar; nakit ${mo} ay yetiyor`):(T?`Cash lasts ${mo} months`:`Nakit ${mo} ay yetiyor`);
+const ls=lossInfo(),pd=ls?null:profDrop(),rich=cashRich(),T=LANG_EN,mo=run>=99?'99+':Math.max(0,Math.floor(run)),head=run===Infinity&&pd?pd.t:run===Infinity?(T?`Company is profitable: ${money(m.profit)} this month`:`Şirket kârda: bu ay ${money(m.profit)}`):ls?(T?`Losing ${money(ls.avg)} a month; cash lasts ${mo} months`:`Ayda ortalama ${money(ls.avg)} zarar; nakit ${mo} ay yetiyor`):(T?`Cash lasts ${mo} months`:`Nakit ${mo} ay yetiyor`);
     const rt=r&&lock&&val>=r.min?(T?`Next round ${r.n}: funds will meet in ${daysTxt(lock)}.`:`Sonraki tur ${r.n}: fonlar ${daysTxt(lock)} sonra görüşür.`):!r?(T?"You've completed every funding round.":'Bütün yatırım turlarını tamamladın.'):!ok?(T?`Next round ${r.n}: valuation threshold ${money(r.min)}, currently ${money(val)}.${lock?` Funds will meet in ${daysTxt(lock)}.`:''}`:`Sonraki tur ${r.n}: değerleme eşiği ${money(r.min)}, şu an ${money(val)}.${lock?` Fonlar ${daysTxt(lock)} sonra görüşür.`:''}`):(T?`Next round ${r.n}: about ${money(roundAmt(r))} for ${rndPctTxt(r)} of the company.${want?` Needed for your "Go public" goal; ${daysTxt(want.days)} left.`:rich?' You have enough cash, so there is no hurry.':''}`:`Sonraki tur ${r.n}: ${rndPctTxt(r)} hisse için yaklaşık ${money(roundAmt(r))}.${want?` Halka arz hedefin için gerekli; ${daysTxt(want.days)} kaldı.`:rich?' Nakdin yeterli, acelesi yok.':''}`);
-    return psumCard(head,(ls?ls.why+' ':'')+rt,ok?`<button class="btn sm ${rich&&!want?'':'primary'}" data-act="${r.id==='ipo'?'round':'pitchopen'}" data-rid="${r.id}">${r.id==='ipo'?(T?'Go public':'Halka arz ol'):T?'Pitch investors':'Yatırımcı sunumu yap'}</button>`:'',run<6||(ls&&ls.sev==='bad')?'bad':run===Infinity?'ok':ls?'warn':'info');}
+    return psumCard(head,(ls?ls.why+' ':pd?(run===Infinity?'':pd.t+'. ')+pd.why+' ':'')+rt,ok?`<button class="btn sm ${rich&&!want?'':'primary'}" data-act="${r.id==='ipo'?'round':'pitchopen'}" data-rid="${r.id}">${r.id==='ipo'?(T?'Go public':'Halka arz ol'):T?'Pitch investors':'Yatırımcı sunumu yap'}</button>`:'',run<6||(ls&&ls.sev==='bad')?'bad':run===Infinity&&!pd?'ok':ls||pd?'warn':'info');}
   if(L==='infra:ofis'){const es=G.emps.length,cap=officeCap();
     if(srvShort())return psumCard(srvMsg(),(LANG_EN?`${G.racks} racks now; about ${srvNeed()} more needed.`:`Şu an ${G.racks} raf var; yaklaşık ${srvNeed()} raf daha gerekiyor.`),srvBtn(),'bad');
     return psumCard((LANG_EN?`Office ${es}/${cap} full · ${G.racks} server racks`:`Ofis ${es}/${cap} dolu · ${G.racks} sunucu rafı`),es>=cap?(LANG_EN?"Office full: move to a bigger office or add a floor.":'Ofis dolu: büyük ofise taşın ya da kat ekle.'):(LANG_EN?"Server capacity is sufficient.":'Sunucu kapasiten yeterli.'),es>=cap?offBtn():'',es>=cap?'warn':'ok');}
@@ -9079,9 +9087,11 @@ const hwBiz=()=>G.products.some(p=>p.owner==='P'&&HW.includes(p.cat)&&(p.active|
 let AP_CR=0;const critNews=(f,go)=>{AP_CR=go||'fin:genel';try{return f();}finally{AP_CR=0;}};
 function apCrit(t,go){if(!G||G.over||(typeof WI!=='undefined'&&WI.on)||UI.quiet||!(apOn('bad')||apOn('cash')))return;const W=UI.apWhy;
   if(G.speed||UI.apRun){apStop(t,go,1);return;}
-  if(W&&W.d===G.day){if(W.go==='@karar')AP.due={t:W.t,go:W.go};UI.apWhy={t,go,d:G.day,k:1};UI.force=true;return;}
+  if(W&&W.d===G.day){/* yerini aldığı kalıcı uyarı ertesi gün gelir */if(W.k||W.go==='@karar')AP.due={t:W.t,go:W.go};UI.apWhy={t,go,d:G.day,k:1};UI.force=true;return;}
   AP.due={t,go};}
-function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,AP_CR);return;}if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
+function apNews(n){if(AP_CR&&n&&n.imp){apCrit(n.t,AP_CR);return;}
+  /* büyük ceza ya da tazminat: bekleme süresine takılmaz, o günkü küçük durağın önüne geçer */if(n&&n.imp&&n.k==='bad'&&apOn('bad')&&!apSkip()&&lsNews(n.t)){apCrit(n.t,n.go||navFind(n.t)||'fin:genel');return;}
+  if(apSkip()||!n||!n.imp||(AP_HW&&!hwBiz()))return;const run=!!UI.apRun;
   if(!((n.k==='bad'&&apOn('bad'))||(n.k==='good'&&apOn('good'))||run))return;
   const key=(n.c||newsCat(n))+'|'+n.k,cd=AP.cd||(AP.cd={});if(!run&&cd[key]!=null&&G.day-cd[key]<AP_CD&&AP.g===G)return;
   if(!G.speed&&!UI.apRun)return;cd[key]=G.day;const L=document.getElementById('lmom');/* lansmanın kendi haberi (kötü basın puanı) kartla aynı duraktır */if(apPause(n.t,n.go||navFind(n.t))&&L&&L._n&&n.t.startsWith(L._n))UI.apWhy.lm=1;}
@@ -9149,8 +9159,8 @@ const isSrv=p=>!!p&&(p.cat==='saas'||p.cat==='ai');
 const srvLoadOf=(cat,units)=>units*(cat==='ai'?AI_LOAD:1);
 /* şu anki yükü yüzde 10 payla taşımak için eksik raf */
 function srvNeed(extra){const load=(G.capLoad||0)+(extra||0),cap=capacity(),lack=load*1.1-cap;if(lack>0&&load>cap)return Math.max(1,Math.ceil(lack/rackCap()));return cap<=0&&(extra||myActive().some(isSrv))?1:0;}
-/* tek seferde önerilen raf: eksik kadar, en çok nakdin yarısı kadar */
-const srvPlan=need=>Math.max(1,Math.min(500,need||1,Math.floor(G.cash*0.5/rackCost())));
+/* tek seferde önerilen raf: eksik kadar, en çok nakdin yarısı kadar; kasada 4 aylık sabit gider kalır ki öneri "nakit azaldı" uyarısını tetiklemesin */
+const srvPlan=need=>Math.max(1,Math.min(500,need||1,Math.floor(Math.min(G.cash*0.5,G.cash-fixedMonthly()*4)/rackCost())));
 const srvShort=()=>myActive().some(isSrv)&&(capacity()<=0||(G.capLoad||0)>capacity());
 function srvBtn(cls,need){const n=srvPlan(need==null?srvNeed():need),c=rackCost()*n;return `<button class="btn ${cls||'sm primary'}" data-act="rack" data-n="${n}" ${G.cash<c?'disabled':''}>${LANG_EN?`Add ${n>1?n+' racks':'rack'}`:`${n>1?n+' raf':'Raf'} ekle`} ${money(c)}</button>`;}
 const srvMsg=()=>capacity()<=0?(LANG_EN?'You have no server racks: nobody can subscribe.':'Sunucu rafın yok: kimse abone olamıyor.'):(LANG_EN?'Your servers are full: new subscribers are turned away.':'Sunucuların dolu: yeni aboneler geri çevriliyor.');
@@ -9369,7 +9379,7 @@ const startGapTxt=r=>LANG_EN?`A new project needs a ${roleLc(r)}; there is none 
 const hireQ=r=>offFull()?{act:'tab',tab:'infra:ofis',lab:LANG_EN?'Expand office':'Ofisi büyüt'}:{act:'candgo',r,lab:roleLab(r)};
 function idleQ(){const g=roleGap()[0],r=g?g.r:startGap(),n=idleFitN();if(n)return {act:'nmassign',lab:LANG_EN?`Assign ${n} to projects`:`${n} kişiyi ata`};
   if(r)return hireQ(r);const tg=roleTight();if(tg)return hireQ(tg.r);const ir=G.res.active&&idleLocked()?idleRes():null;if(ir&&ir.st==='queue'&&rqCan(ir.r.id))return {act:'resq',rid:ir.r.id,lab:(LANG_EN?'Queue: ':'Sıraya al: ')+ir.r.n};const k=idleGo();return k[0]==='dev'?{act:'devnew',lab:k[1]}:{act:'tab',tab:k[0],lab:k[1]};}
-const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
+const qBtn=(q,cls)=>`<button class="btn sm ${cls||'primary'}" data-act="${q.act}"${q.r?` data-r="${q.r}"`:''}${q.id!=null?` data-id="${q.id}"`:''}${q.rid?` data-rid="${q.rid}"`:''}${q.tab?` data-tab="${q.tab}"`:''}>${esc(q.lab)}</button>`;
 const idlePay=()=>G.emps.filter(idle).reduce((a,e)=>a+e.salary,0);
 
 /* ---------- 3: dolu ofis ---------- */
@@ -9496,6 +9506,41 @@ const hireBtn=r=>qBtn(hireQ(r));
 /* bir aydır süren darboğaz oyunu durdurur, 180 günde bir. Aynı günlerde "duran proje" için ayrıca durmaz */
 function tightStop(due){const x=roleTight(),B=AP.tg||(AP.tg={});if(!x){B.r=null;return false;}if(B.r!==x.r){B.r=x.r;B.d=G.day;}if(!apOn('gap')||G.day-B.d<30||(B.at&&B.at[x.r]!=null&&G.day-B.at[x.r]<180))return false;
   if(!apPause(tightTxt(x)+'.','@al',1))return false;(B.at||(B.at={}))[x.r]=G.day;for(const q of due||[])AP.stS[q.id]=G.day-76;return true;}
+/* ============================== KÂR İŞARETLERİ (v211) ==============================
+   Büyük tek seferlik kayıp, maliyetinin altında satılan ürün ve sert kâr düşüşü oyuncuya söylenir. Benzetimin kurallarını değiştirmez. */
+
+/* ---------- 1: büyük tek seferlik kayıp ---------- */
+/* günlük adımda (oyuncunun kendi kararı dışında) çıkan, nakdin en az %5'i kadar ceza ve tazminatlar */
+const LS={on:0,L:[]};
+const lsAdd=a=>{if(LS.on&&a>=Math.max(20e3*infl(),(Math.max(0,G.cash)+a)*0.05))LS.L.push(a);};
+const lsNews=t=>LS.L.some(a=>t.includes(money(a)));
+
+/* ---------- 2: zararına satılan ürün ---------- */
+const prodUC=p=>isHW(p)?(p.fg>1?p.fgv/p.fg:estUC(p.cat,p.spec,p.plan.site)):p.unitCost;
+const PL={g:null,k:'',L:[]};
+/* en çok kaybettiren önce; yeni çıkan ürünün ilk haftası ve gelirin yüzde birinden küçük kayıp sayılmaz */
+function lossProds(){const A=myActive(),k=G.day+'|'+A.map(p=>p.id+':'+p.price+':'+Math.round(p.fg||0)).join();if(PL.g===G&&PL.k===k)return PL.L;
+  const rev=A.reduce((a,p)=>a+prodRev(p),0),lim=Math.max(3e3*infl(),rev*0.01);
+  PL.g=G;PL.k=k;PL.L=A.filter(p=>G.day-p.launch>=7).map(p=>({p,mp:deskProdMp(p)})).filter(x=>-x.mp>=lim).sort((a,b)=>a.mp-b.mp);return PL.L;}
+function prodLoss(){const L=lossProds(),x=L[0];if(!x)return null;const T=LANG_EN,p=x.p,l=-x.mp,uc=prodUC(p),hw=isHW(p),all=L.reduce((a,y)=>a-y.mp,0),n=L.length-1,lock=p.priceLock>G.day,
+    need=Math.max(roundP(p.cat,uc*1.1),SUBP(p.cat)?0:Math.ceil(uc)),rev=myActive().reduce((a,q)=>a+prodRev(q),0),more=n?(T?` ${n} more product${n>1?'s':''} sell${n>1?'':'s'} at a loss too (${money(all)} a month in total).`:` ${n} ürün daha zararına satılıyor (toplam ayda ${money(all)}).`):'';
+  const d=(hw?(T?`It costs ${money(uc)} to make and sells for ${money(p.price)}.`:`Birim maliyeti ${money(uc)}, satış fiyatı ${money(p.price)}.`):(T?`Each user costs ${money(uc)} a month and brings in ${money(revPerUser(p))}.`:`Kullanıcı başına ayda maliyet ${money(uc)}, gelir ${money(revPerUser(p))}.`))
+    +(lock?(T?` You can't raise prices until ${fmtDate(p.priceLock)}; consider withdrawing it.`:` ${fmtDate(p.priceLock)} tarihine kadar zam yasak; satıştan çekmeyi düşün.`):hw?(T?` Raise the price to at least ${money(need)} or withdraw it.`:` Fiyatı en az ${money(need)} yap ya da satıştan çek.`):(T?' Raise the price, change the pricing model or withdraw it.':' Fiyatı ya da fiyat modelini değiştir, olmazsa satıştan çek.'))+more;
+  return {id:p.id,p,l,all,bad:all>=rev*0.08||all>=Math.max(0,monthlyEst().profit)*0.15,t:T?`${p.name} sells at a loss: ${money(l)} a month`:`${p.name} zararına satılıyor: ayda ${money(l)}`,d};}
+const plossQ=x=>({act:'pdet',id:x.id,lab:LANG_EN?'Adjust price':'Fiyatı ayarla'});
+const plossCard=x=>psumCard(esc(x.t),esc(x.d),qBtn(plossQ(x)),x.bad?'bad':'warn');
+
+/* ---------- 3: sert kâr düşüşü ---------- */
+/* geçen ayın kârı önceki altı ayın ortalamasının %60'ının altında ve bu ay da toparlanmamış; en çok kötüleşen kalem nedeni verir */
+const PD_KEYS=[['salary','team:ekip','salaries','maaşlar'],['rent','fin:genel','rent and regional costs','kira ve bölge giderleri'],['infra','infra:ofis','servers and infrastructure','sunucu ve altyapı'],['fact','mfg','factories','fabrikalar'],['interest','fin:genel','interest','faiz'],['other','fin:genel','other costs (tax, fines, marketing)','diğer giderler (vergi, ceza, pazarlama)']];
+function profDrop(){const H=G.hist;if(H.length<5)return null;const z=H[H.length-1],B=H.slice(-7,-1),av=f=>B.reduce((a,h)=>a+(f(h)||0),0)/B.length,base=av(h=>h.profit),now=z.profit;
+  if(base<20e3*infl()||now>base*0.6||monthlyEst().profit>base*0.75)return null;
+  const T=LANG_EN,M=h=>h.m||{},C=PD_KEYS.map(([k,go,e,t])=>({k,go,n:T?e:t,a:av(h=>M(h)[k]),b:M(z)[k]||0})),pc=h=>(M(h).supply||0)+(M(h).prod||0);
+  C.push({k:'cost',go:'prod',n:T?'product and parts costs':'üretim ve parça giderleri',a:av(pc),b:pc(z)},{k:'rev',go:'prod',n:T?'revenue':'satış geliri',a:z.rev,b:av(h=>h.rev)});
+  for(const c of C)c.x=c.b-c.a;const w=C.sort((a,b)=>b.x-a.x)[0],r=w.k==='rev',mo=dateOf(z.d-15).getMonth();
+  const why=r?(T?`Main reason: revenue fell from ${money(w.b)} to ${money(w.a)}.`:`Asıl neden: satış geliri ${money(w.b)} → ${money(w.a)}.`)+(mo<2?(T?' Demand is always weaker after the holidays.':' Yılbaşından sonra talep her yıl düşer.'):'')
+    :(T?`Main reason: ${w.n} rose from ${money(w.a)} to ${money(w.b)}.`:`Asıl neden: ${w.n} ${money(w.a)} → ${money(w.b)}.`);
+  return {base,now,p:1-now/base,k:w.k,go:w.go,why,t:T?`Monthly profit dropped: ${money(base)} → ${money(now)}`:`Aylık kâr düştü: ${money(base)} → ${money(now)}`};}
 /* ============================== TEARDOWN ============================== */
 /* Rakip ürün sökümü (Ar-Ge → Ürün sökümü): rakibin piyasadaki ürünü satın alınır ve laboratuvarda sökülür.
    Rapor: gerçek güncellik, birim maliyet ve marj, tasarım odağı, en güçlü ve en zayıf yönü, en çok sevdiği kitle.
@@ -11830,9 +11875,12 @@ const ACT_DEM={
   cash:{n:(LANG_EN?"Distribute 30% of cash to shareholders":'Nakdin %30\'unu hissedarlara dağıt'),ok:()=>G.cash>5e6,run(){const d=G.cash*0.3;G.cash-=d;G.wealth=(G.wealth||0)+d*G.equity;news((LANG_EN?`At the activist's demand, a special dividend of ${money(d)} was paid (your share: ${money(d*G.equity)}).`:`Aktivistin talebiyle ${money(d)} özel temettü dağıtıldı (payına ${money(d*G.equity)}).`),'',true);}},
   cut:{n:(LANG_EN?"Shut down the weakest product line":'En zayıf ürün hattını kapat'),ok:()=>myActive().length>=3,run(){const w=myActive().slice().sort((a,b)=>a.share-b.share||a.units-b.units)[0];if(w){w.active=false;news((LANG_EN?`At the activist's demand, ${w.name} was pulled from the market.`:`Aktivistin talebiyle ${w.name} piyasadan çekildi.`),'bad',true);}}},
 };
+/* talebin bedeli: kaç para, kaç kişi, hangi ürün */
+const ACT_AMT={cost:()=>{const n=Math.min(Math.floor(G.emps.length*0.1),G.emps.filter(e=>!e.founder).length);return LANG_EN?`${n} people`:`${n} kişi`;},cash:()=>money(G.cash*0.3),cut:()=>{const w=myActive().slice().sort((a,b)=>a.share-b.share||a.units-b.units)[0];return w?w.name:'';}};
+const actAmt=k=>{const a=ACT_AMT[k]();return a?` (${a})`:'';};const actTxt=k=>ACT_DEM[k].n+actAmt(k);
 const ACT_EV={id:'activist',w:0,choice:true,cond:()=>false,
-  view:d=>{const A=G.pub&&G.pub.act,D=ACT_DEM[d.dem];return {t:(LANG_EN?"Activist investor at the gates":'Aktivist yatırımcı kapıda'),b:(LANG_EN?`${A?A.n:"A fund"} has built up a ${Math.round((A?A.stake:0.07)*100)}% stake and published an open letter: "${D.n}." ${d.tsr<0?`The stock fell ${Math.round(-d.tsr*100)}% over the past year; the fund argues management has failed to create value.`:"The fund argues investor confidence has fallen and the stock is far below its potential."}`:`${A?A.n:'Bir fon'} şirketin %${Math.round((A?A.stake:0.07)*100)}'ini topladı ve açık mektup yayımladı: "${D.n}." ${d.tsr<0?`Hisse son bir yılda %${Math.round(-d.tsr*100)} düştü; fon yönetimin değer yaratamadığını savunuyor.`:'Fon, yatırımcı güveninin düştüğünü ve hissenin potansiyelinin çok altında kaldığını savunuyor.'}`),
-    o:[{t:(LANG_EN?"Accept the demand":'Talebi kabul et'),d:(LANG_EN?`${D.n}. The stock recovers and the board is pleased; the fund exits within a year.`:`${D.n}. Hisse toparlanır, kurul memnun olur; fon bir yıl içinde çekilir.`)},
+  view:d=>{const A=G.pub&&G.pub.act,D={n:actTxt(d.dem)};return {t:(LANG_EN?"Activist investor at the gates":'Aktivist yatırımcı kapıda'),b:(LANG_EN?`${A?A.n:"A fund"} has built up a ${Math.round((A?A.stake:0.07)*100)}% stake and published an open letter: "${D.n}." ${d.tsr<0?`The stock fell ${Math.round(-d.tsr*100)}% over the past year; the fund argues management has failed to create value.`:"The fund argues investor confidence has fallen and the stock is far below its potential."}`:`${A?A.n:'Bir fon'} şirketin %${Math.round((A?A.stake:0.07)*100)}'ini topladı ve açık mektup yayımladı: "${D.n}." ${d.tsr<0?`Hisse son bir yılda %${Math.round(-d.tsr*100)} düştü; fon yönetimin değer yaratamadığını savunuyor.`:'Fon, yatırımcı güveninin düştüğünü ve hissenin potansiyelinin çok altında kaldığını savunuyor.'}`),
+    o:[{t:(LANG_EN?"Accept the demand":'Talebi kabul et')+actAmt(d.dem),d:(LANG_EN?`${D.n}. The stock recovers and the board is pleased; the fund exits within a year.`:`${D.n}. Hisse toparlanır, kurul memnun olur; fon bir yıl içinde çekilir.`)},
       {t:(LANG_EN?"Give them a board seat":'Yönetim kurulunda koltuk ver'),d:(LANG_EN?"The demand is put off for now. The fund stays on the board for two years; in bad quarters, board confidence drops extra.":'Talep şimdilik ertelenir. Fon kurulda iki yıl kalır; kötü çeyreklerde kurulun güveni ekstra düşer.')},
       {t:(LANG_EN?`Launch a proxy fight (${money(1.5e6*infl())})`:`Vekalet savaşına gir (${money(1.5e6*infl())})`),d:(LANG_EN?`Rally shareholder votes. Your chance of winning is currently about ${Math.round(shFightP()*100)}%. If you lose, the demand is carried out, the fund joins the board and confidence is shaken.`:`Hissedarların oyunu topla. Kazanma ihtimalin şu an yaklaşık %${Math.round(shFightP()*100)}. Kaybedersen talep uygulanır, fon kurula girer ve güven sarsılır.`)}]};},
   pick(d,i){const p=G.pub;if(!p||!p.act)return;const A=p.act,D=ACT_DEM[d.dem];
@@ -13180,7 +13228,8 @@ function newGame(sid='free'){
   market();
   UI.draft=null;UI.tab='office';UI.selEmp=null;
 }
-function step(){if(chalOn()){rngSeed('d'+G.day);try{step0();}finally{rngFree();}chalCheck();}else if(crnOn()){const R=Math.random;try{step0();}finally{Math.random=R;}}else step0();}
+function step(){LS.on=1;LS.L.length=0;try{step1();}finally{LS.on=0;LS.L.length=0;}}
+function step1(){if(chalOn()){rngSeed('d'+G.day);try{step0();}finally{rngFree();}chalCheck();}else if(crnOn()){const R=Math.random;try{step0();}finally{Math.random=R;}}else step0();}
 function step0(){
   if(G.over||G.pending)return;
   const pm=dateOf(G.day).getMonth();
@@ -14462,6 +14511,7 @@ function alerts(){
   if(G.aw&&G.aw.noms&&awMine().length)add('info',(LANG_EN?`You have ${awMine().length} nominations at the tech awards. The ceremony is on December 10${G.aw.camp?"; your campaign is running":"; you can run a campaign"}.`:`Teknoloji ödüllerinde ${awMine().length} adaylığın var. Tören 10 Aralık'ta${G.aw.camp?'; kampanyan sürüyor':'; kampanya yürütebilirsin'}.`),'stats:odul');
   if(!G.speed&&G.day===0)add('info',(LANG_EN?"The game is paused. Press the play button at the top or hit the space bar to start.":'Oyun duraklatılmış. Başlamak için üstteki oynat düğmesine bas ya da boşluk tuşunu kullan.'));
   if(!roles.has('design')&&!gap.some(g=>g.r==='design'))add('info',(LANG_EN?"Making an app requires design points. Hire a designer.":'Uygulama yapmak için tasarım puanı gerekir. Bir tasarımcı işe al.'),'team');
+  {const l=prodLoss();if(l)add(l.bad?'bad':'warn',l.t+'. '+l.d,'prod','ploss');}
   {const W=weakInfo();if(W)add('warn',weakTxt(W)+'. '+weakSub(W),'prod');}
   if(!G.projects.length&&!myActive().length)add('info',(LANG_EN?"Start your first Mobile App.":'İlk Mobil Uygulamanı başlat.'),'dev');
   for(const p of G.products){
@@ -17385,7 +17435,7 @@ document.addEventListener('keydown',e=>{
 
 /* ============================== ERROR GUARD ============================== */
 /* Beklenmeyen bir hata oyunu sessizce dondurmasın: oyunu duraklat, durumu kurtarma anahtarına yaz, oyuncuya seçenek ve kopyalanabilir rapor sun. */
-const VER='v210',RESCUE_KEY='silikon-garaj-rescue';
+const VER='v211',RESCUE_KEY='silikon-garaj-rescue';
 const ERR={list:[],open:false,lastRescue:0,quiet:false};
 function errKey(e){const m=(e&&e.message)||String(e),f=((e&&e.stack)||'').split('\n').find(l=>/at /.test(l))||'';return m+'|'+f.trim();}
 function errCatch(src,e,pause=true){

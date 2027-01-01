@@ -53,7 +53,7 @@ function empSkill(role){const K=ESK;if(K.d!==G.day||K.n!==G.emps.length||K.c!==(
   const c=K.m[role];if(c!=null)return c;return K.m[role]=G.emps.filter(e=>e.role===role&&!e.leave).reduce((a,e)=>a+e.skill*(e.morale!=null?effMult(e):1),0);}
 const opsDefect=()=>Math.min(0.015,empSkill('ops')*0.0007);
 const leadRed=()=>(has('logi')?0.25:0)+Math.min(0.2,empSkill('ops')*0.008)+(G.furn&&G.furn.some(f=>f.t==='r_ops')?0.1:0);
-function spend(a,k){G.cash-=a;G.month[k]+=a;}
+function spend(a,k){G.cash-=a;G.month[k]+=a;if(k==='other')lsAdd(a);}
 
 const NEWS_C=[['urun',(LANG_EN?"Products":'Ürünler')],['ekip',(LANG_EN?"Team":'Ekip')],['uretim',(LANG_EN?"Production & supply":'Üretim ve tedarik')],['finans',(LANG_EN?"Finance & legal":'Finans ve hukuk')],['pazar',(LANG_EN?"Market & rivals":'Pazar ve rakipler')],['diger',(LANG_EN?"Other":'Diğer')]];
 const NEWS_RX=[['uretim',(LANG_EN?/liman|deprem|kasırga|tayfun|port|earthquake|hurricane|typhoon/i:/liman|deprem|kasırga|tayfun/i)],
