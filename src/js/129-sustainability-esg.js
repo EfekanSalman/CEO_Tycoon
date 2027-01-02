@@ -103,7 +103,7 @@ function vEsg(){
     <div class="pb small muted">Karbon vergisi, Avrupa gelirinin payı kadar (${pct(eu,0)}) emisyonuna ton başına ${money(esgTaxPx()||(40*infl()))} üzerinden uygulanır. Çevreye duyarlı müşteri etkisi 2018'den itibaren dört yılda tam güce ulaşır; 50 puan nötrdür.</div></section>
   <section class="panel"><div class="ph"><h2>Emisyon kaynakları</h2><span class="sub">ton CO₂e / ay</span></div><div class="pb col" style="gap:10px">${bars}</div></section>
   <section class="panel"><div class="ph"><h2>Puan bileşenleri</h2></div><div class="pb"><div class="grid3">
-    ${part('Çevre',c.E,60,`Gelire göre emisyon yoğunluğu. Dengeleme kredilerinin yalnızca %${ESG_OFF_W*100}'ı sayılır.`)}
+    ${part('Çevre',c.E,60,`Gelire göre emisyon yoğunluğu. Dengeleme kredilerinin yalnızca %${ekle(ESG_OFF_W*100,'si')} sayılır.`)}
     ${part('Sosyal',c.S,25,`Moral ${Math.round(c.mor)} → ${fx(c.sMor,1)}; ${c.sStr?'grev yok +5':'grev sürüyor'}; ${c.sLis?'anket sözü tutuldu +5':'anket sözü tutmadın'}.`)}
     ${part('Yönetişim',c.Gv,15,gWhy)}</div></div></section>
   <section class="panel"><div class="ph"><h2>Azaltma ve dengeleme</h2></div><div class="pb"><div class="grid3">

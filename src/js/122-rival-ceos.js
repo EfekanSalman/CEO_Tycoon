@@ -50,7 +50,7 @@ function ceoMonthly(){
   const live=liveComps();if(!live.length)return;
   for(const c of live){const o=ceoOf(c);const r=relOf(c);if(r)c.rel=r*(r<0?1-0.02/PERS[o.p].grudge:0.98);
     if(Math.random()<0.004*(1+(G.day-o.since)/3650)){const old=o,n=newCeo(c);c.ceo=n;c.rel=Math.round(relOf(c)*0.3);c.aggr=clamp(c.aggr-PERS[old.p].aggr+PERS[n.p].aggr,0.05,0.95);
-      if(c.emp>100||ceoShare(c)>0.05)news((LANG_EN?`Leadership change at ${c.name}: ${old.name} is out, the new CEO is ${n.name} (${PERS[n.p].n.toLocaleLowerCase(LOC)}).`:`${c.name}'da yönetim değişikliği: ${old.name} ayrıldı, yeni CEO ${n.name} (${PERS[n.p].n.toLocaleLowerCase(LOC)}).`),'mkt',true);}
+      if(c.emp>100||ceoShare(c)>0.05)news((LANG_EN?`Leadership change at ${c.name}: ${old.name} is out, the new CEO is ${n.name} (${PERS[n.p].n.toLocaleLowerCase(LOC)}).`:`${ekle(c.name,'de')} yönetim değişikliği: ${old.name} ayrıldı, yeni CEO ${n.name} (${PERS[n.p].n.toLocaleLowerCase(LOC)}).`),'mkt',true);}
     if(Math.random()<0.006){c.brand=clamp(c.brand-5,3,90);if(c.emp>100||ceoShare(c)>0.05)news((LANG_EN?`${c.name} CEO ${o.name} was caught up in a scandal; the company's brand took a hit.`:`${c.name} CEO'su ${o.name} skandala karıştı; şirketin markası zarar gördü.`),'mkt',true);}}
   G.ceoP=(G.ceoP||[]).filter(p=>{if(p.until>G.day&&comp(p.cid)&&!comp(p.cid).dead)return true;if(comp(p.cid))news((LANG_EN?`Your ${PART[p.k].n.toLocaleLowerCase(LOC)} with ${comp(p.cid).name} has ended.`:`${comp(p.cid).name} ile ${PART[p.k].n.toLocaleLowerCase(LOC)} sona erdi.`));return false;});
   if((G.ceoP||[]).some(p=>p.k==='mkt'))G.brand=clamp(G.brand+0.25,0,100);
@@ -80,7 +80,7 @@ function vCeos(){
         <button class="btn sm ghost" data-act="ceojab" data-id="${c.id}" ${jab?'disabled':''}>Jab in the press</button>
         ${r>=15&&!mine.length?`<button class="btn sm primary" data-act="ceopro" data-id="${c.id}">Propose partnership</button>`:''}
         ${r<=-30?`<button class="btn sm" data-act="ceopeace" data-id="${c.id}" ${G.cash<100000*infl()?'disabled':''}>Peace offer · ${money(100000*infl())}</button>`:''}</div></div>`:`<div class="proj col" style="gap:6px"><div class="row" style="gap:10px;align-items:center"><span aria-hidden="true" style="width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:hsl(${c.hue||200} 45% 42%)">${esc(o.name.split(' ').map(x=>x[0]).join(''))}</span>
-      <div class="col" style="gap:0;min-width:0"><b>${esc(o.name)}</b><span class="small muted">${esc(c.name)} · ${o.age} yaş · ${fmtDate(o.since).split(' ').slice(-1)[0]}'den beri</span></div></div>
+      <div class="col" style="gap:0;min-width:0"><b>${esc(o.name)}</b><span class="small muted">${esc(c.name)} · ${o.age} yaş · ${ekle(fmtDate(o.since).split(' ').slice(-1)[0],'den')} beri</span></div></div>
       <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip ${P0.c}">${P0.n}</span><span class="chip ${lc}">${ln} ${r>0?'+':''}${Math.round(r)}</span>${mine.map(p=>`<span class="chip st-ok">${PART[p.k].n} · ${Math.ceil((p.until-G.day)/30)} ay</span>`).join('')}</div>
       <div class="bar" style="position:relative"><i style="position:absolute;left:${r<0?50+r/2:50}%;width:${Math.abs(r)/2}%;background:${r<0?'var(--bad)':'var(--ok)'}"></i><span style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink)"></span></div>
       <div class="small muted">${P0.d}</div>

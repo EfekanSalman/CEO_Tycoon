@@ -13,6 +13,21 @@ const pctN=n=>LANG_EN?n+'%':'%'+n;
 const pct=(x,d=1)=>LANG_EN?fx(x*100,d)+'%':pctN(fx(x*100,d));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+/* Türkçe ek: okunuşa göre ünlü uyumu, sert ünsüz ve kaynaştırma harfi ("%15'ten", "Vietnam'ı", "2026'ya").
+   t: i (belirtme) · e · de · den · in · si · sini · sine · sinin · sinden */
+const EK_D=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],EK_T=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+function ekRead(x){let s=String(x).replace(/<[^>]*>/g,'').replace(/[^0-9a-zA-ZçğıöşüÇĞİÖŞÜâîûé$%.,]+$/,'').replace(/[.,%]+$/,'');
+  if(/\$[\d.,]+[KMBT]?$/.test(s))return 'dolar';
+  const m=/([\d.,]*\d)$/.exec(s);
+  if(m){const d=m[1].split(','),n=d.length>1?parseInt(d.pop(),10):parseInt(d[0].replace(/\./g,''),10);
+    return n%10?EK_D[n%10]:n%100?EK_T[n%100/10]:!n?EK_D[0]:n%1000?'yüz':n%1e6?'bin':n%1e9?'milyon':'milyar';}
+  s=(s.split(/[\s.-]+/).pop()||'').toLocaleLowerCase('tr').replace(/[âà]/g,'a').replace(/[îíì]/g,'i').replace(/[ûú]/g,'u').replace(/[éèê]/g,'e');
+  if(!/[aıoueiöü]/.test(s))return s?s+'e':'';/* kısaltma: harf harf okunur */
+  return s.replace(/([^aıoueiöü])y$/,'$1i');}
+function ek(x,t){const w=ekRead(x);if(!w)return '';const V=(w.match(/[aıoueiöü]/g)||['e']).pop(),vw=/[aıoueiöü]$/.test(w),k='aıou'.includes(V);
+  const i='aı'.includes(V)?'ı':'ou'.includes(V)?'u':'öü'.includes(V)?'ü':'i',e=k?'a':'e',d=/[fstkçşhp]$/.test(w)?'t':'d',s=(vw?'s':'')+i;
+  return "'"+({i:(vw?'y':'')+i,e:(vw?'y':'')+e,de:d+e,den:d+e+'n',in:(vw?'n':'')+i+'n',si:s,sini:s+'n'+i,sine:s+'n'+e,sinin:s+'n'+i+'n',sinden:s+'nd'+e+'n'}[t]||'');}
+const ekle=(x,t)=>x+ek(x,t);
 function dateOf(d){return new Date(2015,0,1+d);}
 function fmtDate(d){const x=dateOf(d);return x.getDate()+' '+MONTHS[x.getMonth()]+' '+x.getFullYear();}
 function fmtMonth(d){const x=dateOf(d-1);return MONTHS[x.getMonth()]+' '+x.getFullYear();}

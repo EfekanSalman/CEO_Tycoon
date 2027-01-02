@@ -44,7 +44,7 @@ function macMonthly(){
   if(M.tgt==null)M.tgt=rnd(P0.rate[0],P0.rate[1]);
   if(Math.abs(M.tgt-M.rate)>0.001&&Math.random()<(M.ph==='shock'?1:0.6)){const old=M.rate,st=M.ph==='shock'?Math.abs(M.tgt-M.rate):Math.abs(M.tgt-M.rate)>0.015?0.005:0.0025;
     M.rate=Math.round((M.rate+Math.sign(M.tgt-M.rate)*Math.min(st,Math.abs(M.tgt-M.rate)))*10000)/10000;
-    news((LANG_EN?`The central bank ${M.rate>old?"raised":"cut"} its rate from ${fx(old*100,2)}% to ${fx(M.rate*100,2)}%. Your loan rate is now ${fx(loanRate()*100,2)}% per month.`:`Merkez bankası faizi %${fx(old*100,2)}'den %${fx(M.rate*100,2)}'e ${M.rate>old?'yükseltti':'indirdi'}. Kredi faizin aylık %${fx(loanRate()*100,2)} oldu.`),M.rate>old?'bad':'good');}
+    news((LANG_EN?`The central bank ${M.rate>old?"raised":"cut"} its rate from ${fx(old*100,2)}% to ${fx(M.rate*100,2)}%. Your loan rate is now ${fx(loanRate()*100,2)}% per month.`:`Merkez bankası faizi %${ekle(fx(old*100,2),'den')} %${ekle(fx(M.rate*100,2),'e')} ${M.rate>old?'yükseltti':'indirdi'}. Kredi faizin aylık %${fx(loanRate()*100,2)} oldu.`),M.rate>old?'bad':'good');}
   const pr={exp:M.left<10?0.35:0.1,boom:0.75,rec:1,rcv:0.05,shock:1,stim:0.6}[M.ph];M.prob=clamp(pr+rnd(-0.1,0.1),0,1);
   M.h.push({d:G.day,i:Math.round(M.idx*10)/10,r:M.rate,ph:M.ph});if(M.h.length>240)M.h.shift();
 }

@@ -46,7 +46,7 @@ function qcFallout(x){const p=prod(x.pid);if(!p)return;const Q=G.qc;
 function rclMonthly(){const Q=G.qc;if(!Q)return;
   for(const x of Q.pend.slice())if(G.day>=x.at){Q.pend=Q.pend.filter(y=>y!==x);qcFallout(x);}
   for(const a of Q.act.slice()){const p=prod(a.pid),pay=Math.min(a.left,a.pay||a.left);if(pay>0){spend(pay,'other');a.left-=pay;}a.ret=Math.min(1,a.ret+(1-a.ret)*0.5);
-    if(a.ret>=0.85&&a.left<=1){Q.act=Q.act.filter(y=>y!==a);if(p&&p.sat!=null)p.sat=clamp(p.sat+4,0,95);news((LANG_EN?`${p?p.name:"Product"} recall complete: ${Math.round(a.ret*100)}% of devices repaired.`:`${p?p.name:'Ürün'} geri çağırması tamamlandı: cihazların %${Math.round(a.ret*100)}'i onarıldı.`),'good');}}
+    if(a.ret>=0.85&&a.left<=1){Q.act=Q.act.filter(y=>y!==a);if(p&&p.sat!=null)p.sat=clamp(p.sat+4,0,95);news((LANG_EN?`${p?p.name:"Product"} recall complete: ${Math.round(a.ret*100)}% of devices repaired.`:`${p?p.name:'Ürün'} geri çağırması tamamlandı: cihazların %${ekle(Math.round(a.ret*100),'si')} onarıldı.`),'good');}}
   if(G.pending||G.over||(UI&&UI.modal))return;
   for(const p of myActive()){if(!qcPhys(p)||p.flaw==null||p.qcHit||G.day-(p.launch||0)<60||(p.sr||0)<30||qcUnits(p)<5000||G.day-(p.launch||0)>365*3)continue;
     if(Math.random()<0.006*p.flaw*Math.min(1,qcUnits(p)/30000)){p.qcHit=G.day;const I=QC_ISSUE[p.cat]||[(LANG_EN?"manufacturing defect":'üretim hatası'),(LANG_EN?"hardware failure":'donanım arızası')],maj=Math.random()<0.25+0.15*(p.flaw-1);triggerChoice('qcrec',{pid:p.id,maj,iss:maj?I[0]:I[1],src:'field'});return;}}}

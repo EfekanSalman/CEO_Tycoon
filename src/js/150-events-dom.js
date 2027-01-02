@@ -32,7 +32,7 @@ $((LANG_EN?"#main":'#main')).addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.bind){setBind(el.dataset.bind,el);if(el.type!=='text'||hasMorph()){UI.force=true;render();}}
 });
-function setPrice(el){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${fmtDate(p.priceLock)}'e kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
+function setPrice(el){const p=prod(+el.dataset.price);const v=+el.value;if(p&&v>=0){if(p.priceLock>G.day&&v>p.price){showToast((LANG_EN?`Competition Authority ruling: you can't raise prices until ${fmtDate(p.priceLock)}.`:`Rekabet Kurumu kararı: ${ekle(fmtDate(p.priceLock),'e')} kadar zam yapamazsın.`),'bad');el.value=p.price;}else p.price=v;}}
 $('#modal').addEventListener('change',e=>{if(e.target.dataset.price){setPrice(e.target);UI.force=true;render();renderModal();}});
 $((LANG_EN?"#main":'#main')).addEventListener('change',e=>{
   const el=e.target;

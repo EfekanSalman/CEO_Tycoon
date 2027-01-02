@@ -16,7 +16,7 @@ const MS_VAL=[1e6,1e7,1e8,1e9,1e10,1e11],MS_REV=[1e5,1e6,1e7,1e8],MS_EMP=[10,50,
 /* id → {k: simge, t: başlık, s: alt metin, big: konfeti} ; şu an ulaşılmış olanların listesi */
 const msN=t=>money(t).replace(/[.,]0+(?=\D*$)/,'');
 function msReached(){const out=[],h=G.hist[G.hist.length-1]||{},I=infl(),v=valuation();
-  for(const t of MS_VAL)if(v>=t*I)out.push({id:'val'+t,k:'val',big:t>=1e9,t:LANG_EN?`Company value passed ${msN(t)}`:`Şirket değeri ${msN(t)}'i aştı`,s:LANG_EN?`Valuation today: ${money(v)}`:`Bugünkü değerleme: ${money(v)}`});
+  for(const t of MS_VAL)if(v>=t*I)out.push({id:'val'+t,k:'val',big:t>=1e9,t:LANG_EN?`Company value passed ${msN(t)}`:`Şirket değeri ${ekle(msN(t),'i')} aştı`,s:LANG_EN?`Valuation today: ${money(v)}`:`Bugünkü değerleme: ${money(v)}`});
   for(const t of MS_REV)if((h.rev||0)>=t*I)out.push({id:'rev'+t,k:'rev',big:t>=1e7,t:LANG_EN?`${msN(t)} revenue in a month`:`Bir ayda ${msN(t)} gelir`,s:LANG_EN?`This month: ${money(h.rev)}`:`Bu ay: ${money(h.rev)}`});
   if((h.profit||0)>0&&G.hist.length>1)out.push({id:'profit1',k:'profit',big:true,t:LANG_EN?'First profitable month!':'İlk kârlı ay!',s:LANG_EN?`Profit: ${money(h.profit)}. The company stands on its own feet.`:`Kâr: ${money(h.profit)}. Şirket artık kendi ayakları üstünde.`});
   for(const t of MS_EMP)if(G.emps.length>=t)out.push({id:'emp'+t,k:'team',big:t>=100,t:LANG_EN?`${t} people on the team`:`Ekip ${t} kişi oldu`,s:LANG_EN?`From a garage of one to ${G.emps.length} people.`:`Tek kişilik garajdan ${G.emps.length} kişiye.`});

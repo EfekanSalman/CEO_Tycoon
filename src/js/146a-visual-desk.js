@@ -14,7 +14,7 @@ function deskStage(){const i=G.office||0,o=OFFICES[i],nx=OFFICES[i+1];return {i,
 /* senaryo zaman çizelgesi: 3★ / 2★ / 1★ bölgeleri ve bugünün işareti */
 function deskStarTrack(){const sc=G.scn;if(!sc||!sc.end)return '';const used=Math.min(1,Math.min(G.day,sc.end)/sc.end);
   const z=(a,b,c,lab)=>`<div class="dst-z" style="left:${a*100}%;width:${(b-a)*100}%;background:${c}"><span>${lab}</span></div>`;
-  return `<div class="dst" role="img" aria-label="${LANG_EN?`Scenario time used: ${Math.round(used*100)}%`:`Senaryo süresinin %${Math.round(used*100)}'i geçti`}">${z(0,0.5,'color-mix(in srgb,var(--ok) 22%,transparent)','★★★')}${z(0.5,0.75,'color-mix(in srgb,var(--warn) 22%,transparent)','★★')}${z(0.75,1,'color-mix(in srgb,var(--bad) 18%,transparent)','★')}<i class="dst-now" style="left:${used*100}%"></i></div>`;}
+  return `<div class="dst" role="img" aria-label="${LANG_EN?`Scenario time used: ${Math.round(used*100)}%`:`Senaryo süresinin %${ekle(Math.round(used*100),'si')} geçti`}">${z(0,0.5,'color-mix(in srgb,var(--ok) 22%,transparent)','★★★')}${z(0.5,0.75,'color-mix(in srgb,var(--warn) 22%,transparent)','★★')}${z(0.75,1,'color-mix(in srgb,var(--bad) 18%,transparent)','★')}<i class="dst-now" style="left:${used*100}%"></i></div>`;}
 function deskGoals(){const sc=G.scn;if(!sc||!sc.end)return '';const S0=SCN[sc.id];
   const gl=scnGoals().map((g,i)=>{const st=goalState(g,i);const v=st.ok?1:Math.max(0,Math.min(1,st.p||0));
     return `<div class="dgoal ${st.ok?'ok':''}">${deskRing(st.ok?1:v,st.ok?'var(--ok)':'var(--accent)',40,st.ok?'✓':Math.round(v*100)+'')}<div style="min-width:0"><div class="dgoal-n">${esc(g.n)}</div><div class="small muted num">${st.show}</div>${g.pub&&!st.ok?ipoLine():''}</div></div>`;}).join('');

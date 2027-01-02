@@ -52,7 +52,7 @@ function vIdeas(){
       <div class="small">${o.k==='product'?`${CATS[o.cat].n} · prototip hazır, iş yükü %30 az`:o.k==='tool'?TOOLS[o.tool].d:p?`${esc(p.name)} için`:'Ürün artık yok'}</div>
       <div class="small">Ekibin tahmini: <span aria-label="${o.est} yıldız">${star(o.est)}</span></div>
       <div class="row" style="gap:4px;flex-wrap:wrap"><button class="btn sm primary" data-act="ideago" data-id="${o.id}" ${o.k==='feature'&&!(p&&p.active)?'disabled':''}>${o.k==='product'?'Projeye dönüştür':'Geliştir · '+Object.entries(req).map(([t,x])=>PT_NAME[t]+' '+num(x)).join(', ')}</button><button class="btn sm ghost" data-act="ideadrop" data-id="${o.id}">Rafa kaldır</button></div>
-      <div class="small muted">${fmtDate(o.exp)}'e kadar sıcak</div></div>`);}).join('');
+      <div class="small muted">${ekle(fmtDate(o.exp),'e')} kadar sıcak</div></div>`);}).join('');
   return (LANG_EN?`<section class="panel"><div class="ph"><h2>Side projects & hackathons${helpBtn('hack')}</h2><span class="sub">${L.length} ideas · ${tools.length} internal tools</span></div>
     <div class="pb"><div class="grid3">
       <div class="proj col" style="gap:6px"><b>Internal hackathon</b><div class="small muted">Engineers and researchers set their projects aside for 3 days to work on their own ideas. Morale +6; yields 2–5 ideas.</div>

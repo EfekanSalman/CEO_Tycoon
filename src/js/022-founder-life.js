@@ -35,7 +35,7 @@ function lifeMonthly(){
   /* yacht scandal */
   const mp=G.hist.length?G.hist[G.hist.length-1].profit:0;
   if(L.own.yacht&&mp<0&&Math.random()<0.12){G.brand=clamp(G.brand-2,0,100);L.conf-=10;news((LANG_EN?"Paparazzi photos: the founder vacationing on a yacht while the company loses money! Investors are furious.":'Paparazzi fotoğrafları: şirket zarar ederken kurucu yatında tatilde! Yatırımcılar öfkeli.'),'bad',true);}
-  if(pr>25&&Math.random()<0.05){G.brand=clamp(G.brand+1,0,100);news((LANG_EN?`A business magazine put you on its cover: "The visionary founder of ${G.name}". Brand +1.`:`Bir iş dergisi seni kapağına taşıdı: "${G.name}'in vizyoner kurucusu". Marka +1.`),'good',true);}
+  if(pr>25&&Math.random()<0.05){G.brand=clamp(G.brand+1,0,100);news((LANG_EN?`A business magazine put you on its cover: "The visionary founder of ${G.name}". Brand +1.`:`Bir iş dergisi seni kapağına taşıdı: "${ekle(G.name,'in')} vizyoner kurucusu". Marka +1.`),'good',true);}
   /* board confidence */
   L.valH.push(valuation());if(L.valH.length>7)L.valH.shift();
   if(boardOn()){
@@ -87,7 +87,7 @@ function vFounder(){
     </div></section>`:`<section class="panel"><div class="ph"><h2>Kurucu</h2><span class="sub">${f?esc(f.name):''} · prestij ${pr}</span></div>
     <div class="kpis" style="border-top:0"><div class="kpi"><span>Kişisel servet</span><b class="pos">${money(G.wealth||0)}</b></div><div class="kpi"><span>Hisse değerin</span><b>${money(stake)}</b></div><div class="kpi"><span>Prestij</span><b>${pr}</b></div><div class="kpi"><span>Yaşam dengesi</span><b class="${L.bal<30?'neg':L.bal<50?'warn':'pos'}">${Math.round(L.bal)}</b></div><div class="kpi"><span>Kurul güveni</span><b style="color:${boardOn()?bcol:'var(--muted)'}">${boardOn()?Math.round(bc):'—'}</b></div></div>
     <div class="pb col">
-      <div class="row between"><span class="small"><b>Kendi maaşın</b> <span class="muted">· şirketten kişisel servetine aktarılır; yüksek maaş kurulu rahatsız eder${L.lockSal>G.day?` · ${fmtDate(L.lockSal)}'e kadar kilitli`:''}</span></span><span class="row">${salBtns}</span></div>
+      <div class="row between"><span class="small"><b>Kendi maaşın</b> <span class="muted">· şirketten kişisel servetine aktarılır; yüksek maaş kurulu rahatsız eder${L.lockSal>G.day?` · ${ekle(fmtDate(L.lockSal),'e')} kadar kilitli`:''}</span></span><span class="row">${salBtns}</span></div>
       ${boardOn()?`<div class="col" style="gap:4px"><div class="row between small"><b>Yönetim kurulu güveni</b><span class="muted">${founderSafe()?`%${Math.round(G.equity*100)} hisseyle kontrol sende; seni görevden alamazlar`:`Hissen %50'nin altında: güven 15'in altına düşerse görevden alınma oylaması olur`}</span></div><div class="bar"><i style="width:${bc}%;background:${bcol}"></i></div>
         <div class="small muted">Kâr, değerleme artışı ve borsa beklentileri güveni artırır; zararda yüksek maaş ve skandallar düşürür. Bağış yapmak güveni toparlar.</div></div>`:'<div class="small muted">Yatırımcın yok; yönetim kurulu baskısı başlamadı.</div>'}
       <div class="small"><b>Yaşam dengesi</b> <span class="muted">· yoğun tempo ve kurucunun projede çalışması dengeyi düşürür; tatil (Ekip → Ekip ve adaylar bölümünde kendine izin ver) ve iyi bir ev yükseltir. 25'in altında sağlık sorunu riski var.</span></div>

@@ -17,7 +17,7 @@ async function clSave(k,quiet){if(!clOn()||CL.busy||!CL_SLOTS.includes(k))return
     for(let i=0;i<n;i++)await clDoc(k,i).set({v:1,i,n,enc,d:d.slice(i*CL_CH,(i+1)*CL_CH)});
     const old=(CL.meta||{})[k];if(old&&old.n>n)for(let i=n;i<old.n;i++)try{await clDoc(k,i).delete();}catch(e){}
     const meta=Object.assign({},CL.meta||{},{[k]:Object.assign(clMetaNow(),{n,enc,kb:Math.max(1,Math.round(d.length*0.75/1024))})});await clCol().doc('cloudmeta').set({slots:meta});
-    CL.meta=meta;CL.err=null;if(!quiet)showToast((LANG_EN?`Saved to cloud slot ${k}.`:`Bulut yuvası ${k}'e kaydedildi.`));return true;}
+    CL.meta=meta;CL.err=null;if(!quiet)showToast((LANG_EN?`Saved to cloud slot ${k}.`:`Bulut yuvası ${ekle(k,'e')} kaydedildi.`));return true;}
   catch(e){CL.err=(e&&e.code)||'err';if(!quiet)showToast(CL.err==='too_big'?(LANG_EN?"The save is too large for the cloud; use export instead.":'Kayıt buluta sığmayacak kadar büyük; dışa aktarmayı kullan.'):CL.err==='quota_exceeded'?(LANG_EN?"Cloud storage is full; delete an old cloud save.":'Bulut alanı dolu; eski bir bulut kaydını sil.'):(LANG_EN?"Couldn't save to the cloud: you may not have write permission on this page.":'Buluta kaydedilemedi: bu sayfada veri yazma iznin olmayabilir.'),'bad');return false;}
   finally{CL.busy=null;clRe();}}
 async function clLoad(k){const m=CL.meta&&CL.meta[k];if(!clOn()||CL.busy||!m)return;CL.busy=k;clRe();

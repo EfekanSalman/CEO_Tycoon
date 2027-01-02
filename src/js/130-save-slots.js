@@ -12,7 +12,7 @@ async function unpackSave(s){if(!s)return null;if(s[0]==='{')return JSON.parse(s
   if(p==='gu:')return JSON.parse(await new Response(new Blob([u15To8(s.slice(3))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   if(p!=='gz:'&&p!=='b6:')return null;return JSON.parse(await unGzB64(p==='gz:'?'gz':'b64',s.slice(3)));}
 function slotSave(i){const meta=JSON.stringify({name:G.name,day:G.day,cash:G.cash,val:valuation(),scn:G.scn?SCN[G.scn.id].n:'',diff:G.diff?G.diff.n:(LANG_EN?"Normal":'Normal'),t:Date.now()});
-  packSave(saveJSON()).then(s=>{try{localStorage.setItem(SLOT_KEY(i),s);localStorage.setItem(SLOT_META(i),meta);LSU.t=0;showToast((LANG_EN?`Saved to slot ${i}.`:`Yuva ${i}'e kaydedildi.`));UI.force=true;render();}
+  packSave(saveJSON()).then(s=>{try{localStorage.setItem(SLOT_KEY(i),s);localStorage.setItem(SLOT_META(i),meta);LSU.t=0;showToast((LANG_EN?`Saved to slot ${i}.`:`Yuva ${ekle(i,'e')} kaydedildi.`));UI.force=true;render();}
     catch(e){showToast((LANG_EN?"Couldn't save: browser storage is full or disabled.":'Kayıt yapılamadı: tarayıcı depolama alanı dolu ya da kapalı.'),'bad');}}).catch(()=>showToast((LANG_EN?"Could not save.":'Kayıt yapılamadı.'),'bad'));}
 /* eski düz JSON yuvaları bir kez sıkıştır */
 function slotRepack(){for(const i of [1,2,3]){let s=null;try{s=localStorage.getItem(SLOT_KEY(i));}catch(e){}if(s&&s[0]==='{')packSave(s).then(p=>{try{localStorage.setItem(SLOT_KEY(i),p);LSU.t=0;}catch(e){}}).catch(()=>{});}

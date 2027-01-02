@@ -84,7 +84,7 @@ function resolveCase(k){
     if(Math.random()<defLose(k.cat,c,k.firm)){spend(k.claim,'other');c.cash+=k.claim;c.mRev+=k.claim;for(const p of G.products)if(p.active&&p.owner==='P'&&p.cat===k.cat)p.inj=G.day+60;G.brand=clamp(G.brand-DEF_BRAND,0,100);
       news((LANG_EN?`${c.name} won the patent suit. You paid ${money(k.claim)} in damages, and your ${CATS[k.cat].n.toLocaleLowerCase(LOC)} products face a 60-day sales restriction.`:`${c.name} patent davasını kazandı. ${money(k.claim)} tazminat ödedin ve ${CATS[k.cat].n.toLocaleLowerCase(LOC)} ürünlerine 60 günlük satış kısıtlaması geldi.`),'bad',true);}
     else{const back=LAW.std.cost*infl()*2;G.cash+=back;c.cash-=back;G.brand=clamp(G.brand+1,0,100);
-      news((LANG_EN?`You won the patent suit filed by ${c.name}! They're stuck with the court costs.`:`${c.name}'ın açtığı patent davasını kazandın! Mahkeme masrafları onlara kaldı.`),'good',true);}
+      news((LANG_EN?`You won the patent suit filed by ${c.name}! They're stuck with the court costs.`:`${ekle(c.name,'in')} açtığı patent davasını kazandın! Mahkeme masrafları onlara kaldı.`),'good',true);}
   }
   c.rel=clamp(relOf(c)-10,-100,100);
 }

@@ -16,7 +16,7 @@ function iplRevOf(l){const c=comp(l.cid);if(!c||c.dead)return 0;const cats=l.typ
 function iplSign(c,t,roy){const fee=iplFee(c,t);G.ipl.lic.push({id:nid(),cid:c.id,type:t,roy,fee,since:G.day,until:G.day+3*365,paid:0});G.cash+=fee;G.month.rev+=fee;
   const v=iplV();if(t==='core'){for(const p of G.products)if(p.active&&p.owner===c.id&&IPL_DEV.includes(p.cat))p.score*=1+clamp(v-0.95,0,0.08);}else c.tech=Math.min(1.45,c.tech+0.02);
   c.rel=clamp(relOf(c)+5,-100,100);G.ipl.log.unshift({d:G.day,t:(LANG_EN?`${c.name}: ${IPL_T[t].n} (${Math.round(roy*100)}% royalty, ${money(fee)} upfront fee)`:`${c.name}: ${IPL_T[t].n} (%${Math.round(roy*100)} telif, ${money(fee)} ilk ücret)`)});if(G.ipl.log.length>12)G.ipl.log.pop();
-  news((LANG_EN?`${IPL_T[t].n.toLocaleLowerCase(LOC)} signed with ${c.name}: ${money(fee)} upfront fee and ${Math.round(roy*100)}% royalty.`:`${c.name} ile ${IPL_T[t].n.toLocaleLowerCase(LOC)} imzalandı: ${money(fee)} ilk ücret ve %${Math.round(roy*100)} telif.`),'good',true);tl('money',(LANG_EN?`Chip license to ${c.name}`:`${c.name}'a çip lisansı`));(G.flags=G.flags||{}).ipl=true;}
+  news((LANG_EN?`${IPL_T[t].n.toLocaleLowerCase(LOC)} signed with ${c.name}: ${money(fee)} upfront fee and ${Math.round(roy*100)}% royalty.`:`${c.name} ile ${IPL_T[t].n.toLocaleLowerCase(LOC)} imzalandı: ${money(fee)} ilk ücret ve %${Math.round(roy*100)} telif.`),'good',true);tl('money',(LANG_EN?`Chip license to ${c.name}`:`${ekle(c.name,'e')} çip lisansı`));(G.flags=G.flags||{}).ipl=true;}
 function iplMonthly(){
   const I=G.ipl;if(!I)return;let tot=0;
   for(const l of I.lic.slice()){const c=comp(l.cid);if(!c||c.dead){I.lic=I.lic.filter(x=>x!==l);continue;}
@@ -31,7 +31,7 @@ function iplMonthly(){
   const dev=G.products.filter(p=>p.active&&IPL_DEV.includes(p.cat)),totU=dev.reduce((a,p)=>a+(p.units||0),0);
   const mine=dev.filter(p=>p.owner==='P'&&p.spec&&prod(p.spec.cpu)&&prod(p.spec.cpu).owner==='P').reduce((a,p)=>a+(p.units||0),0)+dev.filter(p=>I.lic.some(l=>l.cid===p.owner&&l.type==='core')).reduce((a,p)=>a+(p.units||0),0);
   I.share=totU?mine/totU:0;
-  if(!I.std&&I.share>=0.3&&I.lic.length>=2){I.std=true;news((LANG_EN?`Your architecture became the industry standard: ${Math.round(I.share*100)}% of devices run on your design.`:`Mimarin endüstri standardı oldu: cihazların %${Math.round(I.share*100)}'i senin tasarımınla çalışıyor.`),'good',true);tl('star',(LANG_EN?"Your processor architecture became the industry standard":'İşlemci mimarin endüstri standardı oldu'));}
+  if(!I.std&&I.share>=0.3&&I.lic.length>=2){I.std=true;news((LANG_EN?`Your architecture became the industry standard: ${Math.round(I.share*100)}% of devices run on your design.`:`Mimarin endüstri standardı oldu: cihazların %${ekle(Math.round(I.share*100),'si')} senin tasarımınla çalışıyor.`),'good',true);tl('star',(LANG_EN?"Your processor architecture became the industry standard":'İşlemci mimarin endüstri standardı oldu'));}
   else if(I.std&&I.share<0.2){I.std=false;news((LANG_EN?"Your architecture lost its industry-standard status.":'Mimarin endüstri standardı olma konumunu kaybetti.'),'bad');}
 }
 const iplStdM=p=>G.ipl&&G.ipl.std&&IPL_DEV.includes(p.cat)&&p.spec&&prod(p.spec.cpu)&&prod(p.spec.cpu).owner==='P'?1.05:1;

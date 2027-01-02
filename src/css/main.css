@@ -1512,3 +1512,9 @@ body:has(#modal .modal-bg) .lmom{display:none}
 /* v211: dar telefonda süs simgesi yerini şirket adına bırakır, tarih tek satırda kalır */
 .date{white-space:nowrap}
 @media (max-width:380px){.top .logo-mark{display:none}}
+
+/* v212: dar ekranda durak yazısı kendi satırında, düğmeler altında */
+@media (max-width:640px){.ap-note.ap-two{flex-wrap:wrap}.ap-note.ap-two .ap-t{flex:1 0 100%;-webkit-line-clamp:5}.ap-note.ap-two .btn:not(.ap-x){flex:1 1 auto}}
+/* ofis başlığında "Devam et": geniş ekranda sağa yaslı düğmelerin soluna, dar ekranda sonuna gelir; oyun akarken yeri boş tutulur, ötekiler kaymaz */
+.of-hid{visibility:hidden}
+@media (min-width:701px){.of-layout>.panel>.ph .sub{order:-2}.of-layout>.panel>.ph [data-act$=start]{order:-1}}

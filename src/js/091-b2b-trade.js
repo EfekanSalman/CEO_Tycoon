@@ -112,7 +112,7 @@ function vB2b(){const B=b2bOf(),D=depOf(),inv=Object.entries(D.inv).filter(([,n]
       ${vB2bBuy()}
       <div class="col" style="gap:6px"><b>Market log</b>${log}</div></div></section>`:`<section class="panel"><div class="ph"><h2>Toptan ticaret${helpBtn('b2b')}</h2><span class="sub">rakiplerle bileşen, fason üretim ve ham madde ticareti</span></div>${kp}
     <div class="pb col" style="gap:14px">
-      <div class="col" style="gap:6px"><b>Bileşen sat</b><span class="small muted">Depodaki bileşenleri rakiplere yapım maliyetinin yaklaşık %${Math.round(B2B_SELL*100)}'ine satarsın; çok satarsan fiyat düşer, her ay toparlanır.</span>${sell}</div>
+      <div class="col" style="gap:6px"><b>Bileşen sat</b><span class="small muted">Depodaki bileşenleri rakiplere yapım maliyetinin yaklaşık %${ekle(Math.round(B2B_SELL*100),'sine')} satarsın; çok satarsan fiyat düşer, her ay toparlanır.</span>${sell}</div>
       <div class="col" style="gap:6px"><b>Rakiplerden bileşen al</b><span class="small muted">Alınan bileşenler depoya girer; projeler eksik bileşenleri depodan otomatik kullanır.</span>${lots}</div>
       <div class="col" style="gap:6px"><b>Fason üretim siparişleri</b><span class="small muted">${hasAsm?'Rakipler montaj fabrikandaki boş kapasiteyi kiralar; ücret birim başına nettir. Kendi ürünlerin önceliklidir; ayın teslimatı hedefin %80\'inin altında kalırsa ceza ödersin.':'Fason sipariş alabilmek için bir montaj fabrikan olmalı.'}</span>${fo}${fc}</div>
       <div class="col" style="gap:6px"><b>Ham madde sözleşmeleri</b><span class="small muted">Rakip, madeninin üretimini 12 ay boyunca piyasanın üstünde bir fiyatla alır. Maden yetmezse eksik piyasadan %5 pahalıya alınıp teslim edilir.</span>${ro}${rc}</div>

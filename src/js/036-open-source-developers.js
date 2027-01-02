@@ -21,7 +21,7 @@ function devMonthly(){const D=G.dev;if(!D)return;const bf=1+G.brand/50;
 }
 function vDev2(){
   const D=G.dev,elig=RES.filter(ossOk);
-  const proj=D.oss.map(o=>{const r=RESD[o.rid];return (LANG_EN?`<div class="proj col" style="gap:4px"><div class="row between"><b>${r.n}</b><span class="chip st-ok">Open source</span></div><div class="small muted">Since ${fmtDate(o.since)} · ★ ${num(o.stars)}</div></div>`:`<div class="proj col" style="gap:4px"><div class="row between"><b>${r.n}</b><span class="chip st-ok">Açık kaynak</span></div><div class="small muted">${fmtDate(o.since)}'den beri · ★ ${num(o.stars)}</div></div>`);}).join('');
+  const proj=D.oss.map(o=>{const r=RESD[o.rid];return (LANG_EN?`<div class="proj col" style="gap:4px"><div class="row between"><b>${r.n}</b><span class="chip st-ok">Open source</span></div><div class="small muted">Since ${fmtDate(o.since)} · ★ ${num(o.stars)}</div></div>`:`<div class="proj col" style="gap:4px"><div class="row between"><b>${r.n}</b><span class="chip st-ok">Açık kaynak</span></div><div class="small muted">${ekle(fmtDate(o.since),'den')} beri · ★ ${num(o.stars)}</div></div>`);}).join('');
   const el=elig.map(r=>{const cats=PAT_CAT[r.id]||[],pat=G.pats.some(p=>p.src===r.id||p.n===r.n)||G.patPend.some(p=>p.src===r.id);
     return (LANG_EN?`<div class="proj col" style="gap:6px"><b>${r.n}</b><div class="small muted">${r.g} · impact ${'●'.repeat(Math.round(ossImp(r.id)))}</div>
       <div class="small">${cats.length?`Rivals' ${cats.map(c=>CATS[c].n.toLocaleLowerCase(LOC)).join(', ')} tech gets a bit stronger.`:"No direct effect on rivals."}${pat?" <b class=\"neg\">You will lose the patent on this technology.</b>":''}</div>

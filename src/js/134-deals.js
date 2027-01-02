@@ -69,7 +69,7 @@ function dealsMonthly(){
     const c=comp(d.cid);if(!c)continue;const p=prod(d.pid);
     if(d.type==='cpuSell'){
       if(d.mShort>d.q*0.1){const pen=d.mShort*d.price*0.3;spend(pen,'other');c.cash+=pen;d.strikes++;c.rel=clamp(relOf(c)-8,-100,100);
-        news((LANG_EN?`Delivery to ${c.name} came up ${num(d.mShort)} processors short. Contract penalty: ${money(pen)}.${d.strikes>=2?" If it happens again, they'll terminate the deal.":''}`:`${c.name}'a ${num(d.mShort)} işlemci eksik teslim edildi. Sözleşme cezası: ${money(pen)}.${d.strikes>=2?' Bir daha olursa anlaşmayı feshedecekler.':''}`),'bad',true);
+        news((LANG_EN?`Delivery to ${c.name} came up ${num(d.mShort)} processors short. Contract penalty: ${money(pen)}.${d.strikes>=2?" If it happens again, they'll terminate the deal.":''}`:`${ekle(c.name,'e')} ${num(d.mShort)} işlemci eksik teslim edildi. Sözleşme cezası: ${money(pen)}.${d.strikes>=2?' Bir daha olursa anlaşmayı feshedecekler.':''}`),'bad',true);
         if(d.strikes>=3){c.rel=clamp(relOf(c)-25,-100,100);G.brand=clamp(G.brand-2,0,100);endDeal(d,(LANG_EN?`${c.name} terminated the processor deal over delivery problems. Your reputation in the industry took a hit.`:`${c.name} teslimat sorunları yüzünden işlemci anlaşmasını feshetti. Sektörde güvenilirliğin zedelendi.`),'bad');continue;}}
       else c.rel=clamp(relOf(c)+2,-100,100);
     }else if(d.type==='cpuBuy'){
